@@ -392,6 +392,30 @@
             "<circle cx=\"6\" cy=\"18\" r=\"3\" />",
             "<circle cx=\"18\" cy=\"16\" r=\"3\" />"
           ]
+        },
+        {
+          "id": "kasane",
+          "name": "Kasane（重）",
+          "links": [
+            {
+              "label": "ダウンロード",
+              "href": "https://github.com/donnma777/kasane-media/releases",
+              "external": true
+            },
+            {
+              "label": "解説ページ",
+              "href": "kasane/",
+              "external": false
+            }
+          ],
+          "tag": "Windows アプリ",
+          "kind": "Windows",
+          "desc": "PC の中だけで動く無料の写真・動画の整理アプリ（β版）。撮った日ごとのタイムライン、★・ラベル・アルバム、フォルダごと隠す、スマホやテレビで見る。インストール不要で、ZIP を展開してすぐ使えます。",
+          "icon": [
+            "<rect x=\"3\" y=\"7\" width=\"14\" height=\"13\" rx=\"2\" />",
+            "<path d=\"M7 4h12a2 2 0 0 1 2 2v10\" />",
+            "<path d=\"M3 17l4-4 4 4 2-2 4 4\" />"
+          ]
         }
       ]
     },
