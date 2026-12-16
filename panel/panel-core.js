@@ -1,0 +1,502 @@
+/*
+ * 配信パネルメーカーの共通部分（index.html の見本と view.html の OBS 表示で使う）
+ *
+ *   PanelCore.load() / save(data)      localStorage（STORE_KEY）
+ *   PanelCore.normalize(src)           読み込んだ中身を、使える形にそろえる
+ *   PanelCore.newPanel(type)           新しいパネル（table・check・counter・telop）
+ *   PanelCore.mount(host, opts)        host の中にパネルを出す。.update(data, panelId) で描き直す
+ *
+ * 描画は canvas ではなく HTML（表の幅・行の高さを文字に合わせて決めるため）。
+ * 変わったところ（カウンターの数・チェック・表のマス）は、短いアニメーションで目立たせる。
+ */
+(function (global) {
+  'use strict';
+
+  const STORE_KEY = 'donnma-panel-v1';
+  const TYPES = {
+    table: { name: '表', icon: '▦' },
+    check: { name: 'チェックリスト', icon: '☑' },
+    counter: { name: 'カウンター', icon: '#' },
+    telop: { name: 'テロップ', icon: '💬' },
+  };
+  const THEMES = {
+    simple: { name: 'シンプル', font: 'Zen Kaku Gothic New', title: 'Zen Kaku Gothic New', tw: 900, bw: 700, bg: '#14141c', fg: '#ffffff', sub: 'rgba(255,255,255,0.62)', line: 'rgba(255,255,255,0.14)', head: 'rgba(255,255,255,0.08)', accent: '#4f8cff', radius: 0.45, border: '1px solid rgba(255,255,255,0.12)', shadow: '0 8px 30px rgba(0,0,0,0.35)' },
+    light: { name: 'ライト', font: 'Zen Kaku Gothic New', title: 'Zen Kaku Gothic New', tw: 900, bw: 700, bg: '#ffffff', fg: '#1d1d24', sub: '#6b6b78', line: 'rgba(0,0,0,0.1)', head: 'rgba(0,0,0,0.045)', accent: '#2f6fed', radius: 0.45, border: '1px solid rgba(0,0,0,0.08)', shadow: '0 8px 30px rgba(0,0,0,0.18)' },
+    pop: { name: 'ポップ', font: 'Zen Maru Gothic', title: 'Zen Maru Gothic', tw: 900, bw: 700, bg: '#fff7fa', fg: '#4a2338', sub: '#a06a85', line: '#ffd3e1', head: '#ffe8ef', accent: '#ff7aa2', radius: 0.75, border: '0.12em solid var(--dp-accent)', shadow: '0 0.25em 0 var(--dp-accent-dark)' },
+    neon: { name: 'ネオン', font: 'Zen Kaku Gothic New', title: 'Dela Gothic One', tw: 400, bw: 700, bg: '#0b0820', fg: '#f2f6ff', sub: '#9aa3c7', line: 'rgba(57,225,255,0.22)', head: 'rgba(57,225,255,0.1)', accent: '#39e1ff', radius: 0.4, border: '0.08em solid var(--dp-accent)', shadow: '0 0 0.6em var(--dp-accent-glow), inset 0 0 0.6em var(--dp-accent-glow)' },
+    wa: { name: '和風', font: 'Shippori Mincho B1', title: 'Shippori Mincho B1', tw: 800, bw: 800, bg: '#f6efdd', fg: '#2b1d14', sub: '#7d6650', line: 'rgba(80,50,30,0.2)', head: 'rgba(200,71,58,0.1)', accent: '#c8473a', radius: 0.15, border: '0.08em solid rgba(80,50,30,0.35)', shadow: '0 6px 20px rgba(40,20,10,0.25)' },
+    text: { name: '文字だけ', font: 'Zen Kaku Gothic New', title: 'Zen Kaku Gothic New', tw: 900, bw: 900, bg: '', fg: '#ffffff', sub: 'rgba(255,255,255,0.85)', line: 'rgba(255,255,255,0.35)', head: 'rgba(0,0,0,0.25)', accent: '#ffd84d', radius: 0.3, border: 'none', shadow: 'none' },
+  };
+  const FONTS = {
+    '': 'テーマに合わせる',
+    'Zen Kaku Gothic New': '角ゴシック',
+    'Zen Maru Gothic': '丸ゴシック',
+    'Shippori Mincho B1': '明朝',
+    'Dela Gothic One': '太いゴシック',
+  };
+  // 表のマスの色
+  const CELL_COLORS = {
+    a: { name: 'テーマの色', rgb: null },
+    r: { name: '赤', rgb: [255, 82, 82] },
+    o: { name: 'オレンジ', rgb: [255, 150, 50] },
+    y: { name: '黄', rgb: [255, 212, 59] },
+    g: { name: '緑', rgb: [64, 200, 120] },
+    b: { name: '青', rgb: [70, 140, 255] },
+    p: { name: '紫', rgb: [170, 110, 255] },
+    k: { name: 'グレー', rgb: [140, 140, 150] },
+  };
+  const POS = ['tl', 'tc', 'tr', 'cl', 'cc', 'cr', 'bl', 'bc', 'br'];
+  const LIMITS = { panels: 30, rows: 60, cols: 20, cell: 200, items: 100, counters: 12, lines: 30 };
+
+  const newId = () => 'p' + Math.random().toString(36).slice(2, 8) + (Date.now() % 1296).toString(36);
+  const str = (v, max) => (typeof v === 'string' ? v : v == null ? '' : String(v)).slice(0, max);
+  const num = (v, def, min, max) => { const n = Number(v); return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : def; };
+  const pick = (v, list, def) => (list.includes(v) ? v : def);
+  const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  // ── 新しいパネル ──
+  function newPanel(type) {
+    const base = { id: newId(), type, title: '', showTitle: true, fs: 30, width: 0, pos: 'tl' };
+    if (type === 'table') {
+      return {
+        ...base, title: '戦績',
+        cols: [{ align: 'left' }, { align: 'center' }, { align: 'center' }],
+        rows: [
+          [{ t: 'キャラ' }, { t: '勝ち' }, { t: '負け' }],
+          [{ t: '' }, { t: '0' }, { t: '0' }],
+          [{ t: '' }, { t: '0' }, { t: '0' }],
+        ],
+        head: true, headCol: false, lines: 'rows', stripe: true,
+      };
+    }
+    if (type === 'check') {
+      return { ...base, title: 'やること', items: [{ t: '', done: false }], done: 'strike', count: true, bar: true };
+    }
+    if (type === 'counter') {
+      return { ...base, title: '', showTitle: false, fs: 40, items: [{ label: 'デス', value: 0, step: 1, goal: '', unit: '' }], layout: 'row', rate: false, rateLabel: '勝率' };
+    }
+    return { ...base, title: '', showTitle: false, fs: 30, width: -1, pos: 'bl', lines: ['ここにお知らせを書きます'], badge: 'INFO', mode: 'scroll', speed: 120, interval: 6 };
+  }
+
+  function defaults() {
+    return { v: 1, theme: 'simple', accent: '', font: '', alpha: 85, panels: [] };
+  }
+
+  function normPanel(p) {
+    if (!p || typeof p !== 'object' || !TYPES[p.type]) return null;
+    const d = newPanel(p.type);
+    const o = {
+      id: typeof p.id === 'string' && /^[\w-]{1,20}$/.test(p.id) ? p.id : d.id,
+      type: p.type,
+      title: str(p.title, 60),
+      showTitle: p.showTitle == null ? d.showTitle : !!p.showTitle,
+      fs: num(p.fs, d.fs, 10, 160),
+      width: num(p.width, d.width, -1, 3840),
+      pos: pick(p.pos, POS, d.pos),
+    };
+    if (p.look && typeof p.look === 'object') o.look = normLook(p.look);
+    if (p.type === 'table') {
+      let rows = Array.isArray(p.rows) ? p.rows.slice(0, LIMITS.rows) : d.rows;
+      const nCols = Math.min(LIMITS.cols, Math.max(1, ...rows.map(r => (Array.isArray(r) ? r.length : 0)), Array.isArray(p.cols) ? p.cols.length : 0));
+      if (!rows.length) rows = [[]];
+      o.rows = rows.map(r => Array.from({ length: nCols }, (_, c) => {
+        const x = Array.isArray(r) ? r[c] : null;
+        const cell = { t: str(x && x.t, LIMITS.cell) };
+        if (x && CELL_COLORS[x.c]) cell.c = x.c;
+        if (x && x.b) cell.b = true;
+        return cell;
+      }));
+      o.cols = Array.from({ length: nCols }, (_, c) => ({ align: pick(Array.isArray(p.cols) && p.cols[c] && p.cols[c].align, ['left', 'center', 'right'], 'left') }));
+      o.head = p.head == null ? true : !!p.head;
+      o.headCol = !!p.headCol;
+      o.lines = pick(p.lines, ['all', 'rows', 'none'], 'rows');
+      o.stripe = p.stripe == null ? true : !!p.stripe;
+    } else if (p.type === 'check') {
+      o.items = (Array.isArray(p.items) ? p.items : d.items).slice(0, LIMITS.items).map(x => ({ t: str(x && x.t, LIMITS.cell), done: !!(x && x.done) }));
+      if (!o.items.length) o.items = [{ t: '', done: false }];
+      o.done = pick(p.done, ['strike', 'dim', 'hide'], 'strike');
+      o.count = p.count == null ? true : !!p.count;
+      o.bar = p.bar == null ? true : !!p.bar;
+    } else if (p.type === 'counter') {
+      o.items = (Array.isArray(p.items) ? p.items : d.items).slice(0, LIMITS.counters).map(x => ({
+        label: str(x && x.label, 40),
+        value: Math.round(num(x && x.value, 0, -999999999, 999999999)),
+        step: Math.round(num(x && x.step, 1, 1, 1000000)),
+        goal: str(x && x.goal, 12).replace(/[^\d-]/g, ''),
+        unit: str(x && x.unit, 10),
+      }));
+      if (!o.items.length) o.items = d.items;
+      o.layout = pick(p.layout, ['row', 'col'], 'row');
+      o.rate = !!p.rate;
+      o.rateLabel = p.rateLabel == null ? d.rateLabel : str(p.rateLabel, 20);
+    } else {
+      o.lines = (Array.isArray(p.lines) ? p.lines : d.lines).slice(0, LIMITS.lines).map(t => str(t, LIMITS.cell));
+      o.badge = p.badge == null ? d.badge : str(p.badge, 20);
+      o.mode = pick(p.mode, ['scroll', 'rotate', 'fixed'], 'scroll');
+      o.speed = num(p.speed, d.speed, 20, 600);
+      o.interval = num(p.interval, d.interval, 2, 120);
+    }
+    return o;
+  }
+
+  // 見た目（テーマ・色・文字・背景の濃さ）。全体の設定と、パネルごとの look で同じ形
+  function normLook(src) {
+    const d = defaults();
+    return {
+      theme: THEMES[src.theme] ? src.theme : d.theme,
+      accent: /^#[0-9a-f]{6}$/i.test(src.accent || '') ? src.accent.toLowerCase() : '',
+      font: FONTS[src.font] != null ? src.font : '',
+      alpha: Math.round(num(src.alpha, d.alpha, 0, 100)),
+    };
+  }
+  // パネルに使う見た目（パネルだけの見た目があればそれ、なければ全体）
+  const lookOf = (data, p) => (p && p.look ? p.look : { theme: data.theme, accent: data.accent, font: data.font, alpha: data.alpha });
+
+  function normalize(src) {
+    const d = defaults();
+    if (!src || typeof src !== 'object') return d;
+    const out = { ...d, ...normLook(src) };
+    const seen = new Set();
+    out.panels = (Array.isArray(src.panels) ? src.panels : []).slice(0, LIMITS.panels).map(normPanel).filter(p => {
+      if (!p) return false;
+      while (seen.has(p.id)) p.id = newId();
+      seen.add(p.id);
+      return true;
+    });
+    return out;
+  }
+
+  const load = () => { try { return normalize(JSON.parse(localStorage.getItem(STORE_KEY) || 'null')); } catch (e) { return defaults(); } };
+  const save = data => { try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); return true; } catch (e) { return false; } };
+
+  // ── 色 ──
+  const hexRgb = h => { const m = /^#?([0-9a-f]{6})$/i.exec(h || ''); if (!m) return [0, 0, 0]; const n = parseInt(m[1], 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
+  const rgba = (rgb, a) => `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${a})`;
+  const lum = rgb => { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(rgb[0]) + 0.7152 * f(rgb[1]) + 0.0722 * f(rgb[2]); };
+  const darken = (rgb, k) => rgb.map(v => Math.round(v * k));
+
+  function lookVars(data) {
+    const th = THEMES[data.theme] || THEMES.simple;
+    const accent = data.accent || th.accent;
+    const A = hexRgb(accent);
+    const bg = th.bg ? rgba(hexRgb(th.bg), (data.alpha / 100).toFixed(2)) : 'transparent';
+    const font = data.font || th.font;
+    const tfont = data.font || th.title;
+    const v = {
+      '--dp-bg': bg,
+      '--dp-fg': th.fg,
+      '--dp-sub': th.sub,
+      '--dp-line': th.line,
+      '--dp-head': th.head,
+      '--dp-accent': accent,
+      '--dp-accent-soft': rgba(A, 0.22),
+      '--dp-accent-glow': rgba(A, 0.55),
+      '--dp-accent-dark': rgba(darken(A, 0.75), 1),
+      '--dp-on-accent': lum(A) > 0.45 ? '#16161c' : '#ffffff',
+      '--dp-radius': th.radius + 'em',
+      '--dp-border': th.border,
+      '--dp-shadow': data.alpha < 15 && th.bg ? 'none' : th.shadow,
+      '--dp-font': `"${font}", "Hiragino Sans", "Meiryo", sans-serif`,
+      '--dp-tfont': `"${tfont}", "Hiragino Sans", "Meiryo", sans-serif`,
+      '--dp-tw': data.font === 'Dela Gothic One' ? 400 : (data.font ? 900 : th.tw),
+      '--dp-bw': data.font === 'Dela Gothic One' ? 400 : th.bw,
+    };
+    return Object.entries(v).map(([k, x]) => `${k}:${x}`).join(';');
+  }
+
+  function cellBg(key, data) {
+    const c = CELL_COLORS[key];
+    if (!c) return '';
+    const th = THEMES[data.theme] || THEMES.simple;
+    const light = th.bg && lum(hexRgb(th.bg)) > 0.5;
+    const rgb = c.rgb || hexRgb(data.accent || th.accent);
+    return rgba(rgb, light ? 0.28 : 0.42);
+  }
+
+  // ── HTML を作る ──
+  const nl = t => esc(t).replace(/\n/g, '<br>');
+  const fmtNum = n => n.toLocaleString('ja-JP');
+
+  function countText(p) {
+    if (p.type !== 'check') return '';
+    const items = p.items.filter(x => x.t.trim());
+    return `${items.filter(x => x.done).length} / ${items.length}`;
+  }
+
+  function bodyTable(p, data) {
+    const rows = p.rows.map((r, ri) => {
+      const cells = r.map((cell, ci) => {
+        const th = (p.head && ri === 0) || (p.headCol && ci === 0);
+        const tag = th ? 'th' : 'td';
+        const st = [`text-align:${p.cols[ci].align}`];
+        if (cell.c) st.push(`background:${cellBg(cell.c, data)}`);
+        const cls = [cell.b ? 'b' : ''].filter(Boolean).join(' ');
+        return `<${tag} data-k="${ri}-${ci}"${cls ? ` class="${cls}"` : ''} style="${st.join(';')}">${cell.t ? nl(cell.t) : '&nbsp;'}</${tag}>`;
+      }).join('');
+      return `<tr class="${p.head && ri === 0 ? 'hr' : ''}">${cells}</tr>`;
+    }).join('');
+    return `<table class="dp-table ln-${p.lines}${p.stripe ? ' stripe' : ''}${p.head ? ' has-head' : ''}">${rows}</table>`;
+  }
+
+  function bodyCheck(p) {
+    const items = p.items.map((x, i) => ({ ...x, i })).filter(x => x.t.trim() && !(p.done === 'hide' && x.done));
+    const total = p.items.filter(x => x.t.trim()).length;
+    const done = p.items.filter(x => x.t.trim() && x.done).length;
+    const bar = p.bar && total ? `<div class="dp-bar"><i style="width:${(done / total * 100).toFixed(1)}%"></i></div>` : '';
+    const list = items.length
+      ? `<ul class="dp-check dn-${p.done}">${items.map(x => `<li data-k="${x.i}" class="${x.done ? 'done' : ''}"><span class="dp-box">${x.done ? '✓' : ''}</span><span class="dp-txt">${nl(x.t)}</span></li>`).join('')}</ul>`
+      : (total ? '<div class="dp-empty">ぜんぶ終わり！</div>' : '<div class="dp-empty">（まだ何もありません）</div>');
+    return bar + list;
+  }
+
+  function bodyCounter(p) {
+    const cells = p.items.map((x, i) => {
+      const goal = x.goal !== '' && Number.isFinite(Number(x.goal)) ? Number(x.goal) : null;
+      const reached = goal != null && x.value >= goal && goal > 0;
+      const bar = goal != null && goal > 0 ? `<div class="dp-bar"><i style="width:${Math.min(100, Math.max(0, x.value / goal * 100)).toFixed(1)}%"></i></div>` : '';
+      return `<div class="dp-ct${reached ? ' reached' : ''}" data-k="${i}">
+        ${x.label ? `<div class="dp-ct-label">${esc(x.label)}</div>` : ''}
+        <div class="dp-ct-val"><b>${fmtNum(x.value)}</b>${x.unit ? `<small>${esc(x.unit)}</small>` : ''}${goal != null ? `<span class="dp-ct-goal">/ ${fmtNum(goal)}</span>` : ''}</div>
+        ${bar}
+      </div>`;
+    });
+    if (p.rate && p.items.length >= 2) {
+      const w = p.items[0].value, l = p.items[1].value;
+      const r = w + l > 0 ? (w / (w + l) * 100) : null;
+      cells.push(`<div class="dp-ct dp-rate" data-k="rate">
+        ${p.rateLabel ? `<div class="dp-ct-label">${esc(p.rateLabel)}</div>` : ''}
+        <div class="dp-ct-val"><b>${r == null ? '—' : r.toFixed(1)}</b><small>%</small></div>
+      </div>`);
+    }
+    return `<div class="dp-counters ly-${p.layout}">${cells.join('')}</div>`;
+  }
+
+  function bodyTelop(p) {
+    const lines = p.lines.map(t => t.trim()).filter(Boolean);
+    const badge = p.badge ? `<span class="dp-badge">${esc(p.badge)}</span>` : '';
+    let inner;
+    if (!lines.length) inner = '<div class="dp-tl-line on">&nbsp;</div>';
+    else if (p.mode === 'scroll') inner = `<div class="dp-tl-track">${lines.map(t => `<span>${esc(t)}</span>`).join('<span class="dp-tl-sep">◆</span>')}</div>`;
+    else if (p.mode === 'rotate') inner = lines.map((t, i) => `<div class="dp-tl-line${i ? '' : ' on'}">${esc(t)}</div>`).join('');
+    else inner = lines.map(t => `<div class="dp-tl-fixed">${esc(t)}</div>`).join('');
+    return `<div class="dp-telop md-${p.mode}">${badge}<div class="dp-tl-win">${inner}</div></div>`;
+  }
+
+  function html(p, data) {
+    data = lookOf(data, p);
+    const body = p.type === 'table' ? bodyTable(p, data) : p.type === 'check' ? bodyCheck(p) : p.type === 'counter' ? bodyCounter(p) : bodyTelop(p);
+    const sub = p.type === 'check' && p.count ? `<span class="dp-title-sub">${countText(p)}</span>` : '';
+    const title = p.showTitle && (p.title || sub) ? `<div class="dp-title"><span>${esc(p.title)}</span>${sub}</div>` : '';
+    const w = p.width > 0 ? `width:${p.width}px;` : '';
+    return `<div class="dp dp-th-${data.theme} dp-${p.type}${p.width < 0 ? ' full' : ''}${p.width ? ' sized' : ''}" style="${esc(`${lookVars(data)};font-size:${p.fs}px;${w}`)}">${title}<div class="dp-body">${body}</div></div>`;
+  }
+
+  // ── スタイル（1回だけ入れる） ──
+  const CSS = `
+.dp-host{position:relative;overflow:hidden;display:flex;box-sizing:border-box}
+.dp-host[data-pos^=t]{align-items:flex-start}.dp-host[data-pos^=c]{align-items:center}.dp-host[data-pos^=b]{align-items:flex-end}
+.dp-host[data-pos$=l]{justify-content:flex-start}.dp-host[data-pos$=c]{justify-content:center}.dp-host[data-pos$=r]{justify-content:flex-end}
+.dp,.dp *{box-sizing:border-box}
+.dp{flex:none;font-family:var(--dp-font);font-weight:var(--dp-bw);color:var(--dp-fg);background:var(--dp-bg);border:var(--dp-border);border-radius:var(--dp-radius);box-shadow:var(--dp-shadow);padding:.55em .7em;line-height:1.35;max-width:100%;letter-spacing:.02em}
+.dp.full{width:100%}
+/* 幅を決めたときだけ、表を幅いっぱいに（中身に合わせるときに 100% にすると、画面の幅まで広がる） */
+.dp.sized .dp-table{width:100%}
+.dp-th-text{padding:.2em .3em;text-shadow:0 0 .12em #000,0 0 .12em #000,0 .06em .2em rgba(0,0,0,.8)}
+.dp-title{display:flex;align-items:baseline;gap:.6em;font-family:var(--dp-tfont);font-weight:var(--dp-tw);font-size:.78em;color:var(--dp-accent);margin:0 .1em .35em;letter-spacing:.06em}
+.dp-th-text .dp-title{color:var(--dp-accent)}
+.dp-title-sub{margin-left:auto;color:var(--dp-sub);font-family:var(--dp-font);font-weight:var(--dp-bw);font-variant-numeric:tabular-nums}
+.dp-bar{height:.28em;border-radius:1em;background:var(--dp-line);overflow:hidden;margin:.1em 0 .45em}
+.dp-bar i{display:block;height:100%;background:var(--dp-accent);border-radius:inherit;transition:width .5s ease}
+.dp-th-neon .dp-bar i{box-shadow:0 0 .4em var(--dp-accent-glow)}
+/* 表 */
+.dp-table{border-collapse:collapse;font-variant-numeric:tabular-nums}
+.dp-table th,.dp-table td{padding:.28em .6em;white-space:nowrap;vertical-align:middle;transition:background .3s}
+.dp-table th{font-family:var(--dp-tfont);font-weight:var(--dp-tw);color:var(--dp-sub);font-size:.82em}
+.dp-table tr.hr th{color:var(--dp-accent);border-bottom:.08em solid var(--dp-accent)}
+.dp-table .b{font-weight:900;color:var(--dp-fg)}
+.dp-table th.b{color:var(--dp-fg)}
+.dp-table.ln-rows tr+tr:not(.hr) td,.dp-table.ln-rows tr+tr:not(.hr) th{border-top:.04em solid var(--dp-line)}
+.dp-table.ln-all td,.dp-table.ln-all th{border:.04em solid var(--dp-line)}
+.dp-table.ln-all tr.hr th{border-bottom:.08em solid var(--dp-accent)}
+.dp-table.stripe tr:nth-child(even) td{background-color:var(--dp-head)}
+.dp-table.stripe.has-head tr:nth-child(even) td{background-color:transparent}
+.dp-table.stripe.has-head tr:nth-child(odd):not(.hr) td{background-color:var(--dp-head)}
+.dp-table td[style*=background],.dp-table th[style*=background]{background-clip:padding-box}
+/* チェックリスト */
+.dp-check{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.18em}
+.dp-check li{display:flex;align-items:flex-start;gap:.5em;padding:.12em .1em;transition:opacity .4s}
+.dp-box{flex:none;width:1em;height:1em;margin-top:.17em;border:.09em solid var(--dp-sub);border-radius:.22em;display:grid;place-items:center;font-size:.95em;line-height:1;color:var(--dp-on-accent);font-weight:900}
+.dp-check li.done .dp-box{background:var(--dp-accent);border-color:var(--dp-accent)}
+.dp-txt{position:relative}
+.dp-check.dn-strike li.done .dp-txt{color:var(--dp-sub)}
+.dp-check.dn-strike li.done .dp-txt::after{content:'';position:absolute;left:-.1em;right:-.1em;top:55%;height:.09em;background:currentColor;transform-origin:left}
+.dp-check.dn-strike li.just .dp-txt::after{animation:dp-strike .35s ease both}
+.dp-check.dn-dim li.done{opacity:.4}
+.dp-empty{color:var(--dp-sub);font-size:.8em;padding:.2em}
+@keyframes dp-strike{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+/* カウンター */
+.dp-counters{display:flex;gap:.4em 1.1em}
+.dp-counters.ly-col{flex-direction:column}
+.dp-counters.ly-row{flex-wrap:wrap}
+.dp-ct{min-width:0}
+.dp-counters.ly-col .dp-ct{display:grid;grid-template-columns:auto auto;align-items:baseline;justify-content:space-between;gap:0 1em}
+.dp-counters.ly-col .dp-ct .dp-bar{grid-column:1/-1;margin-top:0}
+.dp-ct-label{font-size:.5em;color:var(--dp-sub);font-family:var(--dp-tfont);font-weight:var(--dp-tw);letter-spacing:.08em;white-space:nowrap}
+.dp-counters.ly-col .dp-ct-label{font-size:.6em}
+.dp-ct-val{white-space:nowrap;font-variant-numeric:tabular-nums;line-height:1.1}
+.dp-ct-val b{font-family:var(--dp-tfont);font-weight:var(--dp-tw);display:inline-block}
+.dp-ct-val small{font-size:.5em;margin-left:.15em;color:var(--dp-sub)}
+.dp-ct-goal{font-size:.5em;margin-left:.35em;color:var(--dp-sub)}
+.dp-ct.reached .dp-ct-val b{color:var(--dp-accent)}
+.dp-rate .dp-ct-val b{color:var(--dp-accent)}
+.dp-ct .dp-bar{height:.12em;margin:.15em 0 0}
+.dp-ct.bump .dp-ct-val b{animation:dp-bump .45s cubic-bezier(.3,1.6,.5,1)}
+.dp-ct.bump-down .dp-ct-val b{animation:dp-bump-down .4s ease}
+@keyframes dp-bump{0%{transform:scale(1)}35%{transform:scale(1.35);color:var(--dp-accent)}100%{transform:scale(1)}}
+@keyframes dp-bump-down{0%{transform:translateY(0)}35%{transform:translateY(.12em);opacity:.5}100%{transform:translateY(0)}}
+/* 変わったところ */
+.dp .flash{animation:dp-flash 1.2s ease}
+@keyframes dp-flash{0%,30%{box-shadow:inset 0 0 0 .1em var(--dp-accent);background-color:var(--dp-accent-soft)}}
+.dp-check li.just .dp-box{animation:dp-pop .4s cubic-bezier(.3,1.6,.5,1)}
+@keyframes dp-pop{0%{transform:scale(.4)}100%{transform:scale(1)}}
+/* テロップ */
+.dp-telop{display:flex;align-items:center;gap:.6em;min-width:0}
+.dp-badge{flex:none;background:var(--dp-accent);color:var(--dp-on-accent);font-family:var(--dp-tfont);font-weight:var(--dp-tw);font-size:.7em;padding:.2em .7em;border-radius:calc(var(--dp-radius) * .8);letter-spacing:.08em;text-shadow:none}
+.dp-tl-win{position:relative;flex:1;min-width:0;overflow:hidden;white-space:nowrap}
+.dp-telop.md-fixed .dp-tl-win{white-space:normal}
+.dp-tl-fixed+.dp-tl-fixed{margin-top:.15em}
+.dp-tl-track{display:inline-flex;gap:1.2em;will-change:transform}
+.dp-tl-sep{color:var(--dp-accent);font-size:.6em;align-self:center}
+.dp-telop.md-rotate .dp-tl-win{display:grid}
+.dp-tl-line{grid-area:1/1;opacity:0;transform:translateY(.4em);transition:opacity .45s,transform .45s;overflow:hidden;text-overflow:ellipsis}
+.dp-tl-line.on{opacity:1;transform:none}
+.dp-telop.md-rotate .dp-tl-win{min-height:1.35em}
+`;
+  function injectCss(doc) {
+    doc = doc || document;
+    if (doc.getElementById('dp-css')) return;
+    const s = doc.createElement('style');
+    s.id = 'dp-css';
+    s.textContent = CSS;
+    doc.head.appendChild(s);
+  }
+
+  // ── フォント（Google Fonts を読み終わるまで少し待つ） ──
+  async function ensureFonts(data, p) {
+    if (!document.fonts || !document.fonts.load) return;
+    data = lookOf(data, p);
+    const th = THEMES[data.theme] || THEMES.simple;
+    const fams = new Set([data.font || th.font, data.font || th.title]);
+    let text = '0123456789/%—✓◆';
+    if (p) text += JSON.stringify(p).replace(/[\x00-\x7f]/g, '').slice(0, 3000) + (p.title || '');
+    try {
+      await Promise.race([
+        Promise.all([...fams].map(f => document.fonts.load(`700 40px "${f}"`, text))),
+        new Promise(r => setTimeout(r, 4000)),
+      ]);
+    } catch (e) { }
+  }
+
+  // ── 出す（OBS・見本） ──
+  // opts.maxH: 入りきらないときに小さくする高さ（関数）。省くと host の高さ
+  function mount(host, opts = {}) {
+    injectCss(host.ownerDocument);
+    host.classList.add('dp-host');
+    let prev = null;      // 前に描いたパネル（変わったところを探す）
+    let prevKey = '';
+    let timers = [];
+    let anim = null;
+    const clear = () => { timers.forEach(t => clearInterval(t)); timers = []; if (anim) { anim.cancel(); anim = null; } };
+
+    function fit() {
+      const el = host.firstElementChild;
+      if (!el) return;
+      el.style.zoom = '';
+      const W = host.clientWidth - (parseFloat(getComputedStyle(host).paddingLeft) || 0) - (parseFloat(getComputedStyle(host).paddingRight) || 0);
+      const H = (opts.maxH ? opts.maxH() : host.clientHeight) - (parseFloat(getComputedStyle(host).paddingTop) || 0) - (parseFloat(getComputedStyle(host).paddingBottom) || 0);
+      const w = el.offsetWidth, h = el.offsetHeight;
+      let k = 1;
+      if (w > W && W > 0) k = Math.min(k, W / w);
+      if (h > H && H > 0) k = Math.min(k, H / h);
+      if (k < 1) el.style.zoom = String(Math.max(0.1, k));
+      startTelop();
+    }
+
+    function startTelop() {
+      if (anim) { anim.cancel(); anim = null; }
+      const track = host.querySelector('.dp-tl-track');
+      if (!track || !track.animate) return;
+      const win = track.parentElement;
+      const W = win.clientWidth, T = track.scrollWidth;
+      const speed = (prev && prev.speed) || 120;
+      const fs = parseFloat(getComputedStyle(host.firstElementChild).fontSize) || 30;
+      const z = Number(host.firstElementChild.style.zoom) || 1;
+      // 速さは「文字の大きさ 30px のとき 1 秒に speed px」。大きい文字ほど速く動かす
+      const pxs = speed * (fs / 30) * z;
+      anim = track.animate([{ transform: `translateX(${W}px)` }, { transform: `translateX(${-T}px)` }], { duration: Math.max(1000, (W + T) / pxs * 1000), iterations: Infinity });
+    }
+
+    function startRotate(p) {
+      const lines = host.querySelectorAll('.dp-tl-line');
+      if (lines.length < 2) return;
+      let i = 0;
+      timers.push(setInterval(() => {
+        lines[i].classList.remove('on');
+        i = (i + 1) % lines.length;
+        lines[i].classList.add('on');
+      }, p.interval * 1000));
+    }
+
+    // 変わったところに印を付ける
+    function mark(p, old) {
+      if (!old || old.type !== p.type || old.id !== p.id) return;
+      if (p.type === 'counter') {
+        p.items.forEach((x, i) => {
+          const o = old.items[i];
+          if (!o || o.value === x.value) return;
+          const el = host.querySelector(`.dp-ct[data-k="${i}"]`);
+          if (el) el.classList.add(x.value > o.value ? 'bump' : 'bump-down');
+        });
+        if (p.rate && old.items[0] && old.items[1] && p.items[1] && (old.items[0].value !== p.items[0].value || old.items[1].value !== p.items[1].value)) {
+          const el = host.querySelector('.dp-ct[data-k="rate"]');
+          if (el) el.classList.add('bump');
+        }
+      } else if (p.type === 'check') {
+        p.items.forEach((x, i) => {
+          const o = old.items[i];
+          if (!o || o.t !== x.t) return;
+          if (x.done && !o.done) { const el = host.querySelector(`li[data-k="${i}"]`); if (el) el.classList.add('just'); }
+        });
+      } else if (p.type === 'table') {
+        if (old.rows.length !== p.rows.length || old.cols.length !== p.cols.length) return;
+        p.rows.forEach((r, ri) => r.forEach((c, ci) => {
+          if (old.rows[ri][ci].t === c.t) return;
+          const el = host.querySelector(`[data-k="${ri}-${ci}"]`);
+          if (el) el.classList.add('flash');
+        }));
+      }
+    }
+
+    function update(data, id) {
+      const p = data.panels.find(x => x.id === id) || (id ? null : data.panels[0]);
+      const key = p ? JSON.stringify([p, lookOf(data, p)]) : '';
+      if (key === prevKey) return p;
+      prevKey = key;
+      clear();
+      if (!p) { host.innerHTML = ''; host.removeAttribute('data-pos'); prev = null; return null; }
+      host.dataset.pos = p.width < 0 ? p.pos.replace(/.$/, 'l') : p.pos;
+      host.innerHTML = html(p, data);
+      mark(p, prev);
+      prev = JSON.parse(JSON.stringify(p));
+      fit();
+      if (p.type === 'telop' && p.mode === 'rotate') startRotate(p);
+      return p;
+    }
+
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => fit()) : null;
+    if (ro) ro.observe(host); else addEventListener('resize', fit);
+    return { update, fit, refresh() { prevKey = ''; } };
+  }
+
+  global.PanelCore = { STORE_KEY, normLook, lookOf, TYPES, THEMES, FONTS, CELL_COLORS, POS, LIMITS, newId, newPanel, defaults, normalize, load, save, html, mount, ensureFonts, countText, injectCss, cellBg };
+})(window);

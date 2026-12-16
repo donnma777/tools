@@ -1,0 +1,3129 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>配信パネルメーカー | どんまうんど-Tools</title>
+  <link rel="icon" href="../favicon.ico">
+  <meta name="description"
+    content="表・チェックリスト・カウンター・テロップを作って OBS に出せる無料ツール。戦績表、今日のやること、デス数や勝率、流れるお知らせを、配信中に OBS のドックから書き換えるとそのまま画面に出ます。">
+  <link rel="canonical" href="https://donnma.com/tool/panel/">
+  <meta property="og:title" content="配信パネルメーカー | どんまうんど-Tools">
+  <meta property="og:description" content="表・チェックリスト・カウンター・テロップを OBS に。配信中にドックから書き換えると、そのまま画面に出ます。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://donnma.com/tool/panel/">
+  <meta property="og:site_name" content="どんまうんど-Tools">
+  <meta property="og:image" content="https://donnma.com/tool/image/ogp-panel.jpg?v=20261217a">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="配信パネルメーカー">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@donnma777">
+  <meta name="twitter:image:alt" content="配信パネルメーカー">
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-P08Q4F3Q5F"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-P08Q4F3Q5F');
+  </script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4863572964771965"
+    crossorigin="anonymous"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Shippori+Mincho+B1:wght@500;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* donnma.com と同じ配色（プラム × ピンク） */
+    :root {
+      --bg: #250e1c;
+      --bg-deep: #1a0a14;
+      --surface: #2e1224;
+      --surface-2: #38172c;
+      --border: #46162e;
+      --border-strong: #5e2340;
+      --text: #f6e9ef;
+      --label: #e6cfd9;
+      --muted: #c4a2b3;
+      --accent: #ff85a1;
+      --accent-2: #ffb3c6;
+      --accent-soft: rgba(255, 133, 161, 0.12);
+      --on-accent: #2a1020;
+      --cream: #f6f2e2;
+      --plum-ink: #6e3551;
+      --ok: #7fd8a4;
+      --warn: #ffc46b;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Zen Maru Gothic', 'Hiragino Maru Gothic ProN', 'Meiryo', sans-serif;
+      font-weight: 500;
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    a {
+      color: var(--accent);
+    }
+
+    /* shared:header-footer */
+    /* ── ヘッダー ── */
+    .topnav {
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      background: var(--bg-deep);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .topnav-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .topnav-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: var(--text);
+      text-decoration: none;
+      white-space: nowrap;
+      transition: opacity 0.15s;
+    }
+
+    a.topnav-brand:hover {
+      opacity: 0.8;
+    }
+
+    .topnav-brand img {
+      display: block;
+      height: 26px;
+      width: auto;
+    }
+
+    .topnav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .topnav-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      text-decoration: none;
+      padding: 5px 10px;
+      transition: color 0.15s;
+    }
+
+    .topnav-back:hover {
+      color: var(--accent);
+    }
+
+    /* ツールのメニューがあるページ：ロゴの横に ▾（押すとメニューが開く） */
+    body:has(#toolmenu) a.topnav-brand::after {
+      content: '▾';
+      font-size: 12px;
+      color: var(--muted);
+      margin-left: -4px;
+    }
+
+    /* 「ツール一覧 ▾」はメニューを開くボタン（今はロゴで開く。ページの中に置くとき用に残す） */
+    button.topnav-menu {
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      background: none;
+      border: 0;
+      cursor: pointer;
+    }
+
+    /* ── ツールの一覧（大きなメニュー） ── */
+    html.toolmenu-open {
+      overflow: hidden;
+    }
+
+    .toolmenu {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 64px 20px 20px;
+      background: rgba(10, 4, 8, 0.72);
+      backdrop-filter: blur(3px);
+    }
+
+    .toolmenu[hidden] {
+      display: none;
+    }
+
+    .toolmenu-box {
+      width: min(1180px, 100%);
+      /* メニューの上下の余白（広告のぶんずらすときも）の内側に収める */
+      max-height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface, #2e1224);
+      border: 1px solid var(--border-strong, #5e2340);
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+    }
+
+    .toolmenu-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border, #46162e);
+    }
+
+    .toolmenu-q {
+      flex: 1;
+      min-width: 0;
+      font: inherit;
+      font-size: 14px;
+      color: var(--text, #f6e9ef);
+      background: var(--bg-deep, #1a0a14);
+      border: 1px solid var(--border-strong, #5e2340);
+      border-radius: 10px;
+      padding: 9px 12px;
+    }
+
+    .toolmenu-q:focus {
+      outline: none;
+      border-color: var(--accent, #ff85a1);
+    }
+
+    .toolmenu-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      color: var(--text, #f6e9ef);
+      text-decoration: none;
+      white-space: nowrap;
+      border: 1px solid var(--border-strong, #5e2340);
+      border-radius: 999px;
+      padding: 5px 14px 5px 12px;
+    }
+
+    .toolmenu-top img {
+      height: 20px;
+      width: auto;
+      display: block;
+    }
+
+    .toolmenu-top:hover {
+      border-color: var(--accent, #ff85a1);
+    }
+
+    .toolmenu-close {
+      font: inherit;
+      font-size: 20px;
+      line-height: 1;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong, #5e2340);
+      background: none;
+      color: var(--text, #f6e9ef);
+      cursor: pointer;
+    }
+
+    .toolmenu-close:hover {
+      border-color: var(--accent, #ff85a1);
+    }
+
+    .toolmenu-body {
+      overflow: auto;
+      padding: 6px 16px 18px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 6px 18px;
+      align-items: start;
+    }
+
+    .toolmenu-sec h2 {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted, #c4a2b3);
+      letter-spacing: 0.05em;
+      margin: 12px 4px 6px;
+    }
+
+    .toolmenu-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .toolmenu-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      color: var(--text, #f6e9ef);
+      text-decoration: none;
+    }
+
+    .toolmenu-item[hidden] {
+      display: none;
+    }
+
+    .toolmenu-item svg {
+      width: 20px;
+      height: 20px;
+      flex: none;
+      color: var(--accent, #ff85a1);
+    }
+
+    .toolmenu-item span {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .toolmenu-item b {
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    .toolmenu-item small {
+      font-size: 11px;
+      color: var(--muted, #c4a2b3);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toolmenu-item:hover,
+    .toolmenu-item:focus-visible {
+      background: var(--surface-2, #38172c);
+      outline: none;
+    }
+
+    .toolmenu-item.on {
+      background: var(--accent-soft, rgba(255, 133, 161, 0.12));
+      box-shadow: inset 3px 0 0 var(--accent, #ff85a1);
+    }
+
+    .toolmenu-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 8px;
+      padding: 10px 16px 12px;
+      border-top: 1px solid var(--border, #46162e);
+      background: var(--bg-deep, #1a0a14);
+    }
+
+    .toolmenu-foot a.toolmenu-foot-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 3px 12px 3px 10px;
+      margin-right: 4px;
+    }
+
+    .toolmenu-foot-top img {
+      height: 18px;
+      width: auto;
+      display: block;
+    }
+
+    .toolmenu-foot a {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text, #f6e9ef);
+      text-decoration: none;
+      border: 1px solid var(--border-strong, #5e2340);
+      border-radius: 999px;
+      padding: 4px 12px;
+    }
+
+    .toolmenu-foot a:hover {
+      border-color: var(--accent, #ff85a1);
+      color: var(--accent-2, #ffb3c6);
+    }
+
+    .toolmenu-none {
+      grid-column: 1 / -1;
+      color: var(--muted, #c4a2b3);
+      font-size: 13px;
+      padding: 16px 4px;
+    }
+
+    @media (max-width: 600px) {
+      .toolmenu {
+        padding: 0;
+      }
+
+      .toolmenu-box {
+        max-height: 100%;
+        height: 100%;
+        border-radius: 0;
+      }
+
+      /* スマホ：1行目に「どんまうんど Tools」と ×、2行目に検索欄 */
+      .toolmenu-head {
+        flex-wrap: wrap;
+        justify-content: space-between;
+      }
+
+      .toolmenu-q {
+        order: 3;
+        flex-basis: 100%;
+      }
+    }
+
+    .topnav-site {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      text-decoration: none;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 14px;
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    .topnav-site img {
+      height: 17px;
+      width: auto;
+      display: block;
+    }
+
+    .topnav-site:hover {
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .topnav-site-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    /* ── フッター ── */
+    footer {
+      background: var(--bg-deep);
+      border-top: 1px solid var(--border);
+      padding: 28px 24px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* リンクは下線なし。マウスを乗せるとピンクになる */
+    footer a {
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+
+    footer a:hover {
+      color: var(--accent);
+    }
+
+    .footer-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .footer-brand {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    footer a.footer-logo {
+      transition: opacity 0.15s;
+    }
+
+    footer a.footer-logo:hover {
+      opacity: 0.8;
+    }
+
+    .footer-logo img {
+      display: block;
+      height: 24px;
+      width: auto;
+    }
+
+    .footer-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      line-height: 1.6;
+    }
+
+    /* donnma.com のメニュー */
+    .footer-menu {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 18px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+
+    @media (max-width: 600px) {
+      .topnav {
+        padding: 0 16px;
+      }
+
+      /* スマホでも出す（ロゴ・donnma.com と並ぶように少し詰める） */
+      .topnav-right {
+        gap: 6px;
+      }
+
+      .topnav-back {
+        font-size: 12px;
+        padding: 5px 4px;
+      }
+
+      .topnav-site {
+        font-size: 12px;
+        padding: 4px 11px;
+      }
+
+      .topnav-brand img {
+        height: 22px;
+      }
+
+      .topnav-back,
+      .topnav-site {
+        white-space: nowrap;
+      }
+
+      .footer-inner,
+      .footer-brand {
+        flex-direction: column;
+        text-align: center;
+      }
+
+      .footer-menu {
+        justify-content: center;
+      }
+    }
+
+    /* 幅の狭いスマホ：ヘッダーが1行に収まるように、飾りから省く */
+    @media (max-width: 400px) {
+      .topnav-inner {
+        gap: 8px;
+      }
+
+      .topnav-brand {
+        gap: 6px;
+      }
+
+      .topnav-site {
+        padding: 4px 9px;
+      }
+
+      .topnav-site-dot {
+        display: none;
+      }
+    }
+
+    @media (max-width: 340px) {
+      .topnav-brand > span {
+        display: none;
+      }
+    }
+    /* /shared:header-footer */
+
+    /* shared:apptitle */
+    /* ── 作業するページの細い見出し（大きな見出しの代わり） ──
+       真ん中（タイトルと説明）・右（ページのボタン。あるページだけ）。
+       ツールの一覧は、上のナビの「どんまうんど Tools」か「ツール一覧 ▾」で開く */
+    .app-title {
+      display: grid;
+      grid-template-columns: 1fr minmax(0, auto) 1fr;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 16px;
+      min-height: 52px;
+      background: var(--cream, #f6f2e2) url("../image/pattern.svg?v=20260929") center / 220px 220px repeat;
+      border-bottom: 1px solid var(--border, #46162e);
+    }
+
+    /* 真ん中は、左右の幅に関係なく画面の中央に */
+    .app-title-text {
+      grid-column: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    /* 右のボタン（あるページだけ）。折り返さず、足りないときは真ん中の説明を折り返す */
+    .app-title> :not(.app-title-text) {
+      grid-column: 3;
+      justify-self: end;
+      flex-wrap: nowrap;
+      white-space: nowrap;
+    }
+
+    .app-title h1,
+    .app-title p {
+      background: rgba(246, 242, 226, 0.94);
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .app-title h1 {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: var(--accent, #ff85a1);
+      letter-spacing: 0.04em;
+      line-height: 1.5;
+      padding: 2px 14px;
+      margin: 0;
+      flex: none;
+    }
+
+    .app-title p {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--plum-ink, #6e3551);
+      line-height: 1.6;
+      padding: 3px 12px;
+      margin: 0;
+      min-width: 0;
+      /* 切らずに折り返して全部出す（広い画面では1行） */
+      white-space: normal;
+      border-radius: 14px;
+    }
+
+    .app-title p code {
+      font-family: var(--mono, monospace);
+    }
+
+    /* スマホ：タイトルの下に説明を折り返して全部出す */
+    @media (max-width: 700px) {
+      .app-title {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+        padding: 10px 12px;
+      }
+
+      .app-title-text {
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .app-title p {
+        white-space: normal;
+        text-align: center;
+        border-radius: 12px;
+        padding: 6px 12px;
+        font-size: 12px;
+      }
+
+      .app-title> :not(.app-title-text) {
+        justify-self: auto;
+        align-self: center;
+        flex-wrap: wrap;
+        justify-content: center;
+        white-space: normal;
+      }
+    }
+
+    /* 大きな画面：作業の部分（とナビ）を広げる。設定の欄はそのまま、プレビューや編集欄が大きくなる */
+    @media (min-width: 1600px) {
+
+      body .workspace,
+      body .tn-top,
+      body .rl-top,
+      body .am-top,
+      body .topnav-inner {
+        max-width: 2800px;
+      }
+    }
+    /* /shared:apptitle */
+
+    /* ── Workspace：左に設定、右に見本 ── */
+    .workspace {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 16px 24px 48px;
+      display: grid;
+      grid-template-columns: 420px minmax(0, 1fr);
+      grid-template-areas: "settings main";
+      gap: 24px;
+      align-items: start;
+    }
+
+    .settings {
+      grid-area: settings;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .main {
+      grid-area: main;
+      position: sticky;
+      top: 72px;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+
+    .panel-body {
+      padding: 14px 16px;
+    }
+
+    .panel-title {
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .panel-title .sp {
+      flex: 1;
+    }
+
+    .sec-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: var(--surface-2);
+      font-size: 15px;
+      flex: none;
+    }
+
+    .btn {
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: 8px;
+      padding: 8px 14px;
+      cursor: pointer;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+      border-color: var(--border-strong);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--on-accent);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.1);
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 7px 0;
+      min-width: 0;
+    }
+
+    .field-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--label);
+    }
+
+    .field-note {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    select,
+    input[type=text],
+    input[type=url],
+    input[type=date],
+    input[type=month],
+    input[type=password] {
+      font: inherit;
+      font-size: 13px;
+      color: var(--text);
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 7px 10px;
+      width: 100%;
+      min-width: 0;
+      color-scheme: dark;
+    }
+
+    select:focus,
+    input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    input[type=color] {
+      width: 44px;
+      height: 32px;
+      padding: 2px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: var(--surface-2);
+      cursor: pointer;
+      flex: none;
+    }
+
+    .inline {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .seg {
+      display: flex;
+      gap: 6px;
+    }
+
+    .seg button {
+      flex: 1 1 0;
+      min-width: 0;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--label);
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 7px 4px;
+      cursor: pointer;
+      line-height: 1.3;
+    }
+
+    .seg button small {
+      display: block;
+      font-size: 10px;
+      font-weight: 500;
+      opacity: 0.8;
+    }
+
+    .seg button:hover {
+      border-color: var(--accent);
+    }
+
+    .seg button[aria-pressed="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--on-accent);
+    }
+
+    .themes {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .themes button {
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--label);
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 8px 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-align: left;
+    }
+
+    .themes button i {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      flex: none;
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.15);
+    }
+
+    .themes button[aria-pressed="true"] {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+      color: var(--text);
+    }
+
+    .toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--label);
+      cursor: pointer;
+      padding: 6px 0;
+      position: relative;
+    }
+
+    .toggle input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .toggle .sw {
+      width: 40px;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      position: relative;
+      flex: none;
+      transition: background 0.15s;
+    }
+
+    .toggle .sw::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--muted);
+      transition: transform 0.15s, background 0.15s;
+    }
+
+    .toggle input:checked+.sw {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .toggle input:checked+.sw::after {
+      transform: translateX(18px);
+      background: #fff;
+    }
+
+    .toggle input:focus-visible+.sw {
+      outline: 2px solid var(--accent-2);
+      outline-offset: 2px;
+    }
+
+    /* ── 見本 ── */
+    .main-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .main-head .sp {
+      flex: 1;
+    }
+
+    .main-head select {
+      width: auto;
+    }
+
+    .preview {
+      padding: 14px;
+      background: repeating-conic-gradient(#3a2a33 0 25%, #2a1c24 0 50%) 0 0 / 20px 20px;
+      display: grid;
+      place-items: center;
+    }
+
+    .preview canvas {
+      display: block;
+      max-width: 100%;
+      max-height: 62vh;
+      height: auto;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .save-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      align-items: center;
+    }
+
+    .save-row .size {
+      font-size: 12px;
+      color: var(--muted);
+      margin-right: auto;
+    }
+
+    .obs-sec {
+      padding: 12px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .obs-sec h3 {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .obs-toggles {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0 16px;
+    }
+
+    .url-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      gap: 8px;
+    }
+
+    .url-row input {
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 12px;
+    }
+
+    .warn-note {
+      font-size: 11.5px;
+      color: var(--warn);
+    }
+
+    /* OBS につなぐ */
+    .obs-box {
+      padding: 12px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .obs-head {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 10px;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .obs-state {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--muted);
+    }
+
+    .obs-state.on {
+      background: rgba(127, 216, 164, 0.15);
+      color: #7fd8a4;
+    }
+
+    .obs-row {
+      display: grid;
+      grid-template-columns: 90px minmax(0, 1fr) auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    #obs-linked .obs-row {
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      margin-bottom: 8px;
+    }
+
+    #obs-linked .obs-mode-row {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    #obs-commit.dirty {
+      box-shadow: 0 0 0 3px rgba(255, 196, 107, 0.45);
+    }
+
+    #obs-commit:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    /* ── Guide ── */
+    .guide {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 24px 48px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+    }
+
+    details.sec {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      align-self: start;
+    }
+
+    details.sec>summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 13px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      user-select: none;
+    }
+
+    details.sec>summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.sec>summary::after {
+      content: '';
+      margin-left: auto;
+      width: 8px;
+      height: 8px;
+      border-right: 2px solid var(--muted);
+      border-bottom: 2px solid var(--muted);
+      transform: rotate(45deg);
+      transition: transform 0.2s;
+    }
+
+    details.sec[open]>summary::after {
+      transform: rotate(-135deg);
+    }
+
+    details.sec[open]>summary {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .steps {
+      list-style: none;
+      counter-reset: step;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .steps li {
+      counter-increment: step;
+      position: relative;
+      padding-left: 36px;
+      font-size: 13.5px;
+      color: var(--label);
+    }
+
+    .steps li::before {
+      content: counter(step);
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+
+    .steps b {
+      color: var(--text);
+    }
+
+    .notes {
+      font-size: 12.5px;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-left: 18px;
+    }
+
+    .notes b {
+      color: var(--label);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 28px;
+      transform: translateX(-50%) translateY(20px);
+      background: #fff;
+      color: #111;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 10px 18px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 400;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 1000px) {
+      .workspace {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "main" "settings";
+        padding: 12px 16px 40px;
+      }
+
+      .main {
+        position: static;
+        max-height: none;
+      }
+
+      .guide {
+        padding: 0 16px 40px;
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .hero {
+        padding: 32px 16px 40px;
+      }
+
+      .hero-inner {
+        padding: 20px 18px 22px;
+      }
+
+      .item {
+        grid-template-columns: 62px 72px minmax(0, 1fr) 24px;
+      }
+
+      .obs-toggles {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      /* スマホでは OBS は動かないので、つなぐところは出さない */
+      .obs-box {
+        display: none;
+      }
+
+      .url-row {
+        grid-template-columns: minmax(0, 1fr) auto;
+      }
+
+      .url-row #open {
+        display: none;
+      }
+    }
+  
+
+    .icon-btn {
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      background: none;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      width: 28px;
+      height: 28px;
+      cursor: pointer;
+    }
+
+    .icon-btn:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .icon-btn:disabled {
+      opacity: 0.25;
+      cursor: default;
+      border-color: transparent;
+    }
+
+    .obs-row2 {
+      display: grid;
+      grid-template-columns: 90px minmax(0, 1fr) auto auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    input[type=number] {
+      font: inherit;
+      font-size: 13px;
+      color: var(--text);
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 7px 10px;
+      width: 100%;
+      min-width: 0;
+      color-scheme: dark;
+    }
+
+    #pv-mode button {
+      white-space: nowrap;
+      padding: 6px 10px;
+    }
+
+    #pv-bg {
+      width: auto;
+    }
+
+    /* ── 配信パネル：左に中身、右に見本 ── */
+    .workspace.pn {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 600px);
+      grid-template-areas: "settings main";
+    }
+
+    @media (max-width: 1000px) {
+      .workspace.pn {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "settings" "main";
+      }
+    }
+
+    /* パネルの一覧（タブ） */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tab {
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--label);
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 6px 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      max-width: 220px;
+    }
+
+    .tab span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .tab i {
+      font-style: normal;
+      font-size: 11px;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+      background: var(--bg-deep);
+      flex: none;
+    }
+
+    .tab:hover {
+      border-color: var(--accent);
+    }
+
+    .tab[aria-selected="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--on-accent);
+    }
+
+    .tab[aria-selected="true"] i {
+      background: rgba(0, 0, 0, 0.15);
+    }
+
+    .add-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .tools-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      margin-top: 10px;
+    }
+
+    .tools-row .sp {
+      flex: 1;
+    }
+
+    .empty-note {
+      font-size: 13px;
+      color: var(--muted);
+      padding: 18px 4px;
+      text-align: center;
+    }
+
+    /* 表の編集 */
+    .tbl-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .tbl-bar .grp {
+      display: inline-flex;
+      gap: 4px;
+      align-items: center;
+      padding-right: 8px;
+      margin-right: 2px;
+      border-right: 1px solid var(--border);
+    }
+
+    .tbl-bar .grp:last-child {
+      border-right: 0;
+    }
+
+    .sw-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      cursor: pointer;
+      padding: 0;
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--surface-2);
+    }
+
+    .sw-btn:hover {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    .tbl-wrap {
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      max-height: 60vh;
+      color-scheme: dark;
+    }
+
+    table.ed {
+      border-collapse: separate;
+      border-spacing: 0;
+      min-width: 100%;
+      font-size: 13px;
+    }
+
+    table.ed td,
+    table.ed th {
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 0;
+    }
+
+    table.ed thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: var(--bg-deep);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 6px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    table.ed th.rn {
+      position: sticky;
+      left: 0;
+      z-index: 1;
+      background: var(--bg-deep);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      width: 30px;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    table.ed thead th.rn {
+      z-index: 3;
+    }
+
+    table.ed input {
+      font: inherit;
+      color: var(--text);
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      outline: none;
+      padding: 7px 8px;
+      width: 100%;
+      min-width: 90px;
+    }
+
+    table.ed td.sel {
+      box-shadow: inset 0 0 0 1px var(--accent);
+      background-color: var(--accent-soft);
+    }
+
+    table.ed td.hd input {
+      color: var(--accent-2);
+      font-weight: 700;
+    }
+
+    table.ed td.bo input {
+      font-weight: 900;
+    }
+
+    /* チェックリストの編集 */
+    .items {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .item {
+      display: grid;
+      grid-template-columns: 30px minmax(0, 1fr) auto;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .item .ck {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--on-accent);
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      padding: 0;
+    }
+
+    .item.done .ck {
+      background: var(--ok);
+      border-color: var(--ok);
+    }
+
+    .item.done input[type=text] {
+      color: var(--muted);
+      text-decoration: line-through;
+    }
+
+    .bulk textarea,
+    textarea.lines {
+      font: inherit;
+      font-size: 13px;
+      color: var(--text);
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 8px 10px;
+      width: 100%;
+      min-height: 110px;
+      resize: vertical;
+      color-scheme: dark;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .bulk {
+      margin-top: 10px;
+    }
+
+    /* カウンターの編集 */
+    .counters {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .ct {
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .ct-cfg {
+      display: grid;
+      grid-template-columns: minmax(0, 1.6fr) minmax(0, 0.7fr) minmax(0, 0.8fr) minmax(0, 0.7fr) auto;
+      gap: 6px;
+      align-items: end;
+    }
+
+    .ct-cfg label {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 10.5px;
+      color: var(--muted);
+      font-weight: 600;
+      min-width: 0;
+    }
+
+    .ct-cfg input {
+      padding: 5px 8px;
+    }
+
+    .ct-play {
+      display: grid;
+      grid-template-columns: 64px minmax(0, 1fr) 64px;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .ct-play .big {
+      font: inherit;
+      font-size: 26px;
+      font-weight: 900;
+      height: 52px;
+      border-radius: 12px;
+      cursor: pointer;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      touch-action: manipulation;
+    }
+
+    .ct-play .big.plus {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--on-accent);
+    }
+
+    .ct-play .big:active {
+      transform: scale(0.96);
+    }
+
+    .ct-play .val {
+      text-align: center;
+      font-size: 26px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      padding: 6px;
+      height: 52px;
+    }
+
+    .ct-name {
+      display: none;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--label);
+    }
+
+    /* 位置（9 マス） */
+    .pos {
+      display: grid;
+      grid-template-columns: repeat(3, 34px);
+      gap: 4px;
+    }
+
+    .pos button {
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .pos button[aria-pressed="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .pos.off {
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    .row2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 0 14px;
+    }
+
+    .range-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 76px;
+      gap: 10px;
+      align-items: center;
+    }
+
+    input[type=range] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    /* 見本 */
+    .pv-wrap {
+      padding: 14px;
+      background: repeating-conic-gradient(#3a2a33 0 25%, #2a1c24 0 50%) 0 0 / 20px 20px;
+    }
+
+    .pv-wrap.bg-dark {
+      background: #1b1d22;
+    }
+
+    .pv-wrap.bg-light {
+      background: #e9eaee;
+    }
+
+    .pv-wrap.bg-game {
+      background: linear-gradient(160deg, #2f6b8f 0%, #5aa77a 45%, #d8c27a 100%);
+    }
+
+    #pv.dp-host {
+      min-height: 140px;
+      justify-content: center !important;
+      align-items: center !important;
+    }
+
+    .pv-wrap.screen {
+      padding: 10px;
+    }
+
+    .screen-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      outline: 1px dashed rgba(255, 255, 255, 0.35);
+    }
+
+    .screen-box>.dp-host {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 1080px;
+      padding: 14px;
+      transform-origin: 0 0;
+    }
+
+    .pv-none {
+      font-size: 13px;
+      color: var(--muted);
+      text-align: center;
+      padding: 40px 0;
+    }
+
+    /* OBS のドックで使う（#dock）：中身を変えるところだけ出す */
+    .dock-bar {
+      display: none;
+    }
+
+    html.dock .topnav,
+    html.dock .app-title,
+    html.dock .guide,
+    html.dock .ad-wrap,
+    html.dock footer,
+    html.dock .main,
+    html.dock .no-dock {
+      display: none !important;
+    }
+
+    html.dock .workspace.pn {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: "settings";
+      padding: 8px 8px 24px;
+      gap: 8px;
+    }
+
+    html.dock .settings {
+      gap: 8px;
+    }
+
+    html.dock .panel-body {
+      padding: 10px;
+    }
+
+    html.dock .dock-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      color: var(--muted);
+      background: var(--bg-deep);
+      border-bottom: 1px solid var(--border);
+    }
+
+    html.dock .dock-bar .sp {
+      flex: 1;
+    }
+
+    html.dock .ct-cfg {
+      display: none;
+    }
+
+    html.dock .ct-name {
+      display: block;
+    }
+
+    html.dock .add-row,
+    html.dock .pn-actions {
+      display: none;
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <!-- Topnav -->
+  <!-- shared:header root="../" back -->
+  <nav class="topnav">
+    <div class="topnav-inner">
+      <a class="topnav-brand" href="../"><img src="../image/logo.webp?v=20260929" alt="どんまうんど" width="720" height="182"><span>Tools</span></a>
+      <div class="topnav-right">
+        <a class="topnav-site" href="https://donnma.com/" target="_blank" rel="noopener" title="どんまうんど（donnma.com）のトップ">
+          <img src="../image/logo.webp?v=20260929" alt="どんまうんど" width="720" height="182">
+          <span>TOP ↗</span>
+        </a>
+      </div>
+    </div>
+  </nav>
+  <div class="toolmenu" id="toolmenu" role="dialog" aria-modal="true" aria-label="ツールの一覧" hidden>
+    <div class="toolmenu-box">
+      <div class="toolmenu-head">
+        <input type="search" class="toolmenu-q" placeholder="ツールを探す（例：qr、歌、画像、OBS）" aria-label="ツールを探す" autocomplete="off">
+        <a class="toolmenu-top" href="../" title="どんまうんど Tools のトップ（ツールの一覧）"><img src="../image/logo.webp?v=20260929" alt="どんまうんど" width="720" height="182"><span>Tools</span></a>
+        <button type="button" class="toolmenu-close" aria-label="閉じる">×</button>
+      </div>
+      <div class="toolmenu-body">
+        <section class="toolmenu-sec">
+          <h2>配信の便利ツール</h2>
+          <div class="toolmenu-grid">
+            <a class="toolmenu-item" href="../overlay/index.html" data-q="配信オーバーレイテーマ OBS Studio オーバーレイ 配信向け サイバーパンク、ゲーミング、和風などOBS用オーバーレイテーマを公開中。テーマ一覧・使い方は専用ページで確認できます。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2" /><path d="M8 21h8M12 17v4M10 8.5v5l4-2.5z" /></svg>
+              <span><b>配信オーバーレイテーマ</b><small>OBS Studio オーバーレイ</small></span>
+            </a>
+            <a class="toolmenu-item" href="../chat-css-generator/" data-q="チャットCSSジェネレーター YouTube / Twitch チャット 配信向け YouTubeライブ・Twitchのチャット欄をOBSでおしゃれに表示。プレビューを見ながらフォント・縁取り・吹き出し・スパチャ/Bits・アニメーションを設定できます。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z" /><path d="M8.5 12h.01M12 12h.01M15.5 12h.01" /></svg>
+              <span><b>チャットCSSジェネレーター</b><small>YouTube / Twitch チャット</small></span>
+            </a>
+            <a class="toolmenu-item" href="../youtube-subscribers/" data-q="登録者数カウンター・目標ゲージ YouTube 登録者数 配信向け YouTubeの登録者数を自動で取得して、OBSでおしゃれに表示。「目標まであと○人」の目標ゲージも出せます。グラデーション・縁取り・見出しや単位・背景の箱を、プレビューを見ながら設定できます。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M19 8v6M22 11h-6" /></svg>
+              <span><b>登録者数カウンター・目標ゲージ</b><small>YouTube 登録者数</small></span>
+            </a>
+            <a class="toolmenu-item" href="../clock/" data-q="時計・経過時間 時計・配信時間 配信向け OBS のブラウザソースで使える時計です。配信・録画を始めてからの時間を自動で数え、海外の時刻も並べられます。選んで URL をコピーするだけです。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.5 2.5" /><path d="M9 2h6" /></svg>
+              <span><b>時計・経過時間</b><small>時計・配信時間</small></span>
+            </a>
+            <a class="toolmenu-item" href="../schedule/" data-q="配信スケジュールメーカー 週・月・時間割・進行表 配信向け 配信予定を入れるだけで、X などに載せるスケジュール画像を作れます。1週間・1か月のカレンダー・週の時間割・1日の進行表から選べて、キャラの画像も置けます。OBS に入れると、今日の予定や今の枠（残り時間つき）を目立たせて配信画面にも出せます。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2" /><path d="M8 2v4M16 2v4M3 9h18M7 13h4M7 17h8" /></svg>
+              <span><b>配信スケジュールメーカー</b><small>週・月・時間割・進行表</small></span>
+            </a>
+            <a class="toolmenu-item on" href="../panel/" data-q="配信パネルメーカー 表・チェックリスト・カウンター・テロップ 配信向け 表・チェックリスト・カウンター・テロップを作って OBS に出せます。戦績表、今日のやること、デス数や勝率、流れるお知らせなどに。配信中に OBS のドックから書き換えると、そのまま画面に出ます。" aria-current="page">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 9h18M9 9v11" /><path d="M13 13l1.5 1.5L18 11" /></svg>
+              <span><b>配信パネルメーカー</b><small>表・チェックリスト・カウンター・テロップ</small></span>
+            </a>
+            <a class="toolmenu-item" href="../chapter/" data-q="YouTube チャプターメーカー YouTube・アーカイブ・目次 配信向け 概要欄に入れるチャプター（目次）を作れます。メモのタイムスタンプを貼るだけで整えて、0:00 から始まる・10秒以上などの YouTube の条件を確かめて直せます。動画を見ながらボタンで区切ることもできます。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3" /><path d="M10 9v6l5-3z" /><path d="M6 17h12" /><path d="M9 16v2M14 16v2" /></svg>
+              <span><b>YouTube チャプターメーカー</b><small>YouTube・アーカイブ・目次</small></span>
+            </a>
+          </div>
+        </section>
+        <section class="toolmenu-sec">
+          <h2>大会・抽選</h2>
+          <div class="toolmenu-grid">
+            <a class="toolmenu-item" href="../tournament/" data-q="トーナメント表メーカー 大会・配信・会場 大会・イベント 参加者を入れるだけで、トーナメント・ダブルエリミネーション・総当たり・スイスドローの表を自動で作成。点数（音ゲーのスコア）や団体戦、敗者復活、課題曲のピック・BAN・ルーレットにも対応。配信（OBS）・会場のモニター・画像保存で使えます。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h5v4H3zM3 16h5v4H3z" /><path d="M8 6h3v12H8M11 12h4" /><path d="M15 9h6v6h-6z" /></svg>
+              <span><b>トーナメント表メーカー</b><small>大会・配信・会場</small></span>
+            </a>
+            <a class="toolmenu-item" href="../ranking/" data-q="スコアアタック集計 予選・スコアアタック・音ゲー 大会・イベント 参加者ごとの点数（タイム）を入れると、合計・曲ごとの順位の合計・理論値比で順位を自動で出します。本戦に進む人の線、Excel からの貼り付け、PNG 保存つき。OBS に入れると、点数を入れるたびに順位表がその場で変わります。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21V11h8v10M3 21v-6h5M16 21v-8h5" /><path d="M2 21h20" /><path d="M12 3l1.2 2.4 2.6.4-1.9 1.8.5 2.6L12 9l-2.4 1.2.5-2.6-1.9-1.8 2.6-.4z" /></svg>
+              <span><b>スコアアタック集計</b><small>予選・スコアアタック・音ゲー</small></span>
+            </a>
+            <a class="toolmenu-item" href="../roulette/" data-q="ルーレット 抽選・罰ゲーム・順番決め 抽選・ゲーム 項目・当たりやすさ・色を自由に決めて回せるルーレット。ブラウザでそのまま使えて、OBSの配信画面にも出せます（ドック・Chromeから操作、透過背景・履歴表示・効果音つき）。罰ゲーム・順番決め・抽選に。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8" /><path d="M12 13V5M12 13l6.9 4M12 13l-6.9 4" /><path d="M10 2h4l-2 3z" /></svg>
+              <span><b>ルーレット</b><small>抽選・罰ゲーム・順番決め</small></span>
+            </a>
+            <a class="toolmenu-item" href="../amida/" data-q="あみだくじ 順番決め・チーム分け・罰ゲーム 抽選・ゲーム 参加者と結果を入れるだけで作れるあみだくじ。横線を足してから始めたり、結果を隠して1人ずつ・全員まとめて開けたりできます。ブラウザでそのまま使えて、OBSの配信画面にも出せます（画像保存・効果音つき）。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3v18M12 3v18M19 3v18" /><path d="M5 7h7M12 11h7M5 15h7M12 18h7" /></svg>
+              <span><b>あみだくじ</b><small>順番決め・チーム分け・罰ゲーム</small></span>
+            </a>
+          </div>
+        </section>
+        <section class="toolmenu-sec">
+          <h2>画像づくり</h2>
+          <div class="toolmenu-grid">
+            <a class="toolmenu-item" href="../thumbnail/" data-q="サムネイルメーカー ブログ・YouTube・SNS 画像づくり ブログのアイキャッチ、YouTubeのサムネイル、SNSの共有画像をブラウザだけで作れます。文字を入れて、背景の柄と画像を選ぶだけ。長い文字は自動で収まります。画像はどこにも送信しません。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="8.5" cy="10" r="1.5" /><path d="M21 15l-5-5L5 19" /></svg>
+              <span><b>サムネイルメーカー</b><small>ブログ・YouTube・SNS</small></span>
+            </a>
+            <a class="toolmenu-item" href="../bg-remove/" data-q="背景透過ツール イラスト・写真・商品画像 画像づくり 背景の色をクリックして透明に。写真は残したいものを囲むだけで切り抜けます。色の塗りつぶし・背景色をつけての保存（JPG も）にも対応。画像はどこにも送信しません。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3" /><circle cx="6" cy="18" r="3" /><line x1="20" y1="4" x2="8.12" y2="15.88" /><line x1="14.47" y1="14.48" x2="20" y2="20" /><line x1="8.12" y1="8.12" x2="12" y2="12" /></svg>
+              <span><b>背景透過ツール</b><small>イラスト・写真・商品画像</small></span>
+            </a>
+            <a class="toolmenu-item" href="../qr/" data-q="QRコードメーカー URL・Wi-Fi・連絡先 画像づくり URL・Wi-Fi・連絡先・メールなどのQRコードを、期限なし・登録なしで作れます。ドットや角の形、色・グラデーション、まん中のロゴを変えて、PNG・SVG・JPG で保存。画像からの読み取りもできます。入れた内容はどこにも送信しません。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3" /></svg>
+              <span><b>QRコードメーカー</b><small>URL・Wi-Fi・連絡先</small></span>
+            </a>
+            <a class="toolmenu-item" href="../meishi/" data-q="名刺メーカー 名前・SNS・QRコード 画像づくり 名前・SNS・QRコードを入れるだけで名刺を作れます。配信者のイベントや交流会に。4つのレイアウト、色・フォント・写真を選んで、家で印刷できる A4・10面の PDF や、印刷所に出せる PDF・PNG で保存。画像はどこにも送信しません。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2" /><circle cx="8" cy="11" r="2" /><path d="M5 16c.6-1.4 1.7-2 3-2s2.4.6 3 2" /><path d="M14 10h5M14 13h4" /></svg>
+              <span><b>名刺メーカー</b><small>名前・SNS・QRコード</small></span>
+            </a>
+            <a class="toolmenu-item" href="../psd/" data-q="PSD レイヤー書き出し 立ち絵のパーツ分け・差分 画像づくり PSD をブラウザで開いて、レイヤーを選んで PNG で保存できます。表示を切り替えた見た目を1枚で、レイヤーやフォルダを1枚ずつ、全部まとめて ZIP でも。Photoshop がなくても使えて、ファイルはどこにも送信しません。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z" /><path d="M3 12l9 5 9-5" /><path d="M3 16l9 5 9-5" /></svg>
+              <span><b>PSD レイヤー書き出し</b><small>立ち絵のパーツ分け・差分</small></span>
+            </a>
+            <a class="toolmenu-item" href="../image-compress/" data-q="画像の圧縮・変換 JPEG・PNG・WebP 画像づくり 画像を軽くしたり、JPEG・PNG・WebP に変換したりできます。何枚でもまとめて変換、画質・大きさ・「○KB 以下」を選べて、変換前と見比べられます。撮影場所の情報も消えます。画像はどこにも送信しません。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="9" cy="9" r="2" /><path d="M21 15l-5-5L5 21" /><path d="M15 3v4M15 7l-2-2M15 7l2-2" /></svg>
+              <span><b>画像の圧縮・変換</b><small>JPEG・PNG・WebP</small></span>
+            </a>
+          </div>
+        </section>
+        <section class="toolmenu-sec">
+          <h2>便利ツール</h2>
+          <div class="toolmenu-grid">
+            <a class="toolmenu-item" href="../markdown/" data-q="マークダウンメーカー GitHub・ブログ・メモ 便利ツール Markdown を書きながら、すぐ見た目を確かめられます。ボタンで見出し・太字・リスト・表を入れられて、表は Excel から貼っても作れます。Web ページや Word の文章を貼ると Markdown に変換。.md・HTML で保存できます。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2" /><path d="M6 15V9l2.5 3L11 9v6" /><path d="M16 9v6M13.5 12.5L16 15l2.5-2.5" /></svg>
+              <span><b>マークダウンメーカー</b><small>GitHub・ブログ・メモ</small></span>
+            </a>
+            <a class="toolmenu-item" href="../diff/" data-q="テキスト比較（diff） 原稿・規約・設定ファイル 便利ツール 2つの文章を貼ると、違うところを色分けして見せます。変わった行の中では、どの文字が変わったかまで出します。空白・全角半角・大文字小文字の違いを無視したり、差分をコピーしたりもできます。文章はどこにも送信しません。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="18" rx="1.5" /><rect x="14" y="3" width="7" height="18" rx="1.5" /><path d="M5.5 8h2M5.5 12h2M16.5 12h2M17.5 7v2M16.5 16h2" /></svg>
+              <span><b>テキスト比較（diff）</b><small>原稿・規約・設定ファイル</small></span>
+            </a>
+            <a class="toolmenu-item" href="../tree/" data-q="フォルダツリーメーカー README・ブログ・構成図 便利ツール 字下げで書いた一覧や、パソコンのフォルダから「├──」のフォルダツリーをテキストで作ります。線の形（全角・記号だけも）、並べ方、コメントの位置そろえ、.gitignore に従う読み込みつき。Markdown 用にコピー、画像（PNG）でも保存できます。ファイルはどこにも送信しません。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6a1 1 0 0 1 1-1h4l2 2h5a1 1 0 0 1 1 1v1" /><path d="M6 9v9h5M6 13h5" /><rect x="12" y="11" width="8" height="4" rx="1" /><rect x="12" y="16" width="8" height="4" rx="1" /></svg>
+              <span><b>フォルダツリーメーカー</b><small>README・ブログ・構成図</small></span>
+            </a>
+            <a class="toolmenu-item" href="../hum-midi/" data-q="鼻歌 MIDI 変換 DAW・作曲・メロディの打ち込み 便利ツール マイクで歌った鼻歌や楽器の音から音の高さを読み取って、MIDI ファイル（.mid）にします。メトロノームに合わせて録音、ピアノロールで手直し、クオンタイズ・スケール補正つき。トラックを重ねて音色を選んだり、ドラムやコード伴奏・ハモリを作ったり、歌詞を付けて歌わせたり、楽譜にしたりもできます。Cakewalk などの DAW に読み込めます。音はどこにも送信しません。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="17" cy="16" r="3" /></svg>
+              <span><b>鼻歌 MIDI 変換</b><small>DAW・作曲・メロディの打ち込み</small></span>
+            </a>
+            <a class="toolmenu-item" href="../rirekisho/" data-q="履歴書メーカー 履歴書・職務経歴書・スキルシート 便利ツール 入力するだけで履歴書・職務経歴書・エンジニアのスキルシートを作れます。履歴書は厚生労働省の様式・転職用・アルバイト用・学生用・JIS 風の5つから。スキルシートはイニシャル表示・案件ごとの技術と工程つきで、出す項目や名前も選べます。AI に頼むプロンプトを作れて、答えを貼るだけで反映。PDF・Excel で保存、スプレッドシートにも貼れます。入力した内容はどこにも送信しません。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2" /><rect x="13" y="5" width="4" height="5" rx=".5" /><path d="M7 6h4M7 9h4M7 13h10M7 16h10M7 19h6" /></svg>
+              <span><b>履歴書メーカー</b><small>履歴書・職務経歴書・スキルシート</small></span>
+            </a>
+          </div>
+        </section>
+        <section class="toolmenu-sec">
+          <h2>サイトづくり</h2>
+          <div class="toolmenu-grid">
+            <a class="toolmenu-item" href="../ogp-checker/" data-q="OGPチェッカー X・Discord・LINE・Facebook サイトづくり URL を入れるだけで、OGP の画像やページの情報を調べられます。X・LINE・Discord など、いろいろなサービスに貼ったときの見え方も確かめられて、問題があれば直し方も案内します。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2" /><path d="M3 13l4-4 4 4 3-3 4 4" /><circle cx="17" cy="17" r="3.2" fill="var(--surface, #2e1224)" /><line x1="19.3" y1="19.3" x2="22" y2="22" /></svg>
+              <span><b>OGPチェッカー</b><small>X・Discord・LINE・Facebook</small></span>
+            </a>
+            <a class="toolmenu-item" href="../robots-checker/" data-q="robots.txt チェッカー Google・AI・X・AdSense サイトづくり URL を入れるだけで、Google・AI（ChatGPT・Claude など）・X・AdSense などのクローラーがそのページを読めるかを調べます。どの行で止められているか、noindex やサイトマップも確かめられ、robots.txt を書き換えて公開前に試せます。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="16" height="12" rx="2" /><path d="M12 3v4M9 12h.01M15 12h.01M9 16h6" /><path d="M2 12v3M22 12v3" /></svg>
+              <span><b>robots.txt チェッカー</b><small>Google・AI・X・AdSense</small></span>
+            </a>
+          </div>
+        </section>
+        <section class="toolmenu-sec">
+          <h2>Windows アプリ</h2>
+          <div class="toolmenu-grid">
+            <a class="toolmenu-item" href="../kanade/" data-q="Kanade（奏） Windows アプリ Windows PC の中だけで動く無料の音楽プレイヤー。タグの編集と候補出し、ミュージックビデオ、CD の取り込み、形式の変換、AI からの操作まで。インストール不要で、ZIP を展開してすぐ使えます。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="18" cy="16" r="3" /></svg>
+              <span><b>Kanade（奏）</b><small>Windows アプリ</small></span>
+            </a>
+            <a class="toolmenu-item" href="../kasane/" data-q="Kasane（重） Windows アプリ Windows PC の中だけで動く無料の写真・動画の整理アプリ。撮った日ごとのタイムライン、★・ラベル・アルバム、フォルダごと隠す、スマホやテレビで見る。インストール不要で、ZIP を展開してすぐ使えます。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="14" height="13" rx="2" /><path d="M7 4h12a2 2 0 0 1 2 2v10" /><path d="M3 17l4-4 4 4 2-2 4 4" /></svg>
+              <span><b>Kasane（重）</b><small>Windows アプリ</small></span>
+            </a>
+          </div>
+        </section>
+        <section class="toolmenu-sec">
+          <h2>Chrome 拡張機能</h2>
+          <div class="toolmenu-grid">
+            <a class="toolmenu-item" href="../benri-tools/" data-q="便利ツール拡張機能まとめ Chrome 拡張機能 Chrome拡張 広告ブロック・強制ダークモード・スクリーンショットなどを単体または統合版でまとめたChrome拡張機能リポジトリ。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4a2 2 0 1 1 4 0v2h4a1 1 0 0 1 1 1v4h-2a2 2 0 1 0 0 4h2v4a1 1 0 0 1-1 1h-4v-2a2 2 0 1 0-4 0v2H6a1 1 0 0 1-1-1v-4h2a2 2 0 1 0 0-4H5V7a1 1 0 0 1 1-1h4z" /></svg>
+              <span><b>便利ツール拡張機能まとめ</b><small>Chrome 拡張機能</small></span>
+            </a>
+            <a class="toolmenu-item" href="../authenticator-autofill/" data-q="Authenticator Autofill Chrome 拡張機能 Chrome拡張 2段階認証のコード・ログイン情報・住所などの個人情報・カード・メモを、端末内で暗号化して保存するChrome拡張機能。Google認証システムのQRや、Chrome・Bitwardenのパスワードを取り込めます。通信はしません。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /><path d="M12 15v2" /></svg>
+              <span><b>Authenticator Autofill</b><small>Chrome 拡張機能</small></span>
+            </a>
+          </div>
+        </section>
+        <section class="toolmenu-sec">
+          <h2>WordPress プラグイン</h2>
+          <div class="toolmenu-grid">
+            <a class="toolmenu-item" href="https://github.com/donnma777/smart-access-control/releases/latest" data-q="Smart Access Control WordPress プラグイン WordPress クローラー・User-Agent・IPアドレスを組み合わせてアクセスを精密に制御するWPプラグイン。AIクローラーやスクレイピングツールの許可/拒否、AIへの画像非表示やテキスト最適化表示に対応。" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z" /><path d="M8.5 12l2.5 2.5 4.5-5" /></svg>
+              <span><b>Smart Access Control ↗</b><small>WordPress プラグイン</small></span>
+            </a>
+            <a class="toolmenu-item" href="../wp-contact-inbox/" data-q="Contact Inbox WordPress プラグイン WordPress お問い合わせフォームを管理画面で作り、送られた内容を受信一覧で見て、そのまま返信できるWPプラグイン。ブロックで置けて、迷惑メール対策・CSV 書き出し・Discord 通知にも対応。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2" /><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" /></svg>
+              <span><b>Contact Inbox</b><small>WordPress プラグイン</small></span>
+            </a>
+            <a class="toolmenu-item" href="../discord-post-notify/" data-q="Discord Post Notify WordPress プラグイン WordPress 新しい記事の公開・フォームの送信・コメントの投稿を、Discord に通知するWPプラグイン。用途ごとに送り先を分けたり、複数のチャンネルへ同時に送ったりできる。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>
+              <span><b>Discord Post Notify</b><small>WordPress プラグイン</small></span>
+            </a>
+            <a class="toolmenu-item" href="../wp-sns-post/" data-q="SNS Post WordPress プラグイン WordPress 記事を公開すると、Bluesky・Threads・X・Facebook ページ・Discord へ自動で投稿するWPプラグイン。送り先ごとのひな形・ハッシュタグ・プレビュー、フォームやコメントの Discord 通知にも対応。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13" /><path d="M22 2 15 22l-4-9-9-4 20-7z" /></svg>
+              <span><b>SNS Post</b><small>WordPress プラグイン</small></span>
+            </a>
+            <a class="toolmenu-item" href="../wp-folder-upload/" data-q="Folder Upload WordPress プラグイン WordPress uploads の中の好きなフォルダへ、ファイルやフォルダごとアップロードできるWPプラグイン。メディアライブラリへの登録や、記事の URL ごとまとめてのファイル名変更にも対応。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1h-8l-2-3H4a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1z" /><path d="M12 17v-6" /><path d="M9 13.5l3-3 3 3" /></svg>
+              <span><b>Folder Upload</b><small>WordPress プラグイン</small></span>
+            </a>
+            <a class="toolmenu-item" href="../wp-webp-upload/" data-q="WebP Upload WordPress プラグイン WordPress アップロードした JPEG / PNG を自動で WebP に変換して軽くするWPプラグイン。元の画像を残しておけば、あとから JPEG / PNG に戻せる。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="9" cy="9" r="2" /><path d="M21 15l-3.1-3.1a2 2 0 0 0-2.8 0L6 21" /></svg>
+              <span><b>WebP Upload</b><small>WordPress プラグイン</small></span>
+            </a>
+          </div>
+        </section>
+        <p class="toolmenu-none" hidden>見つかりませんでした</p>
+      </div>
+      <nav class="toolmenu-foot" aria-label="どんまうんど（donnma.com）">
+        <a class="toolmenu-foot-top" href="https://donnma.com/" target="_blank" rel="noopener"><img src="../image/logo.webp?v=20260929" alt="どんまうんど" width="720" height="182"><span>TOP ↗</span></a>
+        <a href="https://donnma.com/blog/" target="_blank" rel="noopener">ブログ ↗</a>
+        <a href="https://donnma.com/profile/" target="_blank" rel="noopener">プロフィール ↗</a>
+        <a href="https://donnma.com/link/" target="_blank" rel="noopener">リンク ↗</a>
+        <a href="https://donnma.com/form/" target="_blank" rel="noopener">お問い合わせ ↗</a>
+        <a href="https://donnma.booth.pm/item_lists/nevT9GeV" target="_blank" rel="noopener">BOOTH ↗</a>
+        <a href="https://twitter.com/donnma777" target="_blank" rel="noopener">X（@donnma777） ↗</a>
+      </nav>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const m = document.getElementById('toolmenu');
+      const btns = () => document.querySelectorAll('.topnav-menu, [data-toolmenu]');
+      if (!m) return;
+      const q = m.querySelector('.toolmenu-q'), none = m.querySelector('.toolmenu-none');
+      const kana = t => t.toLowerCase().replace(/[\u30a1-\u30f6]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
+      const filter = () => {
+        const w = kana(q.value.trim()).split(/\s+/).filter(Boolean);
+        let any = false;
+        for (const sec of m.querySelectorAll('.toolmenu-sec')) {
+          let n = 0;
+          for (const a of sec.querySelectorAll('.toolmenu-item')) { const hit = w.every(x => kana(a.dataset.q).includes(x)); a.hidden = !hit; if (hit) n++; }
+          sec.hidden = !n; any = any || n > 0;
+        }
+        none.hidden = any;
+      };
+      // 画面の上か下に広告（アンカー広告）が出ているときは、そのぶんメニューをずらす（広告はいちばん手前に出るので）
+      let adTimer = 0;
+      const fitAds = () => {
+        m.style.paddingTop = ''; m.style.paddingBottom = '';
+        const cs = getComputedStyle(m), pt = parseFloat(cs.paddingTop) || 0, pb = parseFloat(cs.paddingBottom) || 0;
+        let top = 0, bot = 0;
+        for (const a of document.querySelectorAll('ins.adsbygoogle')) {
+          const s = getComputedStyle(a);
+          if (s.position !== 'fixed' || s.display === 'none' || s.visibility === 'hidden') continue;
+          const r = a.getBoundingClientRect();
+          if (r.height < 20 || r.width < 100) continue;
+          if (r.top <= 8) top = Math.max(top, r.bottom); else if (r.bottom >= innerHeight - 8) bot = Math.max(bot, innerHeight - r.top);
+        }
+        if (top) m.style.paddingTop = Math.max(pt, top + 8) + 'px';
+        if (bot) m.style.paddingBottom = Math.max(pb, bot + 8) + 'px';
+      };
+      const open = () => { m.hidden = false; document.documentElement.classList.add('toolmenu-open'); btns().forEach(b => b.setAttribute('aria-expanded', 'true')); q.value = ''; filter(); fitAds(); clearInterval(adTimer); adTimer = setInterval(fitAds, 600); q.focus(); };
+      const close = () => { m.hidden = true; clearInterval(adTimer); document.documentElement.classList.remove('toolmenu-open'); btns().forEach(b => b.setAttribute('aria-expanded', 'false')); };
+      // 「ツール一覧 ▾」と左上のロゴ（どんまうんど Tools）で開く。トップへは、メニューの「トップの一覧へ」から
+      document.addEventListener('click', e => { const b = e.target.closest('.topnav-menu, [data-toolmenu], a.topnav-brand'); if (!b) return; e.preventDefault(); (m.hidden ? open() : close()); });
+      m.addEventListener('click', e => { if (e.target === m || e.target.closest('.toolmenu-close')) close(); });
+      q.addEventListener('input', filter);
+      q.addEventListener('keydown', e => { if (e.key === 'Enter') { const a = m.querySelector('.toolmenu-item:not([hidden])'); if (a) a.click(); } });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && !m.hidden) { e.stopPropagation(); close(); } }, true);
+      // ロゴがメニューを開くボタンだと分かるように
+      document.querySelectorAll('a.topnav-brand').forEach(a => { a.setAttribute('aria-haspopup', 'dialog'); a.setAttribute('aria-controls', 'toolmenu'); a.title = 'ツールの一覧を開く'; });
+      window.openToolMenu = open;
+    })();
+  </script>
+  <!-- /shared:header -->
+
+  <!-- 細い見出し -->
+  <header class="app-title">
+    <div class="app-title-text">
+      <h1>配信パネルメーカー</h1>
+      <p title="表・チェックリスト・カウンター・テロップを作って、OBS に出せます。配信中にここで書き換えると、そのまま画面に出ます。">表・チェックリスト・カウンター・テロップを作って、OBS に出せます。配信中にここで書き換えると、そのまま画面に出ます。</p>
+    </div>
+  </header>
+
+  <div class="dock-bar">
+    <span>ドック向けの表示（中身を変えるところだけ）</span>
+    <span class="sp"></span>
+    <button class="btn btn-sm" type="button" id="dock-off">全部を出す</button>
+  </div>
+
+  <div class="workspace pn">
+
+    <div class="settings">
+      <!-- パネルの一覧 -->
+      <div class="panel">
+        <div class="panel-body">
+          <div class="panel-title no-dock"><span class="sec-icon">🗂️</span>パネル<span class="sp"></span><span class="field-note">1つずつ OBS のブラウザソースに入れます</span></div>
+          <div class="tabs" id="tabs" role="tablist" aria-label="パネル"></div>
+          <div class="add-row">
+            <button class="btn btn-sm" type="button" data-add="table">＋ 表</button>
+            <button class="btn btn-sm" type="button" data-add="check">＋ チェックリスト</button>
+            <button class="btn btn-sm" type="button" data-add="counter">＋ カウンター</button>
+            <button class="btn btn-sm" type="button" data-add="telop">＋ テロップ</button>
+            <span class="sp" style="flex:1"></span>
+            <span class="pn-actions" id="pn-actions">
+              <button class="icon-btn" type="button" id="pn-left" title="前へ" aria-label="前へ">◀</button>
+              <button class="icon-btn" type="button" id="pn-right" title="後ろへ" aria-label="後ろへ">▶</button>
+              <button class="icon-btn" type="button" id="pn-dup" title="このパネルを複製" style="width:auto;padding:0 8px">複製</button>
+              <button class="icon-btn" type="button" id="pn-del" title="このパネルを消す" style="width:auto;padding:0 8px">消す</button>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 中身 -->
+      <div class="panel" id="content-panel">
+        <div class="panel-body">
+          <div class="panel-title"><span class="sec-icon" id="ed-icon">✏️</span><span id="ed-title">中身</span><span class="sp"></span><span class="field-note" id="ed-note"></span></div>
+          <div id="editor"></div>
+        </div>
+      </div>
+
+      <!-- このパネルの設定 -->
+      <div class="panel no-dock" id="opt-panel">
+        <div class="panel-body">
+          <div class="panel-title"><span class="sec-icon">⚙️</span>このパネルの設定</div>
+          <div class="row2">
+            <div class="field">
+              <span class="field-label"><span>タイトル</span></span>
+              <input type="text" id="p-title" maxlength="60" placeholder="例：今日のやること">
+            </div>
+            <div class="field">
+              <span class="field-label"><span>&nbsp;</span></span>
+              <label class="toggle"><span>タイトルを出す</span><input type="checkbox" id="p-show-title"><span class="sw"></span></label>
+            </div>
+          </div>
+          <div class="field">
+            <span class="field-label"><span>文字の大きさ</span><span id="p-fs-text"></span></span>
+            <div class="range-row">
+              <input type="range" id="p-fs" min="12" max="120" step="1" aria-label="文字の大きさ">
+              <input type="number" id="p-fs-num" min="10" max="160" step="1" aria-label="文字の大きさ（px）">
+            </div>
+          </div>
+          <div class="row2">
+            <div class="field">
+              <span class="field-label"><span>幅</span></span>
+              <div class="seg" id="p-width-mode">
+                <button type="button" data-v="auto">中身に合わせる</button>
+                <button type="button" data-v="full">横いっぱい</button>
+                <button type="button" data-v="fixed">決める</button>
+              </div>
+              <input type="number" id="p-width" min="100" max="3840" step="10" placeholder="幅（px）" aria-label="幅（px）" hidden>
+            </div>
+            <div class="field">
+              <span class="field-label"><span>OBS の中での位置</span></span>
+              <div class="pos" id="p-pos"></div>
+            </div>
+          </div>
+          <div id="type-opts"></div>
+        </div>
+      </div>
+
+      <!-- 見た目 -->
+      <div class="panel no-dock" id="look-panel">
+        <div class="panel-body">
+          <div class="panel-title"><span class="sec-icon">🎨</span>見た目<span class="sp"></span><span class="field-note" id="look-note"></span></div>
+          <div class="seg" id="look-scope" style="margin-bottom:10px">
+            <button type="button" data-v="all">全部のパネルで共通</button>
+            <button type="button" data-v="panel">このパネルだけ</button>
+          </div>
+          <div class="themes" id="themes" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
+          <div class="row2">
+            <div class="field">
+              <span class="field-label"><span>色</span></span>
+              <div class="inline">
+                <input type="color" id="accent" aria-label="色">
+                <button class="btn btn-sm" type="button" id="accent-reset">テーマの色に戻す</button>
+              </div>
+            </div>
+            <div class="field">
+              <span class="field-label"><span>文字</span></span>
+              <select id="font"></select>
+            </div>
+          </div>
+          <div class="field" id="alpha-field">
+            <span class="field-label"><span>背景の濃さ</span><span id="alpha-text"></span></span>
+            <input type="range" id="alpha" min="0" max="100" step="5" aria-label="背景の濃さ">
+          </div>
+          <div class="tools-row">
+            <button class="btn btn-sm" type="button" id="export" title="全部のパネルを1つのファイルにします。別のパソコンや OBS のドックへ移すときに">⬇ ファイルに書き出す</button>
+            <button class="btn btn-sm" type="button" id="import">⬆ ファイルから読み込む</button>
+            <input type="file" id="import-file" accept=".json,application/json" hidden>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 見本 -->
+    <div class="main">
+      <div class="main-head">
+        <span>見本</span>
+        <span class="sp"></span>
+        <div class="seg" id="pv-mode" style="width:auto">
+          <button type="button" data-v="panel">パネルだけ</button>
+          <button type="button" data-v="screen" title="1920×1080 の画面の中で、どこに出るかを見ます">画面の中</button>
+        </div>
+        <select id="pv-bg" aria-label="見本の後ろ">
+          <option value="check">後ろ：透明</option>
+          <option value="dark">後ろ：暗い</option>
+          <option value="light">後ろ：明るい</option>
+          <option value="game">後ろ：ゲーム画面ふう</option>
+        </select>
+      </div>
+      <div class="pv-wrap" id="pv-wrap">
+        <div id="pv"></div>
+        <div class="screen-box" id="screen-box" hidden><div id="pv-screen"></div></div>
+        <div class="pv-none" id="pv-none" hidden>左の「＋ 表」などで、パネルを作ってください</div>
+      </div>
+
+      <div class="obs-sec">
+        <h3>📺 OBS に出す（このパネル）</h3>
+        <div class="url-row">
+          <input type="text" id="url" readonly aria-label="ブラウザソースの URL">
+          <button class="btn btn-primary" type="button" id="copy-url">📋 URL をコピー</button>
+          <a class="btn" id="open" target="_blank" rel="noopener">↗ 開く</a>
+        </div>
+        <p class="field-note">ブラウザソースの大きさは <b>幅 1920・高さ 1080</b>（画面と同じ）にして、場所は左の「OBS の中での位置」で決めるのがかんたんです。小さくしてもかまいません（入りきらないときは、自動で小さくして出します）。</p>
+        <p class="field-note">パネルごとに URL が違います。ほかのパネルも出すときは、パネルを切り替えて、同じように URL をコピーしてください。</p>
+      </div>
+
+      <div class="obs-sec">
+        <h3>🧩 配信中に書き換える</h3>
+        <p class="field-note">① <b>このページを OBS の「カスタムブラウザドック」で開く</b>のがおすすめです（同じ OBS の中なので、そのまま届きます）。ドックには、中身を変えるところだけが出る下の URL が便利です。</p>
+        <div class="url-row" style="grid-template-columns:minmax(0,1fr) auto">
+          <input type="text" id="dock-url" readonly aria-label="ドック用の URL">
+          <button class="btn" type="button" id="copy-dock">📋 ドック用 URL</button>
+        </div>
+        <p class="field-note">② <b>Chrome などで開いたまま、下で OBS につなぐ</b>こともできます。</p>
+      </div>
+
+      <div class="obs-box">
+        <div class="obs-head"><span>🔌 OBS につなぐ（Chrome などで使うとき）</span><span class="obs-state" id="obs-state">つないでいません</span></div>
+        <div class="obs-row2">
+          <input type="text" id="obs-port" inputmode="numeric" placeholder="4455" aria-label="ポート">
+          <input type="password" id="obs-pass" placeholder="パスワード（なければ空）" aria-label="パスワード" autocomplete="off">
+          <button class="btn btn-primary" type="button" id="obs-connect">つなぐ</button>
+          <button class="btn" type="button" id="obs-disconnect" hidden>切る</button>
+        </div>
+        <p class="field-note" id="obs-msg"></p>
+        <p class="field-note">OBS の「ツール → WebSocket サーバー設定」で、サーバーを有効にしてから使います。つないでいる間は、書き換えるたびに OBS の表示が変わります。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Guide -->
+  <section class="guide">
+    <details class="sec">
+      <summary><span class="sec-icon">🔍</span>使い方</summary>
+      <div class="panel-body">
+        <ol class="steps">
+          <li>「<b>＋ 表</b>」「<b>＋ チェックリスト</b>」「<b>＋ カウンター</b>」「<b>＋ テロップ</b>」で、出したいパネルを作ります。いくつでも作れます。</li>
+          <li>中身を入れて、「このパネルの設定」で文字の大きさ・OBS の中での位置を、「見た目」でテーマを選びます。</li>
+          <li>「📋 URL をコピー」して、OBS の「ソース → ＋ → ブラウザ」に貼ります（幅 1920・高さ 1080）。</li>
+          <li>OBS の「ドック → カスタムブラウザドック」に「ドック用 URL」を入れておくと、配信中に OBS の中でカウンターを増やしたり、チェックを付けたりできます。</li>
+        </ol>
+      </div>
+    </details>
+    <details class="sec">
+      <summary><span class="sec-icon">🧩</span>パネルの種類</summary>
+      <div class="panel-body">
+        <ul class="notes">
+          <li><b>表</b>：戦績・持ち物・ルール・参加者の一覧などに。マスを選んで色・太字、列ごとに左・中・右寄せ。1行目・1列目を見出しにできます。数のマスは「＋1」「−1」で増やせます。</li>
+          <li><b>チェックリスト</b>：今日のやること・攻略の進み具合・集めたものに。チェックすると OBS で線が引かれ、「3 / 10」と進み具合のバーが出ます。終わったものを隠すこともできます。</li>
+          <li><b>カウンター</b>：デス数・ガチャの回数・勝ち負けなどに。いくつでも並べられ、目標（「/ 100」とバー）や勝率も出せます。数が変わると OBS で数字がはねます。</li>
+          <li><b>テロップ</b>：お知らせ・今やっていること。流れる・切り替え・止めたまま、から選べます。1行に1つずつ書きます。</li>
+        </ul>
+      </div>
+    </details>
+    <details class="sec">
+      <summary><span class="sec-icon">💡</span>ヒント・注意点</summary>
+      <div class="panel-body">
+        <ul class="notes">
+          <li>表は、Enter で下のマス（いちばん下なら行を足す）、Tab で右のマスへ動きます。Shift を押しながら押すと、いくつかのマスをまとめて選べます。Excel の表を貼り付けても入ります。</li>
+          <li>入れた中身はこのブラウザに覚えておきます。Chrome で作ったものを OBS のドックへ移すときは、「見た目」の「ファイルに書き出す」→ ドックで「ファイルから読み込む」を使ってください。</li>
+          <li>見た目（テーマ・色・文字・背景の濃さ）は、ふだんは全部のパネルで共通です。「このパネルだけ」にすると、そのパネルだけ別のデザインにできます（例：テロップだけネオン）。テーマ「文字だけ」は背景なしで、文字に縁を付けて出します。</li>
+        </ul>
+      </div>
+    </details>
+  </section>
+
+  <!-- AdSense -->
+  <div class="ad-wrap" style="max-width:1400px; margin:0 auto 32px; padding:0 24px;">
+    <!-- どんまうんど -->
+    <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4863572964771965" data-ad-slot="7669813635"
+      data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script>
+  </div>
+
+
+  <!-- Footer -->
+  <!-- shared:footer root="../" -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a class="footer-logo" href="https://donnma.com/" target="_blank" rel="noopener"><img src="../image/logo.webp?v=20260929" alt="どんまうんど" width="720" height="182"></a>
+        <div class="footer-copy">
+          <span>© 2020-2026 <a href="https://donnma.com/" target="_blank" rel="noopener">donnma.com</a></span>
+          <span>どんま / <a href="https://twitter.com/donnma777" target="_blank" rel="noopener">@donnma777</a></span>
+          <span><a href="../terms/">利用規約</a></span>
+        </div>
+      </div>
+      <nav class="footer-menu" aria-label="donnma.com のメニュー">
+        <a href="https://donnma.com/blog/" target="_blank" rel="noopener">BLOG</a>
+        <a href="https://donnma.com/profile/" target="_blank" rel="noopener">PROFILE</a>
+        <a href="https://donnma.com/link/" target="_blank" rel="noopener">LINK</a>
+        <a href="https://donnma.com/form/" target="_blank" rel="noopener">FORM</a>
+        <a href="https://donnma.com/policy/" target="_blank" rel="noopener">POLICY</a>
+      </nav>
+    </div>
+  </footer>
+  <!-- /shared:footer -->
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="../common/ask.js?v=20260929a"></script>
+  <script src="panel-core.js?v=20261217a"></script>
+  <script>
+    (() => {
+      'use strict';
+      const $ = id => document.getElementById(id);
+      const ask = (msg, yes) => window.DonnmaAsk.ask(msg, { yes }).then(r => r === true);
+      const toast = msg => { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2400); };
+      const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+      const K = window.PanelCore;
+      const UI_KEY = 'donnma-panel-ui';
+
+      let S = K.load();
+      let ui = { cur: '', pv: 'panel', bg: 'check' };
+      try { ui = { ...ui, ...JSON.parse(localStorage.getItem(UI_KEY) || '{}') }; } catch (e) { }
+      const saveUi = () => { try { localStorage.setItem(UI_KEY, JSON.stringify(ui)); } catch (e) { } };
+      const cur = () => S.panels.find(p => p.id === ui.cur) || S.panels[0] || null;
+
+      // ── ドック向けの表示（#dock） ──
+      const setDock = on => {
+        document.documentElement.classList.toggle('dock', on);
+        if (!on && location.hash === '#dock') history.replaceState(null, '', location.pathname + location.search);
+      };
+      setDock(location.hash === '#dock');
+      $('dock-off').addEventListener('click', () => setDock(false));
+
+      // ── 保存して、見本と OBS に届ける ──
+      const pv = K.mount($('pv'), { maxH: () => Math.max(160, innerHeight * 0.55) });
+      const pvScreen = K.mount($('pv-screen'));
+      function paint() {
+        const p = cur();
+        $('pv-none').hidden = !!p;
+        const screen = ui.pv === 'screen';
+        $('pv').hidden = !p || screen;
+        $('screen-box').hidden = !p || !screen;
+        $('pv-wrap').className = 'pv-wrap' + (ui.bg !== 'check' ? ' bg-' + ui.bg : '') + (screen ? ' screen' : '');
+        if (!p) return;
+        if (screen) {
+          const box = $('screen-box');
+          $('pv-screen').style.transform = `scale(${box.clientWidth / 1920})`;
+          pvScreen.update(S, p.id);
+        } else pv.update(S, p.id);
+      }
+      new ResizeObserver(() => { if (ui.pv === 'screen') paint(); }).observe($('screen-box'));
+      let fontsTimer = 0;
+      function changed() {
+        K.save(S);
+        paint();
+        clearTimeout(fontsTimer);
+        fontsTimer = setTimeout(() => K.ensureFonts(S, cur()).then(() => { pv.fit(); pvScreen.fit(); }), 400);
+        scheduleObsPush();
+      }
+      if (document.fonts) document.fonts.addEventListener('loadingdone', () => { pv.fit(); pvScreen.fit(); });
+
+      // ── パネルの一覧 ──
+      function buildTabs() {
+        const p = cur();
+        $('tabs').innerHTML = S.panels.length ? S.panels.map((x, i) => {
+          const name = x.title || `${K.TYPES[x.type].name}${S.panels.filter((y, j) => j <= i && y.type === x.type).length}`;
+          return `<button class="tab" type="button" role="tab" data-id="${x.id}" aria-selected="${p && p.id === x.id}" title="${esc(K.TYPES[x.type].name)}"><i>${K.TYPES[x.type].icon}</i><span>${esc(name)}</span></button>`;
+        }).join('') : '<span class="field-note">まだパネルがありません。下のボタンで作ります。</span>';
+        $('pn-actions').hidden = !p;
+        if (p) {
+          const i = S.panels.indexOf(p);
+          $('pn-left').disabled = i <= 0;
+          $('pn-right').disabled = i >= S.panels.length - 1;
+        }
+      }
+      function select(id) {
+        ui.cur = id; saveUi();
+        buildAll();
+      }
+      function buildAll() {
+        const p = cur();
+        if (p) ui.cur = p.id;
+        buildTabs(); buildEditor(); syncOpts(); syncLook(); paint(); updateUrls();
+        $('content-panel').hidden = !p;
+        $('opt-panel').hidden = !p;
+      }
+      $('tabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (b) select(b.dataset.id); });
+      document.querySelectorAll('[data-add]').forEach(b => b.addEventListener('click', () => {
+        if (S.panels.length >= K.LIMITS.panels) { toast(`パネルは ${K.LIMITS.panels} 個までです`); return; }
+        const p = K.newPanel(b.dataset.add);
+        // 2つ目からは、位置を少しずらしておく（重ならないように）
+        if (p.type !== 'telop') { const used = new Set(S.panels.map(x => x.pos)); p.pos = ['tl', 'tr', 'bl', 'br', 'cl', 'cr'].find(x => !used.has(x)) || 'tl'; }
+        S.panels.push(p);
+        ui.cur = p.id; saveUi();
+        changed(); buildAll();
+        const f = $('editor').querySelector('input, textarea'); if (f) f.focus();
+      }));
+      $('pn-left').addEventListener('click', () => movePanel(-1));
+      $('pn-right').addEventListener('click', () => movePanel(1));
+      function movePanel(d) {
+        const p = cur(); if (!p) return;
+        const i = S.panels.indexOf(p), j = i + d;
+        if (j < 0 || j >= S.panels.length) return;
+        [S.panels[i], S.panels[j]] = [S.panels[j], S.panels[i]];
+        changed(); buildTabs();
+      }
+      $('pn-dup').addEventListener('click', () => {
+        const p = cur(); if (!p) return;
+        if (S.panels.length >= K.LIMITS.panels) { toast(`パネルは ${K.LIMITS.panels} 個までです`); return; }
+        const c = JSON.parse(JSON.stringify(p));
+        c.id = K.newId();
+        if (c.title) c.title += '（コピー）';
+        S.panels.splice(S.panels.indexOf(p) + 1, 0, c);
+        ui.cur = c.id; saveUi();
+        changed(); buildAll();
+        toast('複製しました。OBS の URL は新しくなります');
+      });
+      $('pn-del').addEventListener('click', async () => {
+        const p = cur(); if (!p) return;
+        const name = p.title || K.TYPES[p.type].name;
+        if (!await ask(`「${name}」のパネルを消しますか？\nOBS に入れた、このパネルの URL は何も出さなくなります。`, '消す')) return;
+        const i = S.panels.indexOf(p);
+        S.panels.splice(i, 1);
+        const n = S.panels[Math.min(i, S.panels.length - 1)];
+        ui.cur = n ? n.id : ''; saveUi();
+        changed(); buildAll();
+      });
+
+      // ── 中身の編集（種類ごと） ──
+      const ED = {};
+      function buildEditor() {
+        const p = cur();
+        if (!p) { $('editor').innerHTML = ''; return; }
+        $('ed-icon').textContent = K.TYPES[p.type].icon;
+        $('ed-title').textContent = K.TYPES[p.type].name;
+        ED[p.type].build(p);
+      }
+      const edNote = t => { $('ed-note').textContent = t || ''; };
+
+      // 表
+      let sel = { r0: 0, c0: 0, r1: 0, c1: 0 };
+      const selBox = () => ({ r0: Math.min(sel.r0, sel.r1), r1: Math.max(sel.r0, sel.r1), c0: Math.min(sel.c0, sel.c1), c1: Math.max(sel.c0, sel.c1) });
+      const selCells = p => { const b = selBox(); const out = []; for (let r = b.r0; r <= b.r1; r++) for (let c = b.c0; c <= b.c1; c++) if (p.rows[r] && p.rows[r][c]) out.push(p.rows[r][c]); return out; };
+      const colName = c => { let s = ''; c++; while (c > 0) { const m = (c - 1) % 26; s = String.fromCharCode(65 + m) + s; c = Math.floor((c - 1) / 26); } return s; };
+      const tableAccent = () => { const L = K.lookOf(S, cur()); return L.accent || K.THEMES[L.theme].accent; };
+      ED.table = {
+        build(p) {
+          const b = selBox();
+          if (b.r1 >= p.rows.length || b.c1 >= p.cols.length) sel = { r0: 0, c0: 0, r1: 0, c1: 0 };
+          const colors = Object.entries(K.CELL_COLORS).map(([k, c]) => `<button class="sw-btn" type="button" data-color="${k}" title="${c.name}" style="background:${K.cellBg(k, { theme: 'simple', accent: tableAccent() })}"></button>`).join('');
+          $('editor').innerHTML = `
+            <div class="tbl-bar">
+              <span class="grp"><button class="btn btn-sm" type="button" data-act="row-add" title="選んでいる行の下に足す">＋ 行</button><button class="btn btn-sm" type="button" data-act="col-add" title="選んでいる列の右に足す">＋ 列</button><button class="btn btn-sm" type="button" data-act="row-del">行を消す</button><button class="btn btn-sm" type="button" data-act="col-del">列を消す</button></span>
+              <span class="grp"><button class="btn btn-sm" type="button" data-act="inc" title="選んだマスの数を増やす">＋1</button><button class="btn btn-sm" type="button" data-act="dec" title="選んだマスの数を減らす">−1</button></span>
+              <span class="grp no-dock"><button class="btn btn-sm" type="button" data-act="bold" title="太字"><b>B</b></button><button class="sw-btn" type="button" data-color="" title="色なし">✕</button>${colors}</span>
+              <span class="grp no-dock"><span class="field-note">列：</span><button class="btn btn-sm" type="button" data-align="left" title="左寄せ">左</button><button class="btn btn-sm" type="button" data-align="center" title="中央">中</button><button class="btn btn-sm" type="button" data-align="right" title="右寄せ">右</button></span>
+            </div>
+            <div class="tbl-wrap"><table class="ed" id="ed-table"></table></div>
+            <p class="field-note" style="margin-top:8px">Enter で下、Tab で右へ。Shift を押しながらマスを押すと、まとめて選べます（色・太字・＋1 はまとめてかかります）。行の番号・列の文字を押すと、行ごと・列ごと選べます。</p>`;
+          this.table(p);
+          edNote(`${p.rows.length} 行 × ${p.cols.length} 列`);
+        },
+        table(p) {
+          const b = selBox();
+          const head = `<thead><tr><th class="rn"></th>${p.cols.map((c, ci) => `<th data-col="${ci}">${colName(ci)}<span style="opacity:.6"> ${{ left: '左', center: '中', right: '右' }[c.align]}</span></th>`).join('')}</tr></thead>`;
+          const body = p.rows.map((r, ri) => `<tr><th class="rn" data-row="${ri}">${ri + 1}</th>${r.map((cell, ci) => {
+            const cls = [];
+            if (ri >= b.r0 && ri <= b.r1 && ci >= b.c0 && ci <= b.c1) cls.push('sel');
+            if ((p.head && ri === 0) || (p.headCol && ci === 0)) cls.push('hd');
+            if (cell.b) cls.push('bo');
+            const bg = cell.c ? ` style="background:${K.cellBg(cell.c, { theme: 'simple', accent: tableAccent() })}"` : '';
+            return `<td class="${cls.join(' ')}"${bg}><input type="text" data-r="${ri}" data-c="${ci}" value="${esc(cell.t)}" maxlength="${K.LIMITS.cell}" style="text-align:${p.cols[ci].align}" aria-label="${colName(ci)}${ri + 1}"></td>`;
+          }).join('')}</tr>`).join('');
+          $('ed-table').innerHTML = head + `<tbody>${body}</tbody>`;
+        },
+        markSel() {
+          const b = selBox();
+          $('ed-table').querySelectorAll('input[data-r]').forEach(inp => {
+            const r = +inp.dataset.r, c = +inp.dataset.c;
+            inp.parentElement.classList.toggle('sel', r >= b.r0 && r <= b.r1 && c >= b.c0 && c <= b.c1);
+          });
+        },
+      };
+      const focusCell = (r, c) => { const t = $('editor').querySelector(`input[data-r="${r}"][data-c="${c}"]`); if (t) { t.focus(); t.select(); } return !!t; };
+      // 表のイベント（editor に1回だけ付ける）
+      $('editor').addEventListener('input', e => {
+        const p = cur(); if (!p) return;
+        const t = e.target;
+        if (p.type === 'table' && t.dataset.r != null) { p.rows[+t.dataset.r][+t.dataset.c].t = t.value; changed(); }
+      });
+      $('editor').addEventListener('focusin', e => {
+        const p = cur(); if (!p || p.type !== 'table') return;
+        const t = e.target; if (t.dataset.r == null) return;
+        if (!shiftDown) { sel = { r0: +t.dataset.r, c0: +t.dataset.c, r1: +t.dataset.r, c1: +t.dataset.c }; ED.table.markSel(); }
+      });
+      let shiftDown = false;
+      addEventListener('keydown', e => { if (e.key === 'Shift') shiftDown = true; });
+      addEventListener('keyup', e => { if (e.key === 'Shift') shiftDown = false; });
+      addEventListener('blur', () => { shiftDown = false; });
+      $('editor').addEventListener('mousedown', e => {
+        const p = cur(); if (!p || p.type !== 'table') return;
+        const t = e.target;
+        if (t.dataset && t.dataset.r != null && e.shiftKey) {
+          sel.r1 = +t.dataset.r; sel.c1 = +t.dataset.c; ED.table.markSel();
+        }
+        const rh = t.closest('th[data-row]'), ch = t.closest('th[data-col]');
+        if (rh) { e.preventDefault(); const r = +rh.dataset.row; if (e.shiftKey) sel.r1 = r; else sel = { r0: r, r1: r, c0: 0, c1: p.cols.length - 1 }; if (!e.shiftKey) { sel.c0 = 0; sel.c1 = p.cols.length - 1; } ED.table.markSel(); }
+        if (ch) { e.preventDefault(); const c = +ch.dataset.col; if (e.shiftKey) sel.c1 = c; else sel = { r0: 0, r1: p.rows.length - 1, c0: c, c1: c }; if (!e.shiftKey) { sel.r0 = 0; sel.r1 = p.rows.length - 1; } ED.table.markSel(); }
+      });
+      $('editor').addEventListener('keydown', e => {
+        const p = cur(); if (!p) return;
+        const t = e.target;
+        if (p.type === 'table' && t.dataset.r != null) {
+          if (e.isComposing || e.keyCode === 229) return;
+          const r = +t.dataset.r, c = +t.dataset.c;
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            if (e.shiftKey) { focusCell(r - 1, c); return; }
+            if (!focusCell(r + 1, c)) {
+              if (p.rows.length >= K.LIMITS.rows) { toast(`行は ${K.LIMITS.rows} 行までです`); return; }
+              p.rows.push(p.cols.map(() => ({ t: '' })));
+              changed(); ED.table.build(p); focusCell(r + 1, c);
+            }
+          } else if (e.key === 'ArrowDown' && !e.shiftKey) { e.preventDefault(); focusCell(r + 1, c); }
+          else if (e.key === 'ArrowUp' && !e.shiftKey) { e.preventDefault(); focusCell(r - 1, c); }
+          else if (e.shiftKey && (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'ArrowLeft' || e.key === 'ArrowRight') && (t.selectionStart === 0 && t.selectionEnd === t.value.length)) {
+            e.preventDefault();
+            const d = { ArrowDown: [1, 0], ArrowUp: [-1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key];
+            sel.r1 = Math.max(0, Math.min(p.rows.length - 1, sel.r1 + d[0]));
+            sel.c1 = Math.max(0, Math.min(p.cols.length - 1, sel.c1 + d[1]));
+            ED.table.markSel();
+          }
+        }
+      });
+      $('editor').addEventListener('paste', e => {
+        const p = cur(); if (!p || p.type !== 'table') return;
+        const t = e.target; if (t.dataset.r == null) return;
+        const text = (e.clipboardData.getData('text/plain') || '').replace(/\r\n?/g, '\n').replace(/\n$/, '');
+        if (!text.includes('\t') && !text.includes('\n')) return;
+        e.preventDefault();
+        const rows = text.split('\n').map(l => l.split('\t'));
+        const r0 = +t.dataset.r, c0 = +t.dataset.c;
+        const needR = Math.min(K.LIMITS.rows, r0 + rows.length), needC = Math.min(K.LIMITS.cols, c0 + Math.max(...rows.map(x => x.length)));
+        while (p.cols.length < needC) { p.cols.push({ align: 'left' }); p.rows.forEach(r => r.push({ t: '' })); }
+        while (p.rows.length < needR) p.rows.push(p.cols.map(() => ({ t: '' })));
+        rows.forEach((row, i) => row.forEach((v, j) => { const cell = p.rows[r0 + i] && p.rows[r0 + i][c0 + j]; if (cell) cell.t = v.trim().slice(0, K.LIMITS.cell); }));
+        changed(); ED.table.build(p);
+        toast(`${rows.length} 行を貼り付けました`);
+      });
+      $('editor').addEventListener('click', e => {
+        const p = cur(); if (!p || p.type !== 'table') return;
+        const b = e.target.closest('button'); if (!b) return;
+        const box = selBox();
+        if (b.dataset.color != null) { selCells(p).forEach(c => { if (b.dataset.color) c.c = b.dataset.color; else delete c.c; }); }
+        else if (b.dataset.align) { for (let c = box.c0; c <= box.c1; c++) if (p.cols[c]) p.cols[c].align = b.dataset.align; }
+        else {
+          const act = b.dataset.act;
+          if (act === 'bold') { const cells = selCells(p); const on = !cells.every(c => c.b); cells.forEach(c => { if (on) c.b = true; else delete c.b; }); }
+          else if (act === 'row-add') {
+            if (p.rows.length >= K.LIMITS.rows) { toast(`行は ${K.LIMITS.rows} 行までです`); return; }
+            p.rows.splice(box.r1 + 1, 0, p.cols.map(() => ({ t: '' })));
+            sel = { r0: box.r1 + 1, r1: box.r1 + 1, c0: box.c0, c1: box.c0 };
+          } else if (act === 'col-add') {
+            if (p.cols.length >= K.LIMITS.cols) { toast(`列は ${K.LIMITS.cols} 列までです`); return; }
+            p.cols.splice(box.c1 + 1, 0, { align: 'left' });
+            p.rows.forEach(r => r.splice(box.c1 + 1, 0, { t: '' }));
+            sel = { r0: box.r0, r1: box.r0, c0: box.c1 + 1, c1: box.c1 + 1 };
+          } else if (act === 'row-del') {
+            if (p.rows.length <= box.r1 - box.r0 + 1) { toast('行を全部は消せません'); return; }
+            p.rows.splice(box.r0, box.r1 - box.r0 + 1);
+            sel = { r0: Math.min(box.r0, p.rows.length - 1), r1: Math.min(box.r0, p.rows.length - 1), c0: box.c0, c1: box.c0 };
+          } else if (act === 'col-del') {
+            if (p.cols.length <= box.c1 - box.c0 + 1) { toast('列を全部は消せません'); return; }
+            p.cols.splice(box.c0, box.c1 - box.c0 + 1);
+            p.rows.forEach(r => r.splice(box.c0, box.c1 - box.c0 + 1));
+            sel = { r0: box.r0, r1: box.r0, c0: Math.min(box.c0, p.cols.length - 1), c1: Math.min(box.c0, p.cols.length - 1) };
+          } else if (act === 'inc' || act === 'dec') {
+            const d = act === 'inc' ? 1 : -1;
+            let n = 0;
+            selCells(p).forEach(c => {
+              const v = c.t.trim() === '' ? 0 : Number(c.t.replace(/[,，]/g, '').replace(/[０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0)));
+              if (!Number.isFinite(v)) return;
+              c.t = String(v + d); n++;
+            });
+            if (!n) { toast('数の入ったマス（か空のマス）を選んでください'); return; }
+          } else return;
+        }
+        changed(); ED.table.build(p);
+        const bx = selBox();
+        if (b.dataset.act === 'row-add' || b.dataset.act === 'col-add') focusCell(bx.r0, bx.c0);
+      });
+
+      // チェックリスト
+      ED.check = {
+        build(p) {
+          $('editor').innerHTML = `
+            <div class="items" id="items">${p.items.map((x, i) => `<div class="item${x.done ? ' done' : ''}" data-i="${i}">
+              <button class="ck" type="button" aria-pressed="${x.done}" aria-label="終わった">${x.done ? '✓' : ''}</button>
+              <input type="text" value="${esc(x.t)}" maxlength="${K.LIMITS.cell}" placeholder="やること" aria-label="${i + 1}つ目">
+              <span><button class="icon-btn up" type="button" title="上へ" aria-label="上へ"${i ? '' : ' disabled'}>↑</button><button class="icon-btn del" type="button" title="消す" aria-label="消す">✕</button></span>
+            </div>`).join('')}</div>
+            <div class="tools-row">
+              <button class="btn btn-sm btn-primary" type="button" data-act="add">＋ 足す</button>
+              <button class="btn btn-sm no-dock" type="button" data-act="bulk">まとめて入れる</button>
+              <span class="sp"></span>
+              <button class="icon-btn" type="button" data-act="uncheck" style="width:auto;padding:0 8px">チェックを全部外す</button>
+              <button class="icon-btn" type="button" data-act="clean" style="width:auto;padding:0 8px">終わったものを消す</button>
+            </div>
+            <div class="bulk" id="bulk" hidden>
+              <textarea id="bulk-text" placeholder="1行に1つずつ書きます。&#10;「済」「✓」「[x]」で始まる行は、チェック済みにします。"></textarea>
+              <div class="tools-row"><button class="btn btn-sm btn-primary" type="button" data-act="bulk-add">下に足す</button><button class="btn btn-sm" type="button" data-act="bulk-replace">入れ替える</button></div>
+            </div>
+            <p class="field-note no-dock" style="margin-top:8px">Enter で下に足します。空の行で Backspace を押すと消します。</p>`;
+          const n = p.items.filter(x => x.t.trim()).length;
+          edNote(n ? K.countText(p) : '');
+        },
+      };
+      const itemOf = el => { const row = el.closest('.item'); return row ? +row.dataset.i : -1; };
+      const focusItem = i => { const t = $('editor').querySelector(`.item[data-i="${i}"] input`); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } };
+      $('editor').addEventListener('input', e => {
+        const p = cur(); if (!p || p.type !== 'check') return;
+        const i = itemOf(e.target); if (i < 0) return;
+        p.items[i].t = e.target.value; changed(); edNote(K.countText(p));
+      });
+      $('editor').addEventListener('keydown', e => {
+        const p = cur(); if (!p || p.type !== 'check') return;
+        const i = itemOf(e.target); if (i < 0 || e.target.tagName !== 'INPUT') return;
+        if (e.isComposing || e.keyCode === 229) return;
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          if (p.items.length >= K.LIMITS.items) { toast(`${K.LIMITS.items} 個までです`); return; }
+          p.items.splice(i + 1, 0, { t: '', done: false });
+          changed(); ED.check.build(p); focusItem(i + 1);
+        } else if (e.key === 'Backspace' && !e.target.value && p.items.length > 1) {
+          e.preventDefault();
+          p.items.splice(i, 1);
+          changed(); ED.check.build(p); focusItem(Math.max(0, i - 1));
+        } else if (e.key === 'ArrowDown') { e.preventDefault(); focusItem(i + 1); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); focusItem(i - 1); }
+      });
+      $('editor').addEventListener('click', async e => {
+        const p = cur(); if (!p || p.type !== 'check') return;
+        const b = e.target.closest('button'); if (!b) return;
+        const i = itemOf(b);
+        if (b.classList.contains('ck')) { p.items[i].done = !p.items[i].done; }
+        else if (b.classList.contains('up') && i > 0) { [p.items[i - 1], p.items[i]] = [p.items[i], p.items[i - 1]]; }
+        else if (b.classList.contains('del')) {
+          p.items.splice(i, 1);
+          if (!p.items.length) p.items.push({ t: '', done: false });
+        } else if (b.dataset.act === 'add') {
+          if (p.items.length >= K.LIMITS.items) { toast(`${K.LIMITS.items} 個までです`); return; }
+          const empty = p.items.findIndex(x => !x.t.trim());
+          if (empty >= 0 && empty === p.items.length - 1) { focusItem(empty); return; }
+          p.items.push({ t: '', done: false }); changed(); ED.check.build(p); focusItem(p.items.length - 1); return;
+        } else if (b.dataset.act === 'bulk') { $('bulk').hidden = !$('bulk').hidden; if (!$('bulk').hidden) $('bulk-text').focus(); return; }
+        else if (b.dataset.act === 'bulk-add' || b.dataset.act === 'bulk-replace') {
+          const items = $('bulk-text').value.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(l => {
+            const m = /^(?:済|✓|✔|☑|\[x\]|- \[x\])\s*/i.exec(l);
+            return { t: (m ? l.slice(m[0].length) : l.replace(/^(?:☐|\[ \]|- \[ \]|[-・*])\s*/, '')).slice(0, K.LIMITS.cell), done: !!m };
+          }).filter(x => x.t);
+          if (!items.length) { toast('1行に1つずつ書いてください'); return; }
+          if (b.dataset.act === 'bulk-replace') {
+            if (p.items.some(x => x.t.trim()) && !await ask('今のリストを消して、入れ替えますか？', '入れ替える')) return;
+            p.items = items;
+          } else p.items = p.items.filter(x => x.t.trim()).concat(items);
+          p.items = p.items.slice(0, K.LIMITS.items);
+          toast(`${items.length} 個を入れました`);
+        } else if (b.dataset.act === 'uncheck') { p.items.forEach(x => { x.done = false; }); }
+        else if (b.dataset.act === 'clean') {
+          const n = p.items.filter(x => x.done).length;
+          if (!n) { toast('終わったものはありません'); return; }
+          if (!await ask(`終わった ${n} 個を消しますか？`, '消す')) return;
+          p.items = p.items.filter(x => !x.done);
+          if (!p.items.length) p.items.push({ t: '', done: false });
+        } else return;
+        changed(); ED.check.build(p);
+      });
+
+      // カウンター
+      ED.counter = {
+        build(p) {
+          $('editor').innerHTML = `<div class="counters">${p.items.map((x, i) => `<div class="ct" data-i="${i}">
+              <div class="ct-cfg">
+                <label>名前<input type="text" data-f="label" value="${esc(x.label)}" maxlength="40" placeholder="例：デス"></label>
+                <label>単位<input type="text" data-f="unit" value="${esc(x.unit)}" maxlength="10" placeholder="例：回"></label>
+                <label>目標<input type="text" data-f="goal" value="${esc(x.goal)}" maxlength="12" inputmode="numeric" placeholder="なし"></label>
+                <label>1回で<input type="number" data-f="step" value="${x.step}" min="1" max="1000000"></label>
+                <span><button class="icon-btn up" type="button" title="上へ" aria-label="上へ"${i ? '' : ' disabled'}>↑</button><button class="icon-btn del" type="button" title="消す" aria-label="消す"${p.items.length > 1 ? '' : ' disabled'}>✕</button></span>
+              </div>
+              <div class="ct-name">${esc(x.label || `${i + 1}つ目`)}</div>
+              <div class="ct-play">
+                <button class="big minus" type="button" aria-label="${esc(x.label || '')} を減らす">−</button>
+                <input type="number" class="val" data-f="value" value="${x.value}" aria-label="${esc(x.label || '')} の数">
+                <button class="big plus" type="button" aria-label="${esc(x.label || '')} を増やす">＋</button>
+              </div>
+            </div>`).join('')}</div>
+            <div class="tools-row">
+              <button class="btn btn-sm btn-primary no-dock" type="button" data-act="add">＋ カウンターを足す</button>
+              <button class="btn btn-sm no-dock" type="button" data-act="winlose" title="「勝ち」「負け」の2つにして、勝率も出します">勝ち・負け・勝率にする</button>
+              <span class="sp"></span>
+              <button class="icon-btn" type="button" data-act="reset" style="width:auto;padding:0 8px">全部 0 に戻す</button>
+            </div>`;
+          edNote('');
+        },
+      };
+      const ctOf = el => { const c = el.closest('.ct'); return c ? +c.dataset.i : -1; };
+      $('editor').addEventListener('input', e => {
+        const p = cur(); if (!p || p.type !== 'counter') return;
+        const i = ctOf(e.target); if (i < 0) return;
+        const x = p.items[i], f = e.target.dataset.f, v = e.target.value;
+        if (f === 'label' || f === 'unit') x[f] = v;
+        else if (f === 'goal') x.goal = v.replace(/[^\d-]/g, '').slice(0, 12);
+        else if (f === 'step') x.step = Math.max(1, Math.min(1000000, Math.round(Number(v) || 1)));
+        else if (f === 'value') { const n = Math.round(Number(v)); if (!Number.isFinite(n)) return; x.value = Math.max(-999999999, Math.min(999999999, n)); }
+        changed();
+        if (f === 'label') { const nm = e.target.closest('.ct').querySelector('.ct-name'); nm.textContent = v || `${i + 1}つ目`; }
+      });
+      $('editor').addEventListener('click', async e => {
+        const p = cur(); if (!p || p.type !== 'counter') return;
+        const b = e.target.closest('button'); if (!b) return;
+        const i = ctOf(b);
+        const bump = d => {
+          const x = p.items[i];
+          x.value = Math.max(-999999999, Math.min(999999999, x.value + d * x.step));
+          b.closest('.ct').querySelector('.val').value = x.value;
+          changed();
+        };
+        if (b.classList.contains('plus')) { bump(1); return; }
+        if (b.classList.contains('minus')) { bump(-1); return; }
+        if (b.classList.contains('up') && i > 0) [p.items[i - 1], p.items[i]] = [p.items[i], p.items[i - 1]];
+        else if (b.classList.contains('del') && p.items.length > 1) {
+          if (p.items[i].value && !await ask(`「${p.items[i].label || (i + 1) + 'つ目'}」を消しますか？`, '消す')) return;
+          p.items.splice(i, 1);
+        } else if (b.dataset.act === 'add') {
+          if (p.items.length >= K.LIMITS.counters) { toast(`${K.LIMITS.counters} 個までです`); return; }
+          p.items.push({ label: '', value: 0, step: 1, goal: '', unit: '' });
+        } else if (b.dataset.act === 'winlose') {
+          if (p.items.some(x => x.value) && !await ask('今のカウンターを「勝ち」「負け」の2つに入れ替えますか？', '入れ替える')) return;
+          p.items = [{ label: '勝ち', value: 0, step: 1, goal: '', unit: '' }, { label: '負け', value: 0, step: 1, goal: '', unit: '' }];
+          p.rate = true; p.rateLabel = p.rateLabel || '勝率';
+          syncOpts();
+        } else if (b.dataset.act === 'reset') {
+          if (!p.items.some(x => x.value)) return;
+          if (!await ask('全部のカウンターを 0 に戻しますか？', '0 に戻す')) return;
+          p.items.forEach(x => { x.value = 0; });
+        } else return;
+        changed(); ED.counter.build(p);
+      });
+
+      // テロップ
+      ED.telop = {
+        build(p) {
+          $('editor').innerHTML = `<textarea class="lines" id="tl-lines" placeholder="1行に1つずつ書きます" aria-label="テロップの文">${esc(p.lines.join('\n'))}</textarea>
+            <p class="field-note" style="margin-top:6px">1行に1つ。「流れる」は全部をつなげて流し、「切り替え」は1行ずつ順番に出します。</p>`;
+          edNote('');
+        },
+      };
+      $('editor').addEventListener('input', e => {
+        const p = cur(); if (!p || p.type !== 'telop' || e.target.id !== 'tl-lines') return;
+        p.lines = e.target.value.split('\n').slice(0, K.LIMITS.lines).map(t => t.slice(0, K.LIMITS.cell));
+        changed();
+      });
+
+      // ── このパネルの設定 ──
+      $('p-pos').innerHTML = K.POS.map(v => `<button type="button" data-v="${v}" aria-label="${{ t: '上', c: '真ん中', b: '下' }[v[0]]}・${{ l: '左', c: '真ん中', r: '右' }[v[1]]}"></button>`).join('');
+      const press = (el, v) => { for (const b of el.children) b.setAttribute('aria-pressed', String(b.dataset.v === String(v))); };
+      const TYPE_OPTS = {
+        table: p => `
+          <div class="row2">
+            <label class="toggle"><span>1行目を見出しにする</span><input type="checkbox" data-o="head"${p.head ? ' checked' : ''}><span class="sw"></span></label>
+            <label class="toggle"><span>1列目を見出しにする</span><input type="checkbox" data-o="headCol"${p.headCol ? ' checked' : ''}><span class="sw"></span></label>
+          </div>
+          <div class="row2">
+            <div class="field"><span class="field-label"><span>線</span></span>
+              <div class="seg" data-o="lines"><button type="button" data-v="rows">横だけ</button><button type="button" data-v="all">全部</button><button type="button" data-v="none">なし</button></div></div>
+            <label class="toggle" style="align-self:end"><span>1行おきに色を付ける</span><input type="checkbox" data-o="stripe"${p.stripe ? ' checked' : ''}><span class="sw"></span></label>
+          </div>`,
+        check: p => `
+          <div class="field"><span class="field-label"><span>終わったもの</span></span>
+            <div class="seg" data-o="done"><button type="button" data-v="strike">線を引く</button><button type="button" data-v="dim">薄くする</button><button type="button" data-v="hide">隠す</button></div></div>
+          <div class="row2">
+            <label class="toggle"><span>「3 / 10」を出す（タイトルの横）</span><input type="checkbox" data-o="count"${p.count ? ' checked' : ''}><span class="sw"></span></label>
+            <label class="toggle"><span>進み具合のバーを出す</span><input type="checkbox" data-o="bar"${p.bar ? ' checked' : ''}><span class="sw"></span></label>
+          </div>`,
+        counter: p => `
+          <div class="row2">
+            <div class="field"><span class="field-label"><span>並べ方</span></span>
+              <div class="seg" data-o="layout"><button type="button" data-v="row">横に</button><button type="button" data-v="col">縦に</button></div></div>
+            <div class="field"><span class="field-label"><span>勝率（1つ目 ÷ 1つ目＋2つ目）</span></span>
+              <div class="inline"><label class="toggle" style="padding:0"><input type="checkbox" data-o="rate"${p.rate ? ' checked' : ''}><span class="sw"></span></label><input type="text" data-o="rateLabel" value="${esc(p.rateLabel)}" maxlength="20" placeholder="勝率" aria-label="勝率の名前"></div></div>
+          </div>`,
+        telop: p => `
+          <div class="row2">
+            <div class="field"><span class="field-label"><span>動き</span></span>
+              <div class="seg" data-o="mode"><button type="button" data-v="scroll">流れる</button><button type="button" data-v="rotate">切り替え</button><button type="button" data-v="fixed">止める</button></div></div>
+            <div class="field"><span class="field-label"><span>ラベル（左の札）</span></span>
+              <input type="text" data-o="badge" value="${esc(p.badge)}" maxlength="20" placeholder="なし"></div>
+          </div>
+          <div class="field" data-show="scroll"><span class="field-label"><span>流れる速さ</span><span>${p.speed}</span></span>
+            <input type="range" data-o="speed" min="20" max="600" step="10" value="${p.speed}"></div>
+          <div class="field" data-show="rotate"><span class="field-label"><span>切り替える間（秒）</span><span>${p.interval}</span></span>
+            <input type="range" data-o="interval" min="2" max="60" step="1" value="${p.interval}"></div>`,
+      };
+      function syncOpts() {
+        const p = cur(); if (!p) return;
+        if ($('p-title').value !== p.title) $('p-title').value = p.title;
+        $('p-show-title').checked = p.showTitle;
+        $('p-fs').value = Math.min(120, p.fs); $('p-fs-num').value = p.fs; $('p-fs-text').textContent = `${p.fs}px`;
+        const wm = p.width < 0 ? 'full' : p.width > 0 ? 'fixed' : 'auto';
+        press($('p-width-mode'), wm);
+        $('p-width').hidden = wm !== 'fixed';
+        if (wm === 'fixed' && Number($('p-width').value) !== p.width) $('p-width').value = p.width;
+        press($('p-pos'), p.pos);
+        $('p-pos').classList.toggle('off', false);
+        // 横いっぱいのときは、上・真ん中・下だけ
+        [...$('p-pos').children].forEach(b => { b.disabled = p.width < 0 && b.dataset.v[1] !== 'l'; b.style.visibility = b.disabled ? 'hidden' : ''; });
+        if (p.width < 0) press($('p-pos'), p.pos[0] + 'l');
+        $('type-opts').innerHTML = TYPE_OPTS[p.type](p);
+        $('type-opts').querySelectorAll('.seg[data-o]').forEach(s => press(s, p[s.dataset.o]));
+        $('type-opts').querySelectorAll('[data-show]').forEach(f => { f.hidden = f.dataset.show !== p.mode; });
+      }
+      $('p-title').addEventListener('input', () => { const p = cur(); if (!p) return; p.title = $('p-title').value; changed(); buildTabs(); updateUrls(); });
+      $('p-show-title').addEventListener('change', () => { const p = cur(); if (!p) return; p.showTitle = $('p-show-title').checked; changed(); });
+      const setFs = v => { const p = cur(); if (!p) return; p.fs = Math.max(10, Math.min(160, Math.round(Number(v) || 30))); $('p-fs-text').textContent = `${p.fs}px`; changed(); };
+      $('p-fs').addEventListener('input', () => { setFs($('p-fs').value); $('p-fs-num').value = cur().fs; });
+      $('p-fs-num').addEventListener('change', () => { setFs($('p-fs-num').value); $('p-fs').value = Math.min(120, cur().fs); });
+      $('p-width-mode').addEventListener('click', e => {
+        const b = e.target.closest('[data-v]'); const p = cur(); if (!b || !p) return;
+        p.width = b.dataset.v === 'full' ? -1 : b.dataset.v === 'fixed' ? (Number($('p-width').value) || 600) : 0;
+        if (p.width < 0) p.pos = p.pos[0] + 'l';
+        changed(); syncOpts();
+      });
+      $('p-width').addEventListener('input', () => { const p = cur(); const v = Number($('p-width').value); if (!p || !(v >= 100)) return; p.width = Math.min(3840, Math.round(v)); changed(); });
+      $('p-pos').addEventListener('click', e => { const b = e.target.closest('[data-v]'); const p = cur(); if (!b || !p) return; p.pos = b.dataset.v; changed(); syncOpts(); });
+      $('type-opts').addEventListener('click', e => {
+        const b = e.target.closest('.seg[data-o] [data-v]'); const p = cur(); if (!b || !p) return;
+        p[b.parentElement.dataset.o] = b.dataset.v;
+        changed(); syncOpts();
+      });
+      $('type-opts').addEventListener('input', e => {
+        const t = e.target, k = t.dataset.o, p = cur(); if (!k || !p) return;
+        if (t.type === 'checkbox') p[k] = t.checked;
+        else if (t.type === 'range') { p[k] = Number(t.value); t.closest('.field').querySelector('.field-label span:last-child').textContent = t.value; }
+        else p[k] = t.value;
+        changed();
+        if (k === 'head' || k === 'headCol') buildEditor();
+      });
+
+      // ── 見た目 ──
+      $('themes').innerHTML = Object.entries(K.THEMES).map(([k, t]) => `<button type="button" data-v="${k}"><i style="background:${t.accent}"></i>${t.name}</button>`).join('');
+      $('font').innerHTML = Object.entries(K.FONTS).map(([k, n]) => `<option value="${esc(k)}">${n}</option>`).join('');
+      // 変える先：このパネルだけの見た目があればそれ、なければ全体
+      const lookTarget = () => { const p = cur(); return p && p.look ? p.look : S; };
+      function syncLook() {
+        const p = cur(), L = lookTarget();
+        press($('look-scope'), p && p.look ? 'panel' : 'all');
+        $('look-scope').hidden = !p;
+        const others = S.panels.filter(x => x.look && x !== p).length;
+        $('look-note').textContent = p && p.look ? 'このパネルだけに使います' : others ? `ほかに ${others} 個、別の見た目のパネルがあります` : '';
+        press($('themes'), L.theme);
+        $('accent').value = L.accent || K.THEMES[L.theme].accent;
+        $('font').value = L.font;
+        $('alpha').value = L.alpha; $('alpha-text').textContent = `${L.alpha}%`;
+        $('alpha-field').hidden = !K.THEMES[L.theme].bg;
+      }
+      $('look-scope').addEventListener('click', e => {
+        const b = e.target.closest('[data-v]'), p = cur(); if (!b || !p) return;
+        if (b.dataset.v === 'panel' && !p.look) { p.look = K.normLook(S); toast('このパネルだけの見た目にしました。ほかのパネルは変わりません'); }
+        else if (b.dataset.v === 'all' && p.look) { delete p.look; toast('全部のパネルで共通の見た目に戻しました'); }
+        else return;
+        syncLook(); changed(); buildEditor();
+      });
+      $('themes').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; const L = lookTarget(); L.theme = b.dataset.v; L.accent = ''; syncLook(); changed(); buildEditor(); });
+      $('accent').addEventListener('input', () => { lookTarget().accent = $('accent').value; changed(); });
+      $('accent').addEventListener('change', () => { const p = cur(); if (p && p.type === 'table') buildEditor(); });
+      $('accent-reset').addEventListener('click', () => { lookTarget().accent = ''; syncLook(); changed(); buildEditor(); });
+      $('font').addEventListener('change', () => { lookTarget().font = $('font').value; changed(); });
+      $('alpha').addEventListener('input', () => { const L = lookTarget(); L.alpha = Number($('alpha').value); $('alpha-text').textContent = `${L.alpha}%`; changed(); });
+
+      // ファイルに書き出す・読み込む
+      $('export').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify({ app: 'donnma-panel', ...S }, null, 1)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        const d = new Date();
+        a.download = `panel-${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}.json`;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      });
+      $('import').addEventListener('click', () => $('import-file').click());
+      $('import-file').addEventListener('change', async () => {
+        const f = $('import-file').files[0]; $('import-file').value = '';
+        if (!f) return;
+        let src;
+        try { src = JSON.parse(await f.text()); } catch (e) { toast('読み込めませんでした（配信パネルメーカーで書き出したファイルを選んでください）'); return; }
+        if (!src || src.app !== 'donnma-panel') { toast('配信パネルメーカーで書き出したファイルではないようです'); return; }
+        if (S.panels.length && !await ask(`今のパネル（${S.panels.length} 個）を、読み込んだもの（${(src.panels || []).length} 個）と入れ替えますか？\nパネルの id もファイルのものになるので、前に OBS に入れた URL がそのまま使えます。`, '入れ替える')) return;
+        S = K.normalize(src);
+        ui.cur = ''; saveUi();
+        changed(); buildAll();
+        toast('読み込みました');
+      });
+
+      // ── 見本 ──
+      press($('pv-mode'), ui.pv);
+      $('pv-bg').value = ui.bg;
+      $('pv-mode').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; ui.pv = b.dataset.v; saveUi(); press($('pv-mode'), ui.pv); paint(); pv.fit(); pvScreen.fit(); });
+      $('pv-bg').addEventListener('change', () => { ui.bg = $('pv-bg').value; saveUi(); paint(); });
+
+      // ── URL ──
+      function updateUrls() {
+        const p = cur();
+        const u = new URL('view.html', location.href);
+        if (p) u.hash = 'p=' + p.id;
+        $('url').value = p ? u.href : '';
+        $('open').href = p ? u.href : '#';
+        const d = new URL(location.href); d.hash = 'dock'; d.search = '';
+        $('dock-url').value = d.href;
+      }
+      const copy = async (text, msg) => {
+        try { await navigator.clipboard.writeText(text); } catch (e) { const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
+        toast(msg);
+      };
+      $('copy-url').addEventListener('click', () => { if (!cur()) return; copy($('url').value, 'URL をコピーしました。OBS のブラウザソースに貼ってください'); });
+      $('copy-dock').addEventListener('click', () => copy($('dock-url').value, 'コピーしました。OBS の「ドック → カスタムブラウザドック」に貼ってください'));
+
+      // ── OBS につなぐ（obs-websocket v5 の emit_event で、view.html に届ける。スコアアタック集計と同じ作り） ──
+      const OBS_KEY = 'donnma-panel-obs';
+      const obs = { ws: null, ready: false, id: 1, pending: new Map(), timer: 0 };
+      let obsSaved = { port: 4455, password: '', auto: false };
+      try { obsSaved = { ...obsSaved, ...JSON.parse(localStorage.getItem(OBS_KEY) || '{}') }; } catch (e) { }
+      const obsStore = () => { try { localStorage.setItem(OBS_KEY, JSON.stringify(obsSaved)); } catch (e) { } };
+      const obsMsg = t => { $('obs-msg').textContent = t || ''; };
+      function obsUi() {
+        $('obs-state').textContent = obs.ready ? 'つないでいます' : 'つないでいません';
+        $('obs-state').classList.toggle('on', obs.ready);
+        $('obs-connect').hidden = obs.ready;
+        $('obs-disconnect').hidden = !obs.ready;
+      }
+      async function obsAuth(password, salt, challenge) {
+        const enc = new TextEncoder();
+        const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+        const secret = b64(await crypto.subtle.digest('SHA-256', enc.encode(password + salt)));
+        return b64(await crypto.subtle.digest('SHA-256', enc.encode(secret + challenge)));
+      }
+      function obsClose() { if (obs.ws) { const ws = obs.ws; obs.ws = null; obs.ready = false; ws.close(); } obsUi(); }
+      function obsConnect(port, password) {
+        obsClose();
+        return new Promise((resolve, reject) => {
+          let ws;
+          try { ws = new WebSocket(`ws://127.0.0.1:${port}`, 'obswebsocket.json'); } catch (e) { reject(new Error('ポートが正しくありません')); return; }
+          obs.ws = ws;
+          ws.onmessage = async ev => {
+            const msg = JSON.parse(ev.data);
+            if (msg.op === 0) {
+              const identify = { rpcVersion: 1, eventSubscriptions: 0 };
+              const a = msg.d.authentication;
+              if (a) {
+                if (!password) { reject(new Error('パスワードが要ります')); ws.close(); return; }
+                identify.authentication = await obsAuth(password, a.salt, a.challenge);
+              }
+              ws.send(JSON.stringify({ op: 1, d: identify }));
+            } else if (msg.op === 2) { obs.ready = true; obsUi(); resolve(); }
+            else if (msg.op === 7) {
+              const pr = obs.pending.get(msg.d.requestId);
+              if (!pr) return;
+              obs.pending.delete(msg.d.requestId);
+              msg.d.requestStatus.result ? pr.resolve() : pr.reject(new Error(msg.d.requestStatus.comment || `エラー ${msg.d.requestStatus.code}`));
+            }
+          };
+          ws.onclose = ev => {
+            const was = obs.ready;
+            if (obs.ws === ws) { obs.ws = null; obs.ready = false; }
+            obs.pending.forEach(pr => pr.reject(new Error('切れました'))); obs.pending.clear();
+            obsUi();
+            if (ev.code === 4009) reject(new Error('パスワードが違います'));
+            else if (!was) reject(new Error('OBS につながりません（OBS が起動しているか、WebSocket サーバーが有効か確かめてください）'));
+            else obsMsg('OBS との接続が切れました');
+          };
+        });
+      }
+      function obsPush() {
+        if (!obs.ready) return;
+        const requestId = String(obs.id++);
+        obs.pending.set(requestId, { resolve() { }, reject(err) { obsMsg('送れませんでした：' + err.message); } });
+        obs.ws.send(JSON.stringify({ op: 6, d: { requestType: 'CallVendorRequest', requestId, requestData: {
+          vendorName: 'obs-browser', requestType: 'emit_event',
+          requestData: { event_name: 'donnmaPanelUpdate', event_data: S },
+        } } }));
+      }
+      // カウンターは押した感じが大事なので、待ちを短く
+      function scheduleObsPush() { if (!obs.ready) return; clearTimeout(obs.timer); obs.timer = setTimeout(obsPush, 80); }
+      async function connectFromUi() {
+        const port = +$('obs-port').value || 4455, password = $('obs-pass').value;
+        $('obs-connect').disabled = true; obsMsg('つないでいます…');
+        try {
+          await obsConnect(port, password);
+          obsSaved = { port, password, auto: true }; obsStore();
+          obsPush();
+          obsMsg('つなぎました。書き換えるたびに OBS の表示が変わります');
+        } catch (e) { obsMsg(e.message); }
+        $('obs-connect').disabled = false;
+      }
+      $('obs-port').value = obsSaved.port || 4455;
+      $('obs-pass').value = obsSaved.password || '';
+      $('obs-connect').addEventListener('click', connectFromUi);
+      $('obs-pass').addEventListener('keydown', e => { if (e.key === 'Enter') connectFromUi(); });
+      $('obs-disconnect').addEventListener('click', () => { obsSaved.auto = false; obsStore(); obsClose(); obsMsg(''); });
+      obsUi();
+      // 前につないでいたら、つなぎ直す（OBS のドックの中で開いているときは、つながなくても届くのでつながない）
+      if (obsSaved.auto && !window.obsstudio) connectFromUi();
+
+      // 別の場所（ドックなど）で変わったら、こちらも読み直す（書いている欄は、なるべくそのまま）
+      addEventListener('storage', e => {
+        if (e.key !== K.STORE_KEY) return;
+        const a = document.activeElement;
+        const where = a && $('editor').contains(a) ? { sel: a.dataset.r != null ? `input[data-r="${a.dataset.r}"][data-c="${a.dataset.c}"]` : null, pos: a.selectionStart } : null;
+        S = K.load();
+        buildAll();
+        if (where && where.sel) { const t = $('editor').querySelector(where.sel); if (t) { t.focus(); try { t.setSelectionRange(where.pos, where.pos); } catch (err) { } } }
+        scheduleObsPush();
+      });
+
+      // ── はじめ ──
+      if (!S.panels.length) {
+        // はじめての人向けの見本
+        const c = K.newPanel('counter');
+        c.items = [{ label: 'デス', value: 3, step: 1, goal: '', unit: '回' }, { label: 'クリア', value: 1, step: 1, goal: '5', unit: '' }];
+        c.pos = 'tr';
+        const k = K.newPanel('check');
+        k.items = [{ t: 'ボスを倒す', done: true }, { t: '宝箱を全部あける', done: false }, { t: '隠しエリアを探す', done: false }];
+        k.title = '今日のやること';
+        S.panels = [k, c];
+        ui.cur = k.id;
+      }
+      buildAll();
+      changed();
+    })();
+  </script>
+
+</body>
+
+</html>
