@@ -7,6 +7,7 @@
  *   PanelCore.mount(host, opts)        host の中にパネルを出す。.update(data, panelId) で描き直す
  *
  * 描画は canvas ではなく HTML（表の幅・行の高さを文字に合わせて決めるため）。
+ * 外枠の種類のクラスは dp-type-○○（dp-telop・dp-check・dp-table は中身の要素の名前なので、外枠に付けると CSS がぶつかる）。
  * 変わったところ（カウンターの数・チェック・表のマス）は、短いアニメーションで目立たせる。
  */
 (function (global) {
@@ -288,7 +289,7 @@
     const sub = p.type === 'check' && p.count ? `<span class="dp-title-sub">${countText(p)}</span>` : '';
     const title = p.showTitle && (p.title || sub) ? `<div class="dp-title"><span>${esc(p.title)}</span>${sub}</div>` : '';
     const w = p.width > 0 ? `width:${p.width}px;` : '';
-    return `<div class="dp dp-th-${data.theme} dp-${p.type}${p.width < 0 ? ' full' : ''}${p.width ? ' sized' : ''}" style="${esc(`${lookVars(data)};font-size:${p.fs}px;${w}`)}">${title}<div class="dp-body">${body}</div></div>`;
+    return `<div class="dp dp-th-${data.theme} dp-type-${p.type}${p.width < 0 ? ' full' : ''}${p.width ? ' sized' : ''}" style="${esc(`${lookVars(data)};font-size:${p.fs}px;${w}`)}">${title}<div class="dp-body">${body}</div></div>`;
   }
 
   // ── スタイル（1回だけ入れる） ──
