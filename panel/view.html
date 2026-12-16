@@ -8,6 +8,8 @@
   <title>配信パネル（OBS 用）</title>
   <!--
     OBS のブラウザソースに入れるページ。#p=パネルの id で、出すパネルを決める（なければ1つ目）。
+    #all なら、全部のパネルをそれぞれの位置にまとめて出す（隠したパネル・自分だけのメモは出さない）。
+    OBS の Lua スクリプト（donnma-panel-hotkeys.lua）からは、javascript_event で donnmaPanelHotkey が届く。
     中身は、同じ OBS の中で開いた作るページ（カスタムブラウザドック）が保存したもの（storage イベント）か、
     Chrome の作るページから obs-websocket の emit_event（donnmaPanelUpdate）で届いたものを使う。
   -->
@@ -44,20 +46,24 @@
 
 <body>
   <div id="host"></div>
-  <script src="panel-core.js?v=20261217b"></script>
+  <script src="panel-core.js?v=20261217c"></script>
   <script>
     (() => {
       'use strict';
       const K = window.PanelCore;
       const host = document.getElementById('host');
-      const id = new URLSearchParams(location.hash.slice(1)).get('p') || '';
+      const hp = new URLSearchParams(location.hash.slice(1));
+      const all = hp.has('all') || hp.get('p') === 'all';
+      const id = all ? '' : (hp.get('p') || '');
       // OBS の外（ブラウザで開いたとき）は、まわりを暗くして見やすく
       if (!window.obsstudio) document.body.style.background = '#2a2a30';
-      const m = K.mount(host);
+      if (all) host.style.padding = '0';
+      const m = all ? K.mountAll(host) : K.mount(host);
       let data = K.load();
       let note = null;
 
       function paint() {
+        if (all) { m.update(data); return data.panels[0] || null; }
         const p = m.update(data, id);
         if (!p && !note) {
           note = document.createElement('div');
@@ -84,6 +90,19 @@
         K.save(data);
       });
       addEventListener('hashchange', () => location.reload());
+
+      // OBS のホットキー（Lua スクリプトから。同じ操作が2回届いても1回だけ）
+      let lastHk = '';
+      addEventListener('donnmaPanelHotkey', e => {
+        let act = e.detail;
+        if (typeof act === 'string') { try { act = JSON.parse(act); } catch (err) { return; } }
+        if (!act || (act.id && act.id === lastHk)) return;
+        lastHk = act.id || '';
+        const d = K.load();
+        if (!K.applyAction(d, act)) return;
+        K.save(d);
+        apply(d);
+      });
 
       apply(data);
       if (document.fonts) document.fonts.addEventListener('loadingdone', () => m.fit());

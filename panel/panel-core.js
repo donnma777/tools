@@ -3,8 +3,10 @@
  *
  *   PanelCore.load() / save(data)      localStorage（STORE_KEY）
  *   PanelCore.normalize(src)           読み込んだ中身を、使える形にそろえる
- *   PanelCore.newPanel(type)           新しいパネル（table・check・counter・telop）
+ *   PanelCore.newPanel(type)           新しいパネル（table・check・counter・telop・timer・memo）
  *   PanelCore.mount(host, opts)        host の中にパネルを出す。.update(data, panelId) で描き直す
+ *   PanelCore.mountAll(host, opts)     全部のパネルを、それぞれの位置にまとめて出す。.update(data)
+ *   PanelCore.applyAction(data, act)   ホットキーの操作（カウンター＋1 など）を data に当てる。変わったら true
  *
  * 描画は canvas ではなく HTML（表の幅・行の高さを文字に合わせて決めるため）。
  * 外枠の種類のクラスは dp-type-○○（dp-telop・dp-check・dp-table は中身の要素の名前なので、外枠に付けると CSS がぶつかる）。
@@ -19,6 +21,8 @@
     check: { name: 'チェックリスト', icon: '☑' },
     counter: { name: 'カウンター', icon: '#' },
     telop: { name: 'テロップ', icon: '💬' },
+    timer: { name: 'タイマー', icon: '⏱' },
+    memo: { name: 'メモ', icon: '📝' },
   };
   const THEMES = {
     simple: { name: 'シンプル', font: 'Zen Kaku Gothic New', title: 'Zen Kaku Gothic New', tw: 900, bw: 700, bg: '#14141c', fg: '#ffffff', sub: 'rgba(255,255,255,0.62)', line: 'rgba(255,255,255,0.14)', head: 'rgba(255,255,255,0.08)', accent: '#4f8cff', radius: 0.45, border: '1px solid rgba(255,255,255,0.12)', shadow: '0 8px 30px rgba(0,0,0,0.35)' },
@@ -47,13 +51,15 @@
     k: { name: 'グレー', rgb: [140, 140, 150] },
   };
   const POS = ['tl', 'tc', 'tr', 'cl', 'cc', 'cr', 'bl', 'bc', 'br'];
-  const LIMITS = { panels: 30, rows: 60, cols: 20, cell: 200, items: 100, counters: 12, lines: 30 };
+  const LIMITS = { panels: 30, rows: 60, cols: 20, cell: 200, items: 100, counters: 12, lines: 30, laps: 50, memo: 4000, img: 60000 };
 
   const newId = () => 'p' + Math.random().toString(36).slice(2, 8) + (Date.now() % 1296).toString(36);
   const str = (v, max) => (typeof v === 'string' ? v : v == null ? '' : String(v)).slice(0, max);
   const num = (v, def, min, max) => { const n = Number(v); return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : def; };
   const pick = (v, list, def) => (list.includes(v) ? v : def);
   const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  // 小さな画像（アイコン）。data URL だけ
+  const img = v => (typeof v === 'string' && /^data:image\/(png|webp|jpeg|gif);base64,[A-Za-z0-9+/=]+$/.test(v) && v.length <= LIMITS.img ? v : '');
 
   // ── 新しいパネル ──
   function newPanel(type) {
@@ -76,6 +82,12 @@
     if (type === 'counter') {
       return { ...base, title: '', showTitle: false, fs: 40, items: [{ label: 'デス', value: 0, step: 1, goal: '', unit: '' }], layout: 'row', rate: false, rateLabel: '勝率' };
     }
+    if (type === 'timer') {
+      return { ...base, title: '', showTitle: false, fs: 48, pos: 'tc', mode: 'up', dur: 300, target: '21:00', run: false, at: 0, acc: 0, laps: [], ms: false, endText: '' };
+    }
+    if (type === 'memo') {
+      return { ...base, title: 'メモ', text: '', private: false };
+    }
     return { ...base, title: '', showTitle: false, fs: 30, width: -1, pos: 'bl', lines: ['ここにお知らせを書きます'], badge: 'INFO', mode: 'scroll', speed: 120, interval: 6 };
   }
 
@@ -95,6 +107,7 @@
       width: num(p.width, d.width, -1, 3840),
       pos: pick(p.pos, POS, d.pos),
     };
+    if (p.hidden) o.hidden = true;
     if (p.look && typeof p.look === 'object') o.look = normLook(p.look);
     if (p.type === 'table') {
       let rows = Array.isArray(p.rows) ? p.rows.slice(0, LIMITS.rows) : d.rows;
@@ -105,6 +118,8 @@
         const cell = { t: str(x && x.t, LIMITS.cell) };
         if (x && CELL_COLORS[x.c]) cell.c = x.c;
         if (x && x.b) cell.b = true;
+        const im = img(x && x.img);
+        if (im) cell.img = im;
         return cell;
       }));
       o.cols = Array.from({ length: nCols }, (_, c) => ({ align: pick(Array.isArray(p.cols) && p.cols[c] && p.cols[c].align, ['left', 'center', 'right'], 'left') }));
@@ -113,23 +128,48 @@
       o.lines = pick(p.lines, ['all', 'rows', 'none'], 'rows');
       o.stripe = p.stripe == null ? true : !!p.stripe;
     } else if (p.type === 'check') {
-      o.items = (Array.isArray(p.items) ? p.items : d.items).slice(0, LIMITS.items).map(x => ({ t: str(x && x.t, LIMITS.cell), done: !!(x && x.done) }));
+      o.items = (Array.isArray(p.items) ? p.items : d.items).slice(0, LIMITS.items).map(x => {
+        const it = { t: str(x && x.t, LIMITS.cell), done: !!(x && x.done) };
+        const im = img(x && x.img);
+        if (im) it.img = im;
+        return it;
+      });
       if (!o.items.length) o.items = [{ t: '', done: false }];
       o.done = pick(p.done, ['strike', 'dim', 'hide'], 'strike');
       o.count = p.count == null ? true : !!p.count;
       o.bar = p.bar == null ? true : !!p.bar;
+      o.now = !!p.now;
     } else if (p.type === 'counter') {
-      o.items = (Array.isArray(p.items) ? p.items : d.items).slice(0, LIMITS.counters).map(x => ({
-        label: str(x && x.label, 40),
-        value: Math.round(num(x && x.value, 0, -999999999, 999999999)),
-        step: Math.round(num(x && x.step, 1, 1, 1000000)),
-        goal: str(x && x.goal, 12).replace(/[^\d-]/g, ''),
-        unit: str(x && x.unit, 10),
-      }));
+      o.items = (Array.isArray(p.items) ? p.items : d.items).slice(0, LIMITS.counters).map(x => {
+        const it = {
+          label: str(x && x.label, 40),
+          value: Math.round(num(x && x.value, 0, -999999999, 999999999)),
+          step: Math.round(num(x && x.step, 1, 1, 1000000)),
+          goal: str(x && x.goal, 12).replace(/[^\d-]/g, ''),
+          unit: str(x && x.unit, 10),
+        };
+        const im = img(x && x.img);
+        if (im) it.img = im;
+        return it;
+      });
       if (!o.items.length) o.items = d.items;
       o.layout = pick(p.layout, ['row', 'col'], 'row');
       o.rate = !!p.rate;
       o.rateLabel = p.rateLabel == null ? d.rateLabel : str(p.rateLabel, 20);
+      o.pop = p.pop == null ? true : !!p.pop;
+    } else if (p.type === 'timer') {
+      o.mode = pick(p.mode, ['up', 'down', 'clock'], 'up');
+      o.dur = Math.round(num(p.dur, d.dur, 1, 360000));
+      o.target = /^([01]?\d|2[0-3]):[0-5]\d$/.test(p.target || '') ? p.target : d.target;
+      o.run = !!p.run;
+      o.at = num(p.at, 0, 0, 1e14);
+      o.acc = num(p.acc, 0, -1e12, 1e12); // −1分（残りを増やす）でマイナスになる
+      o.laps = (Array.isArray(p.laps) ? p.laps : []).slice(-LIMITS.laps).map(x => ({ t: str(x && x.t, 40), ms: num(x && x.ms, 0, 0, 1e12) }));
+      o.ms = !!p.ms;
+      o.endText = str(p.endText, 40);
+    } else if (p.type === 'memo') {
+      o.text = str(p.text, LIMITS.memo);
+      o.private = !!p.private;
     } else {
       o.lines = (Array.isArray(p.lines) ? p.lines : d.lines).slice(0, LIMITS.lines).map(t => str(t, LIMITS.cell));
       o.badge = p.badge == null ? d.badge : str(p.badge, 20);
@@ -217,6 +257,7 @@
   // ── HTML を作る ──
   const nl = t => esc(t).replace(/\n/g, '<br>');
   const fmtNum = n => n.toLocaleString('ja-JP');
+  const ic = v => (v ? `<img class="dp-ic" src="${v}" alt="">` : '');
 
   function countText(p) {
     if (p.type !== 'check') return '';
@@ -232,7 +273,7 @@
         const st = [`text-align:${p.cols[ci].align}`];
         if (cell.c) st.push(`background:${cellBg(cell.c, data)}`);
         const cls = [cell.b ? 'b' : ''].filter(Boolean).join(' ');
-        return `<${tag} data-k="${ri}-${ci}"${cls ? ` class="${cls}"` : ''} style="${st.join(';')}">${cell.t ? nl(cell.t) : '&nbsp;'}</${tag}>`;
+        return `<${tag} data-k="${ri}-${ci}"${cls ? ` class="${cls}"` : ''} style="${st.join(';')}">${ic(cell.img)}${cell.t ? nl(cell.t) : (cell.img ? '' : '&nbsp;')}</${tag}>`;
       }).join('');
       return `<tr class="${p.head && ri === 0 ? 'hr' : ''}">${cells}</tr>`;
     }).join('');
@@ -244,8 +285,10 @@
     const total = p.items.filter(x => x.t.trim()).length;
     const done = p.items.filter(x => x.t.trim() && x.done).length;
     const bar = p.bar && total ? `<div class="dp-bar"><i style="width:${(done / total * 100).toFixed(1)}%"></i></div>` : '';
+    // 今これ：まだ終わっていない最初の項目
+    const nowI = p.now ? p.items.findIndex(x => x.t.trim() && !x.done) : -1;
     const list = items.length
-      ? `<ul class="dp-check dn-${p.done}">${items.map(x => `<li data-k="${x.i}" class="${x.done ? 'done' : ''}"><span class="dp-box">${x.done ? '✓' : ''}</span><span class="dp-txt">${nl(x.t)}</span></li>`).join('')}</ul>`
+      ? `<ul class="dp-check dn-${p.done}">${items.map(x => `<li data-k="${x.i}" class="${[x.done ? 'done' : '', x.i === nowI ? 'now' : ''].join(' ').trim()}"><span class="dp-box">${x.done ? '✓' : ''}</span>${ic(x.img)}<span class="dp-txt">${nl(x.t)}</span>${x.i === nowI ? '<span class="dp-now">NOW</span>' : ''}</li>`).join('')}</ul>`
       : (total ? '<div class="dp-empty">ぜんぶ終わり！</div>' : '<div class="dp-empty">（まだ何もありません）</div>');
     return bar + list;
   }
@@ -256,7 +299,7 @@
       const reached = goal != null && x.value >= goal && goal > 0;
       const bar = goal != null && goal > 0 ? `<div class="dp-bar"><i style="width:${Math.min(100, Math.max(0, x.value / goal * 100)).toFixed(1)}%"></i></div>` : '';
       return `<div class="dp-ct${reached ? ' reached' : ''}" data-k="${i}">
-        ${x.label ? `<div class="dp-ct-label">${esc(x.label)}</div>` : ''}
+        ${x.label || x.img ? `<div class="dp-ct-label">${ic(x.img)}${esc(x.label)}</div>` : ''}
         <div class="dp-ct-val"><b>${fmtNum(x.value)}</b>${x.unit ? `<small>${esc(x.unit)}</small>` : ''}${goal != null ? `<span class="dp-ct-goal">/ ${fmtNum(goal)}</span>` : ''}</div>
         ${bar}
       </div>`;
@@ -283,9 +326,67 @@
     return `<div class="dp-telop md-${p.mode}">${badge}<div class="dp-tl-win">${inner}</div></div>`;
   }
 
+  // ── タイマー ──
+  // 今の時間（ミリ秒）。up は経った時間、down は残り、clock は決めた時刻までの残り
+  function timerMs(p, now) {
+    now = now || Date.now();
+    if (p.mode === 'clock') {
+      const [h, m] = p.target.split(':').map(Number);
+      const t = new Date(now); t.setHours(h, m, 0, 0);
+      return Math.max(0, t.getTime() - now);
+    }
+    const el = p.acc + (p.run && p.at ? now - p.at : 0);
+    return p.mode === 'down' ? Math.max(0, p.dur * 1000 - el) : el;
+  }
+  const timerElapsed = (p, now) => p.acc + (p.run && p.at ? (now || Date.now()) - p.at : 0);
+  function fmtMs(ms, withMs, down) {
+    // 残りは切り上げ（0:01 の次が 0:00 で終わり）、経った時間は切り捨て
+    const t = withMs ? Math.floor(ms / 100) : (down ? Math.ceil(ms / 1000) : Math.floor(ms / 1000));
+    const sec = withMs ? Math.floor(t / 10) : t;
+    const h = Math.floor(sec / 3600), m = Math.floor(sec / 60) % 60, s = sec % 60;
+    const pad = n => String(n).padStart(2, '0');
+    let out = h ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`;
+    if (withMs) out += `.${t % 10}`;
+    return out;
+  }
+  const timerText = (p, now) => fmtMs(timerMs(p, now), p.ms, p.mode !== 'up');
+  const timerEnded = (p, now) => p.mode !== 'up' && timerMs(p, now) <= 0 && (p.mode === 'clock' || p.run || p.acc !== 0);
+  const timerTicking = p => p.mode === 'clock' || p.run;
+
+  function bodyTimer(p) {
+    const ended = timerEnded(p);
+    const laps = p.mode === 'up' && p.laps.length ? `<ol class="dp-laps">${p.laps.map((x, i) => {
+      const prev = i ? p.laps[i - 1].ms : 0;
+      return `<li><span class="dp-lap-t">${esc(x.t || `${i + 1}`)}</span><span class="dp-lap-d">${fmtMs(x.ms - prev, p.ms)}</span><span class="dp-lap-a">${fmtMs(x.ms, p.ms)}</span></li>`;
+    }).join('')}</ol>` : '';
+    const end = ended && p.endText ? `<div class="dp-tm-end">${esc(p.endText)}</div>` : '';
+    return `<div class="dp-timer${ended ? ' ended' : ''}${p.run || p.mode === 'clock' ? ' running' : ''}"><div class="dp-tm-val">${timerText(p)}</div>${end}${laps}</div>`;
+  }
+
+  // ── メモ（# 見出し・「- 」箇条書き・**太字**） ──
+  function bodyMemo(p) {
+    const inl = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+    const out = [];
+    let ul = false;
+    for (const line of p.text.split('\n')) {
+      const m = /^\s*(?:[-・*]|・)\s+(.*)$/.exec(line) || /^\s*・(.*)$/.exec(line);
+      if (m) { if (!ul) { out.push('<ul class="dp-memo-ul">'); ul = true; } out.push(`<li>${inl(m[1])}</li>`); continue; }
+      if (ul) { out.push('</ul>'); ul = false; }
+      if (/^#\s+/.test(line)) out.push(`<div class="dp-memo-h">${inl(line.replace(/^#\s+/, ''))}</div>`);
+      else if (!line.trim()) out.push('<div class="dp-memo-sp"></div>');
+      else out.push(`<div>${inl(line)}</div>`);
+    }
+    if (ul) out.push('</ul>');
+    return `<div class="dp-memo">${out.join('') || '<div class="dp-empty">（まだ何もありません）</div>'}</div>`;
+  }
+
+  // OBS に出さないパネル（隠している・自分だけのメモ）
+  const offAir = p => !!(p.hidden || (p.type === 'memo' && p.private));
+
   function html(p, data) {
     data = lookOf(data, p);
-    const body = p.type === 'table' ? bodyTable(p, data) : p.type === 'check' ? bodyCheck(p) : p.type === 'counter' ? bodyCounter(p) : bodyTelop(p);
+    const body = p.type === 'table' ? bodyTable(p, data) : p.type === 'check' ? bodyCheck(p) : p.type === 'counter' ? bodyCounter(p)
+      : p.type === 'timer' ? bodyTimer(p) : p.type === 'memo' ? bodyMemo(p) : bodyTelop(p);
     const sub = p.type === 'check' && p.count ? `<span class="dp-title-sub">${countText(p)}</span>` : '';
     const title = p.showTitle && (p.title || sub) ? `<div class="dp-title"><span>${esc(p.title)}</span>${sub}</div>` : '';
     const w = p.width > 0 ? `width:${p.width}px;` : '';
@@ -372,6 +473,46 @@
 .dp-tl-line{grid-area:1/1;opacity:0;transform:translateY(.4em);transition:opacity .45s,transform .45s;overflow:hidden;text-overflow:ellipsis}
 .dp-tl-line.on{opacity:1;transform:none}
 .dp-telop.md-rotate .dp-tl-win{min-height:1.35em}
+/* 画像（アイコン） */
+.dp-ic{height:1.25em;width:auto;max-width:2.5em;vertical-align:-.28em;margin-right:.3em;border-radius:.15em;object-fit:contain}
+.dp-check .dp-ic{flex:none;margin:.05em 0 0}
+.dp-ct-label .dp-ic{height:1.6em;vertical-align:-.45em}
+/* 今これ */
+.dp-check li.now{background:var(--dp-accent-soft);border-radius:.25em;box-shadow:inset .15em 0 0 var(--dp-accent)}
+.dp-now{flex:none;align-self:center;margin-left:auto;padding:.05em .45em;border-radius:.3em;background:var(--dp-accent);color:var(--dp-on-accent);font-size:.5em;font-weight:900;letter-spacing:.1em;text-shadow:none;animation:dp-blink 1.6s ease-in-out infinite}
+@keyframes dp-blink{50%{opacity:.55}}
+/* ＋1 のふきだし */
+.dp-ct-val{position:relative}
+.dp-plus{position:absolute;left:100%;top:-.2em;margin-left:.1em;font-size:.55em;font-weight:900;color:var(--dp-accent);white-space:nowrap;pointer-events:none;animation:dp-float 1.1s ease-out forwards}
+.dp-plus.minus{color:var(--dp-sub)}
+@keyframes dp-float{0%{opacity:0;transform:translateY(.3em) scale(.7)}15%{opacity:1;transform:translateY(0) scale(1.1)}100%{opacity:0;transform:translateY(-1.1em) scale(1)}}
+/* タイマー */
+.dp-timer{text-align:center}
+.dp-tm-val{font-family:var(--dp-tfont);font-weight:var(--dp-tw);font-variant-numeric:tabular-nums;line-height:1.1;letter-spacing:.03em;white-space:nowrap}
+.dp-timer:not(.running) .dp-tm-val{opacity:.75}
+.dp-timer.ended .dp-tm-val{color:var(--dp-accent);opacity:1;animation:dp-blink 1s ease-in-out infinite}
+.dp-tm-end{font-size:.45em;color:var(--dp-accent);margin-top:.1em}
+.dp-laps{list-style:none;margin:.35em 0 0;padding:0;font-size:.4em;text-align:left;font-variant-numeric:tabular-nums}
+.dp-laps li{display:grid;grid-template-columns:1fr auto auto;gap:0 1.2em;padding:.12em 0;border-top:.06em solid var(--dp-line)}
+.dp-lap-t{color:var(--dp-sub)}
+.dp-lap-a{color:var(--dp-sub)}
+/* メモ */
+.dp-memo{font-size:.8em;line-height:1.55;white-space:normal;overflow-wrap:anywhere}
+.dp-type-memo{max-width:min(100%,30em)}
+.dp-type-memo.sized,.dp-type-memo.full{max-width:100%}
+.dp-memo-h{font-family:var(--dp-tfont);font-weight:var(--dp-tw);color:var(--dp-accent);font-size:1.1em;margin:.2em 0 .1em}
+.dp-memo-sp{height:.5em}
+.dp-memo-ul{margin:.1em 0;padding-left:1.2em}
+.dp-memo-ul li::marker{color:var(--dp-accent)}
+.dp-memo b{color:var(--dp-accent)}
+/* 見本だけ：OBS に出さないパネル */
+.dp-off{opacity:.45;outline:.06em dashed currentColor;outline-offset:.2em}
+.dp-off-note{font:700 12px sans-serif;color:#ffcf6b;text-align:center;margin-top:6px}
+/* 全部まとめて出す */
+.dp-all{position:absolute;inset:0}
+.dp-grp{position:absolute;inset:14px;display:flex;flex-direction:column;gap:12px;pointer-events:none}
+.dp-grp[data-pos^=t]{justify-content:flex-start}.dp-grp[data-pos^=c]{justify-content:center}.dp-grp[data-pos^=b]{justify-content:flex-end}
+.dp-grp>.dp-host{overflow:visible;flex:none}
 `;
   function injectCss(doc) {
     doc = doc || document;
@@ -407,7 +548,8 @@
     let prevKey = '';
     let timers = [];
     let anim = null;
-    const clear = () => { timers.forEach(t => clearInterval(t)); timers = []; if (anim) { anim.cancel(); anim = null; } };
+    let tick = 0;
+    const clear = () => { timers.forEach(t => clearInterval(t)); timers = []; clearInterval(tick); tick = 0; if (anim) { anim.cancel(); anim = null; } };
 
     function fit() {
       const el = host.firstElementChild;
@@ -456,7 +598,17 @@
           const o = old.items[i];
           if (!o || o.value === x.value) return;
           const el = host.querySelector(`.dp-ct[data-k="${i}"]`);
-          if (el) el.classList.add(x.value > o.value ? 'bump' : 'bump-down');
+          if (!el) return;
+          el.classList.add(x.value > o.value ? 'bump' : 'bump-down');
+          // ＋1 のふきだし
+          if (p.pop) {
+            const d = x.value - o.value;
+            const b = document.createElement('span');
+            b.className = 'dp-plus' + (d < 0 ? ' minus' : '');
+            b.textContent = (d > 0 ? '+' : '−') + fmtNum(Math.abs(d));
+            const v = el.querySelector('.dp-ct-val');
+            if (v) { v.appendChild(b); setTimeout(() => b.remove(), 1200); }
+          }
         });
         if (p.rate && old.items[0] && old.items[1] && p.items[1] && (old.items[0].value !== p.items[0].value || old.items[1].value !== p.items[1].value)) {
           const el = host.querySelector('.dp-ct[data-k="rate"]');
@@ -478,26 +630,141 @@
       }
     }
 
+    function startTimer(p) {
+      const v = host.querySelector('.dp-tm-val');
+      if (!v || !timerTicking(p)) return;
+      let wasEnded = timerEnded(p);
+      tick = setInterval(() => {
+        v.textContent = timerText(p);
+        const e = timerEnded(p);
+        // 0 になったら描き直す（終わりの文字・点滅）
+        if (e !== wasEnded) { wasEnded = e; prevKey = ''; update(lastData, lastId); }
+      }, p.ms ? 50 : 200);
+    }
+
+    let lastData = null, lastId = '';
+    // opts.preview：作るページの見本（OBS に出さないパネルも、薄くして出す）
     function update(data, id) {
+      lastData = data; lastId = id;
       const p = data.panels.find(x => x.id === id) || (id ? null : data.panels[0]);
-      const key = p ? JSON.stringify([p, lookOf(data, p)]) : '';
+      const off = p && offAir(p);
+      const key = p ? JSON.stringify([p, lookOf(data, p), off && opts.preview]) : '';
       if (key === prevKey) return p;
       prevKey = key;
       clear();
-      if (!p) { host.innerHTML = ''; host.removeAttribute('data-pos'); prev = null; return null; }
+      if (!p || (off && !opts.preview)) { host.innerHTML = ''; host.removeAttribute('data-pos'); prev = p ? JSON.parse(JSON.stringify(p)) : null; return p; }
       host.dataset.pos = p.width < 0 ? p.pos.replace(/.$/, 'l') : p.pos;
       host.innerHTML = html(p, data);
+      if (off) {
+        host.firstElementChild.classList.add('dp-off');
+        host.style.flexDirection = 'column';
+        host.insertAdjacentHTML('beforeend', `<div class="dp-off-note">${p.hidden ? '隠しています（OBS には出ません）' : '自分だけのメモ（OBS には出ません）'}</div>`);
+      } else host.style.flexDirection = '';
       mark(p, prev);
       prev = JSON.parse(JSON.stringify(p));
       fit();
       if (p.type === 'telop' && p.mode === 'rotate') startRotate(p);
+      if (p.type === 'timer') startTimer(p);
       return p;
     }
 
     const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => fit()) : null;
     if (ro) ro.observe(host); else addEventListener('resize', fit);
-    return { update, fit, refresh() { prevKey = ''; } };
+    return { update, fit, refresh() { prevKey = ''; }, destroy() { clear(); if (ro) ro.disconnect(); host.remove(); } };
   }
 
-  global.PanelCore = { STORE_KEY, normLook, lookOf, TYPES, THEMES, FONTS, CELL_COLORS, POS, LIMITS, newId, newPanel, defaults, normalize, load, save, html, mount, ensureFonts, countText, injectCss, cellBg };
+  // ── 全部のパネルを、それぞれの位置にまとめて出す（同じ位置のパネルは縦に並べる） ──
+  function mountAll(host, opts = {}) {
+    injectCss(host.ownerDocument);
+    const wrap = document.createElement('div');
+    wrap.className = 'dp-all';
+    host.appendChild(wrap);
+    const groups = {};
+    for (const pos of POS) {
+      const g = document.createElement('div');
+      g.className = 'dp-grp';
+      g.dataset.pos = pos;
+      wrap.appendChild(g);
+      groups[pos] = g;
+    }
+    const mounts = new Map();
+    function update(data) {
+      const show = data.panels.filter(p => !offAir(p));
+      const ids = new Set(show.map(p => p.id));
+      for (const [id, m] of mounts) if (!ids.has(id)) { m.destroy(); mounts.delete(id); }
+      for (const p of show) {
+        let m = mounts.get(p.id);
+        if (!m) {
+          const h = document.createElement('div');
+          h.dataset.id = p.id;
+          const g = groups[p.pos];
+          m = mount(h, { maxH: () => g.clientHeight });
+          m.el = h;
+          mounts.set(p.id, m);
+        }
+        const g = groups[p.width < 0 ? p.pos[0] + 'l' : p.pos];
+        g.appendChild(m.el); // 並び順もパネルの順に
+        m.update(data, p.id);
+        m.el.classList.toggle('cur', p.id === opts.cur);
+      }
+    }
+    return { update, setCur(id) { opts.cur = id; mounts.forEach((m, k) => m.el.classList.toggle('cur', k === id)); }, fit() { mounts.forEach(m => m.fit()); } };
+  }
+
+  // ── ホットキーの番号（OBS の Lua スクリプトと同じ数え方） ──
+  // カウンター：カウンターのパネルを上から、その中のカウンターを順に 1, 2, 3…
+  const counterSlots = data => data.panels.filter(p => p.type === 'counter').flatMap(p => p.items.map((x, i) => ({ p, i })));
+  const typeSlots = (data, type) => data.panels.filter(p => p.type === type);
+
+  // act: { a: 'ct', n, d } カウンター n を d 回（＋1／−1）
+  //      { a: 'chk', n, d } チェックリスト n の次をチェック（d=1）／最後のチェックを外す（d=-1）
+  //      { a: 'tm', n, op } タイマー n を toggle（始める・止める）／reset／lap
+  //      { a: 'show', n }   パネル n（一覧の順）を出す・隠す
+  function applyAction(data, act, now) {
+    now = now || Date.now();
+    if (!act || typeof act !== 'object') return false;
+    const n = Math.floor(Number(act.n)) - 1;
+    if (!(n >= 0)) return false;
+    if (act.a === 'ct') {
+      const s = counterSlots(data)[n]; if (!s) return false;
+      const x = s.p.items[s.i];
+      x.value = Math.max(-999999999, Math.min(999999999, x.value + (Number(act.d) < 0 ? -1 : 1) * x.step));
+      return true;
+    }
+    if (act.a === 'chk') {
+      const p = typeSlots(data, 'check')[n]; if (!p) return false;
+      const live = p.items.filter(x => x.t.trim());
+      if (Number(act.d) < 0) { const x = [...live].reverse().find(y => y.done); if (!x) return false; x.done = false; return true; }
+      const x = live.find(y => !y.done); if (!x) return false; x.done = true; return true;
+    }
+    if (act.a === 'tm') {
+      const p = typeSlots(data, 'timer')[n]; if (!p) return false;
+      return timerOp(p, act.op, now);
+    }
+    if (act.a === 'show') {
+      const p = data.panels[n]; if (!p) return false;
+      if (p.hidden) delete p.hidden; else p.hidden = true;
+      return true;
+    }
+    return false;
+  }
+  function timerOp(p, op, now) {
+    now = now || Date.now();
+    if (p.mode === 'clock') return false;
+    if (op === 'toggle') {
+      if (p.run) { p.acc += now - p.at; p.run = false; p.at = 0; }
+      else { if (p.mode === 'down' && timerMs(p, now) <= 0) p.acc = 0; p.run = true; p.at = now; }
+      return true;
+    }
+    if (op === 'reset') { p.run = false; p.at = 0; p.acc = 0; p.laps = []; return true; }
+    if (op === 'lap') {
+      if (p.mode !== 'up' || (!p.run && !p.acc)) return false;
+      p.laps.push({ t: '', ms: timerElapsed(p, now) });
+      if (p.laps.length > LIMITS.laps) p.laps.shift();
+      return true;
+    }
+    return false;
+  }
+
+  global.PanelCore = { STORE_KEY, normLook, lookOf, mountAll, applyAction, timerOp, timerMs, timerText, timerElapsed, fmtMs, counterSlots, typeSlots, offAir, TYPES, THEMES, FONTS, CELL_COLORS, POS, LIMITS, newId, newPanel, defaults, normalize, load, save, html, mount, ensureFonts, countText, injectCss, cellBg };
 })(window);

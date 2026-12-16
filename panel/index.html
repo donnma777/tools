@@ -7,10 +7,10 @@
   <title>配信パネルメーカー | どんまうんど-Tools</title>
   <link rel="icon" href="../favicon.ico">
   <meta name="description"
-    content="表・チェックリスト・カウンター・テロップを作って OBS に出せる無料ツール。戦績表、今日のやること、デス数や勝率、流れるお知らせを、配信中に OBS のドックから書き換えるとそのまま画面に出ます。">
+    content="表・チェックリスト・カウンター・タイマー・テロップ・メモを作って OBS に出せる無料ツール。戦績表、今日のやること、デス数や勝率、休憩タイマー、流れるお知らせを、配信中に OBS のドックやホットキーで書き換えるとそのまま画面に出ます。">
   <link rel="canonical" href="https://donnma.com/tool/panel/">
   <meta property="og:title" content="配信パネルメーカー | どんまうんど-Tools">
-  <meta property="og:description" content="表・チェックリスト・カウンター・テロップを OBS に。配信中にドックから書き換えると、そのまま画面に出ます。">
+  <meta property="og:description" content="表・チェックリスト・カウンター・タイマー・テロップ・メモを OBS に。配信中にドックやホットキーで書き換えると、そのまま画面に出ます。">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://donnma.com/tool/panel/">
   <meta property="og:site_name" content="どんまうんど-Tools">
@@ -1820,6 +1820,239 @@
       padding: 40px 0;
     }
 
+    /* ひな形 */
+    .tpl-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 6px;
+      margin-top: 10px;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-deep);
+    }
+
+    .tpl-list button {
+      font: inherit;
+      text-align: left;
+      color: var(--text);
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 7px 10px;
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .tpl-list button small {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .tpl-list button:hover {
+      border-color: var(--accent);
+    }
+
+    /* 隠しているパネル */
+    .tab.off span {
+      text-decoration: line-through;
+      opacity: 0.6;
+    }
+
+    .tab.off i::after {
+      content: '';
+    }
+
+    /* ホットキーの番号 */
+    .hk-steps {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .hk-map {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 2px 12px;
+      font-size: 12px;
+      color: var(--label);
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+    }
+
+    .hk-map b {
+      color: var(--accent-2);
+      white-space: nowrap;
+    }
+
+    .hk-map .none {
+      grid-column: 1 / -1;
+      color: var(--muted);
+    }
+
+    /* 表：画像のあるマス・行のドラッグ */
+    table.ed td.im {
+      background-repeat: no-repeat;
+      background-position: right 4px center;
+      background-size: 20px 20px;
+    }
+
+    table.ed td.im input {
+      padding-right: 28px;
+    }
+
+    table.ed th.rn[draggable="true"] {
+      cursor: grab;
+    }
+
+    table.ed tr.drop-above td,
+    table.ed tr.drop-above th {
+      box-shadow: inset 0 2px 0 var(--accent);
+    }
+
+    .img-btn {
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2) center / contain no-repeat;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 14px;
+      flex: none;
+    }
+
+    .img-btn.has {
+      font-size: 0;
+      border-color: var(--accent);
+    }
+
+    .item {
+      grid-template-columns: 30px 30px minmax(0, 1fr) auto;
+    }
+
+    .ct-cfg {
+      grid-template-columns: 30px minmax(0, 1.6fr) minmax(0, 0.7fr) minmax(0, 0.8fr) minmax(0, 0.7fr) auto;
+    }
+
+    /* タイマー */
+    .tm-now {
+      text-align: center;
+      font-size: 44px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.03em;
+      padding: 6px 0 10px;
+    }
+
+    .tm-now.ended {
+      color: var(--accent);
+    }
+
+    .tm-btns {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    .tm-btns .big {
+      font: inherit;
+      font-size: 16px;
+      font-weight: 900;
+      height: 48px;
+      border-radius: 12px;
+      cursor: pointer;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .tm-btns .big.go {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--on-accent);
+    }
+
+    .tm-btns .big:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+
+    .laps {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 10px;
+    }
+
+    .lap {
+      display: grid;
+      grid-template-columns: 24px minmax(0, 1fr) auto auto 28px;
+      gap: 8px;
+      align-items: center;
+      font-size: 12.5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .lap .no {
+      color: var(--muted);
+      text-align: right;
+    }
+
+    .lap input {
+      padding: 4px 8px;
+    }
+
+    .lap .d {
+      color: var(--accent-2);
+      font-weight: 700;
+    }
+
+    .lap .a {
+      color: var(--muted);
+    }
+
+    .dur {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto;
+      gap: 6px;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    input[type=time] {
+      font: inherit;
+      font-size: 13px;
+      color: var(--text);
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 7px 10px;
+      width: 100%;
+      color-scheme: dark;
+    }
+
+    /* メモ */
+    textarea.memo {
+      min-height: 220px;
+      line-height: 1.6;
+    }
+
+    /* 画面の中の見本：今のパネルに印 */
+    .screen-box .dp-host.cur>.dp {
+      outline: 4px dashed #ffcf6b;
+      outline-offset: 6px;
+    }
+
     /* OBS のドックで使う（#dock）：中身を変えるところだけ出す */
     .dock-bar {
       display: none;
@@ -1927,9 +2160,9 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2" /><path d="M8 2v4M16 2v4M3 9h18M7 13h4M7 17h8" /></svg>
               <span><b>配信スケジュールメーカー</b><small>週・月・時間割・進行表</small></span>
             </a>
-            <a class="toolmenu-item on" href="../panel/" data-q="配信パネルメーカー 表・チェックリスト・カウンター・テロップ 配信向け 表・チェックリスト・カウンター・テロップを作って OBS に出せます。戦績表、今日のやること、デス数や勝率、流れるお知らせなどに。配信中に OBS のドックから書き換えると、そのまま画面に出ます。" aria-current="page">
+            <a class="toolmenu-item on" href="../panel/" data-q="配信パネルメーカー 表・チェックリスト・カウンター・タイマー・テロップ・メモ 配信向け 表・チェックリスト・カウンター・タイマー・テロップ・メモを作って OBS に出せます。戦績表、今日のやること、デス数や勝率、休憩タイマー、流れるお知らせなどに。配信中は OBS のドックやホットキー（キーボード）で書き換えられます。" aria-current="page">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 9h18M9 9v11" /><path d="M13 13l1.5 1.5L18 11" /></svg>
-              <span><b>配信パネルメーカー</b><small>表・チェックリスト・カウンター・テロップ</small></span>
+              <span><b>配信パネルメーカー</b><small>表・チェックリスト・カウンター・タイマー・テロップ・メモ</small></span>
             </a>
             <a class="toolmenu-item" href="../chapter/" data-q="YouTube チャプターメーカー YouTube・アーカイブ・目次 配信向け 概要欄に入れるチャプター（目次）を作れます。メモのタイムスタンプを貼るだけで整えて、0:00 から始まる・10秒以上などの YouTube の条件を確かめて直せます。動画を見ながらボタンで区切ることもできます。">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3" /><path d="M10 9v6l5-3z" /><path d="M6 17h12" /><path d="M9 16v2M14 16v2" /></svg>
@@ -2145,7 +2378,7 @@
   <header class="app-title">
     <div class="app-title-text">
       <h1>配信パネルメーカー</h1>
-      <p title="表・チェックリスト・カウンター・テロップを作って、OBS に出せます。配信中にここで書き換えると、そのまま画面に出ます。">表・チェックリスト・カウンター・テロップを作って、OBS に出せます。配信中にここで書き換えると、そのまま画面に出ます。</p>
+      <p title="表・チェックリスト・カウンター・タイマー・テロップ・メモを作って、OBS に出せます。配信中にここ（OBS のドック）やホットキーで書き換えると、そのまま画面に出ます。">表・チェックリスト・カウンター・タイマー・テロップ・メモを作って、OBS に出せます。配信中にここ（OBS のドック）やホットキーで書き換えると、そのまま画面に出ます。</p>
     </div>
   </header>
 
@@ -2163,11 +2396,20 @@
         <div class="panel-body">
           <div class="panel-title no-dock"><span class="sec-icon">🗂️</span>パネル<span class="sp"></span><span class="field-note">1つずつ OBS のブラウザソースに入れます</span></div>
           <div class="tabs" id="tabs" role="tablist" aria-label="パネル"></div>
+          <div class="tools-row" id="pn-row2">
+            <button class="btn btn-sm" type="button" id="pn-eye" title="このパネルを OBS に出す・隠す">👁 隠す</button>
+            <span class="sp"></span>
+            <button class="icon-btn" type="button" id="undo" title="元に戻す（Ctrl+Z）" style="width:auto;padding:0 8px">↶ 元に戻す</button>
+            <button class="icon-btn" type="button" id="redo" title="やり直す（Ctrl+Y）" style="width:auto;padding:0 8px">↷ やり直す</button>
+          </div>
           <div class="add-row">
             <button class="btn btn-sm" type="button" data-add="table">＋ 表</button>
             <button class="btn btn-sm" type="button" data-add="check">＋ チェックリスト</button>
             <button class="btn btn-sm" type="button" data-add="counter">＋ カウンター</button>
             <button class="btn btn-sm" type="button" data-add="telop">＋ テロップ</button>
+            <button class="btn btn-sm" type="button" data-add="timer">＋ タイマー</button>
+            <button class="btn btn-sm" type="button" data-add="memo">＋ メモ</button>
+            <button class="btn btn-sm btn-primary" type="button" id="tpl-toggle" aria-expanded="false">📋 ひな形から</button>
             <span class="sp" style="flex:1"></span>
             <span class="pn-actions" id="pn-actions">
               <button class="icon-btn" type="button" id="pn-left" title="前へ" aria-label="前へ">◀</button>
@@ -2176,6 +2418,7 @@
               <button class="icon-btn" type="button" id="pn-del" title="このパネルを消す" style="width:auto;padding:0 8px">消す</button>
             </span>
           </div>
+          <div class="tpl-list" id="tpl-list" hidden></div>
         </div>
       </div>
 
@@ -2293,6 +2536,24 @@
         </div>
         <p class="field-note">ブラウザソースの大きさは <b>幅 1920・高さ 1080</b>（画面と同じ）にして、場所は左の「OBS の中での位置」で決めるのがかんたんです。小さくしてもかまいません（入りきらないときは、自動で小さくして出します）。</p>
         <p class="field-note">パネルごとに URL が違います。ほかのパネルも出すときは、パネルを切り替えて、同じように URL をコピーしてください。</p>
+        <p class="field-note" style="margin-top:4px"><b>全部まとめて1つのソースで出す</b>ときは、こちらの URL を使います（それぞれの「位置」に出ます。同じ位置のパネルは縦に並びます。隠したパネルと自分だけのメモは出ません）。</p>
+        <div class="url-row">
+          <input type="text" id="url-all" readonly aria-label="全部まとめて出す URL">
+          <button class="btn" type="button" id="copy-all">📋 まとめて出す URL</button>
+          <a class="btn" id="open-all" target="_blank" rel="noopener">↗ 開く</a>
+        </div>
+      </div>
+
+      <div class="obs-sec" id="hk-sec">
+        <h3>⌨ ホットキー（キーボードで操作）</h3>
+        <p class="field-note">ゲーム中でも、キーを押すだけでカウンターの＋1、チェック、タイマーの開始・停止、パネルを出す・隠すができます。</p>
+        <ol class="field-note hk-steps">
+          <li><a id="hk-dl" href="donnma-panel-hotkeys.lua" download>⬇ donnma-panel-hotkeys.lua</a> を保存します。</li>
+          <li>OBS の「ツール → スクリプト」の「＋」で、保存したファイルを読み込みます。</li>
+          <li>OBS の「設定 → ホットキー」で、「配信パネル：〜」にキーを決めます。</li>
+        </ol>
+        <p class="field-note">配信パネルのブラウザソース（上の URL のどれか）が OBS に入っていると動きます。ホットキーで変えた中身は OBS のドックにも届きますが、Chrome で開いたこのページには届かないので、<b>ホットキーはドック（ドック用 URL）と一緒に</b>使ってください。番号は次のとおりです。</p>
+        <div class="hk-map" id="hk-map"></div>
       </div>
 
       <div class="obs-sec">
@@ -2329,6 +2590,7 @@
           <li>中身を入れて、「このパネルの設定」で文字の大きさ・OBS の中での位置を、「見た目」でテーマを選びます。</li>
           <li>「📋 URL をコピー」して、OBS の「ソース → ＋ → ブラウザ」に貼ります（幅 1920・高さ 1080）。</li>
           <li>OBS の「ドック → カスタムブラウザドック」に「ドック用 URL」を入れておくと、配信中に OBS の中でカウンターを増やしたり、チェックを付けたりできます。</li>
+          <li>キーボードで操作したいときは、「⌨ ホットキー」の Lua スクリプトを OBS に読み込みます。</li>
         </ol>
       </div>
     </details>
@@ -2340,6 +2602,9 @@
           <li><b>チェックリスト</b>：今日のやること・攻略の進み具合・集めたものに。チェックすると OBS で線が引かれ、「3 / 10」と進み具合のバーが出ます。終わったものを隠すこともできます。</li>
           <li><b>カウンター</b>：デス数・ガチャの回数・勝ち負けなどに。いくつでも並べられ、目標（「/ 100」とバー）や勝率も出せます。数が変わると OBS で数字がはねます。</li>
           <li><b>テロップ</b>：お知らせ・今やっていること。流れる・切り替え・止めたまま、から選べます。1行に1つずつ書きます。</li>
+          <li><b>タイマー</b>：ストップウォッチ（ラップつき）、残り時間（休憩など）、決めた時刻まで（配信終了まで など）。</li>
+          <li><b>メモ</b>：自由に書けるメモ。OBS に出すことも、自分だけのメモ（OBS に出さない）にもできます。</li>
+          <li>よく使う形は「📋 ひな形から」で、すぐ作れます。表・チェックリスト・カウンターには小さな画像（アイコン）も付けられます。</li>
         </ul>
       </div>
     </details>
@@ -2349,6 +2614,7 @@
         <ul class="notes">
           <li>表は、Enter で下のマス（いちばん下なら行を足す）、Tab で右のマスへ動きます。Shift を押しながら押すと、いくつかのマスをまとめて選べます。Excel の表を貼り付けても入ります。</li>
           <li>入れた中身はこのブラウザに覚えておきます。Chrome で作ったものを OBS のドックへ移すときは、「見た目」の「ファイルに書き出す」→ ドックで「ファイルから読み込む」を使ってください。</li>
+          <li>まちがえて消したときは「↶ 元に戻す」（Ctrl+Z）で戻せます。「🙈 隠す」で、中身はそのまま OBS から隠せます。</li>
           <li>見た目（テーマ・色・文字・背景の濃さ）は、ふだんは全部のパネルで共通です。「このパネルだけ」にすると、そのパネルだけ別のデザインにできます（例：テロップだけネオン）。テーマ「文字だけ」は背景なしで、文字に縁を付けて出します。</li>
         </ul>
       </div>
@@ -2392,7 +2658,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="../common/ask.js?v=20260929a"></script>
-  <script src="panel-core.js?v=20261217b"></script>
+  <script src="panel-core.js?v=20261217c"></script>
   <script>
     (() => {
       'use strict';
@@ -2418,8 +2684,9 @@
       $('dock-off').addEventListener('click', () => setDock(false));
 
       // ── 保存して、見本と OBS に届ける ──
-      const pv = K.mount($('pv'), { maxH: () => Math.max(160, innerHeight * 0.55) });
-      const pvScreen = K.mount($('pv-screen'));
+      const pv = K.mount($('pv'), { maxH: () => Math.max(160, innerHeight * 0.55), preview: true });
+      // 画面の中：全部のパネルを、それぞれの位置に（今のパネルに印）
+      const pvScreen = K.mountAll($('pv-screen'));
       function paint() {
         const p = cur();
         $('pv-none').hidden = !!p;
@@ -2431,12 +2698,49 @@
         if (screen) {
           const box = $('screen-box');
           $('pv-screen').style.transform = `scale(${box.clientWidth / 1920})`;
-          pvScreen.update(S, p.id);
+          pvScreen.setCur(p.id);
+          pvScreen.update(S);
         } else pv.update(S, p.id);
       }
       new ResizeObserver(() => { if (ui.pv === 'screen') paint(); }).observe($('screen-box'));
       let fontsTimer = 0;
+      // ── 元に戻す・やり直す（続けて打った文字は、0.7 秒あくまで1つにまとめる） ──
+      const hist = { undo: [], redo: [], last: '', t: 0 };
+      const histNow = () => JSON.stringify(S);
+      function record() {
+        const now = histNow();
+        if (now === hist.last) return;
+        const t = Date.now();
+        if (t - hist.t > 700 || !hist.undo.length) { hist.undo.push(hist.last); if (hist.undo.length > 80) hist.undo.shift(); }
+        hist.redo = [];
+        hist.last = now; hist.t = t;
+        undoUi();
+      }
+      function undoUi() { $('undo').disabled = !hist.undo.length; $('redo').disabled = !hist.redo.length; }
+      function stepHist(from, to) {
+        if (!from.length) return;
+        to.push(histNow());
+        S = K.normalize(JSON.parse(from.pop()));
+        hist.last = histNow(); hist.t = 0;
+        K.save(S); buildAll(); scheduleObsPush(); undoUi();
+      }
+      const undo = () => { stepHist(hist.undo, hist.redo); };
+      const redo = () => { stepHist(hist.redo, hist.undo); };
+      $('undo').addEventListener('click', undo);
+      $('redo').addEventListener('click', redo);
+      addEventListener('keydown', e => {
+        if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+        const k = e.key.toLowerCase();
+        if (k !== 'z' && k !== 'y') return;
+        // 文字を打っている欄の中は、ブラウザの元に戻すに任せる
+        const a = document.activeElement;
+        if (a && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && /^(text|number|search|url|time|password)$/.test(a.type)))) return;
+        e.preventDefault();
+        if (k === 'y' || e.shiftKey) redo(); else undo();
+      });
+
       function changed() {
+        record();
         K.save(S);
         paint();
         clearTimeout(fontsTimer);
@@ -2450,10 +2754,14 @@
         const p = cur();
         $('tabs').innerHTML = S.panels.length ? S.panels.map((x, i) => {
           const name = x.title || `${K.TYPES[x.type].name}${S.panels.filter((y, j) => j <= i && y.type === x.type).length}`;
-          return `<button class="tab" type="button" role="tab" data-id="${x.id}" aria-selected="${p && p.id === x.id}" title="${esc(K.TYPES[x.type].name)}"><i>${K.TYPES[x.type].icon}</i><span>${esc(name)}</span></button>`;
+          const off = K.offAir(x);
+          return `<button class="tab${off ? ' off' : ''}" type="button" role="tab" data-id="${x.id}" aria-selected="${p && p.id === x.id}" title="${esc(K.TYPES[x.type].name)}${x.hidden ? '（隠しています）' : off ? '（自分だけのメモ）' : ''}"><i>${x.hidden ? '🙈' : K.TYPES[x.type].icon}</i><span>${esc(name)}</span></button>`;
         }).join('') : '<span class="field-note">まだパネルがありません。下のボタンで作ります。</span>';
         $('pn-actions').hidden = !p;
+        $('pn-row2').hidden = !p;
         if (p) {
+          $('pn-eye').textContent = p.hidden ? '👁 出す（今は隠しています）' : '🙈 隠す';
+          $('pn-eye').classList.toggle('btn-primary', !!p.hidden);
           const i = S.panels.indexOf(p);
           $('pn-left').disabled = i <= 0;
           $('pn-right').disabled = i >= S.panels.length - 1;
@@ -2466,21 +2774,57 @@
       function buildAll() {
         const p = cur();
         if (p) ui.cur = p.id;
-        buildTabs(); buildEditor(); syncOpts(); syncLook(); paint(); updateUrls();
+        buildTabs(); buildEditor(); syncOpts(); syncLook(); paint(); updateUrls(); buildHkMap();
         $('content-panel').hidden = !p;
         $('opt-panel').hidden = !p;
       }
       $('tabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (b) select(b.dataset.id); });
-      document.querySelectorAll('[data-add]').forEach(b => b.addEventListener('click', () => {
+      function addPanel(src) {
         if (S.panels.length >= K.LIMITS.panels) { toast(`パネルは ${K.LIMITS.panels} 個までです`); return; }
-        const p = K.newPanel(b.dataset.add);
-        // 2つ目からは、位置を少しずらしておく（重ならないように）
-        if (p.type !== 'telop') { const used = new Set(S.panels.map(x => x.pos)); p.pos = ['tl', 'tr', 'bl', 'br', 'cl', 'cr'].find(x => !used.has(x)) || 'tl'; }
+        const p = { ...src, id: K.newId() };
+        // 位置が決まっていないものは、空いている位置へ（重ならないように）
+        if (p.type !== 'telop' && p.pos === 'tl') { const used = new Set(S.panels.map(x => x.pos)); p.pos = ['tl', 'tr', 'bl', 'br', 'cl', 'cr'].find(x => !used.has(x)) || 'tl'; }
         S.panels.push(p);
         ui.cur = p.id; saveUi();
         changed(); buildAll();
-        const f = $('editor').querySelector('input, textarea'); if (f) f.focus();
-      }));
+        const f = $('editor').querySelector('input[type=text], textarea'); if (f) f.focus();
+      }
+      document.querySelectorAll('[data-add]').forEach(b => b.addEventListener('click', () => addPanel(K.newPanel(b.dataset.add))));
+      $('pn-eye').addEventListener('click', () => {
+        const p = cur(); if (!p) return;
+        if (p.hidden) delete p.hidden; else p.hidden = true;
+        changed(); buildTabs();
+        toast(p.hidden ? 'OBS から隠しました（中身はそのまま）' : 'OBS に出しました');
+      });
+
+      // ── ひな形 ──
+      const TPLS = [
+        { name: '戦績表', sub: '表：キャラ・勝ち・負け', make: () => K.newPanel('table') },
+        { name: '勝ち・負け・勝率', sub: 'カウンター', make: () => ({ ...K.newPanel('counter'), items: [{ label: '勝ち', value: 0, step: 1, goal: '', unit: '' }, { label: '負け', value: 0, step: 1, goal: '', unit: '' }], rate: true }) },
+        { name: 'デス数', sub: 'カウンター', make: () => ({ ...K.newPanel('counter'), items: [{ label: 'デス', value: 0, step: 1, goal: '', unit: '回' }] }) },
+        { name: 'ガチャ記録', sub: 'カウンター：回した数・★5', make: () => ({ ...K.newPanel('counter'), title: 'ガチャ', showTitle: true, items: [{ label: '回した数', value: 0, step: 10, goal: '', unit: '連' }, { label: '★5', value: 0, step: 1, goal: '', unit: '体' }] }) },
+        { name: '目標つきカウンター', sub: 'カウンター：あと何回', make: () => ({ ...K.newPanel('counter'), items: [{ label: 'クリア', value: 0, step: 1, goal: '10', unit: '' }] }) },
+        { name: '今日のやること', sub: 'チェックリスト', make: () => ({ ...K.newPanel('check'), title: '今日のやること', items: [{ t: 'ボスを倒す', done: false }, { t: '素材を集める', done: false }, { t: '次のエリアへ', done: false }] }) },
+        { name: '配信の進行表', sub: 'チェックリスト：今の項目に NOW', make: () => ({ ...K.newPanel('check'), title: '本日の流れ', now: true, bar: false, items: [{ t: 'オープニング', done: false }, { t: '雑談', done: false }, { t: 'ゲーム', done: false }, { t: 'エンディング', done: false }] }) },
+        { name: '参加型の順番待ち', sub: 'チェックリスト：終わった人は隠す', make: () => ({ ...K.newPanel('check'), title: '参加の順番', now: true, done: 'hide', bar: false, items: [{ t: '1人目', done: false }, { t: '2人目', done: false }, { t: '3人目', done: false }] }) },
+        { name: 'お知らせテロップ', sub: 'テロップ：流れる', make: () => K.newPanel('telop') },
+        { name: '休憩タイマー', sub: 'タイマー：10分の残り時間', make: () => ({ ...K.newPanel('timer'), title: '休憩中', showTitle: true, mode: 'down', dur: 600, endText: 'まもなく再開！', pos: 'cc', fs: 80 }) },
+        { name: 'ストップウォッチ（RTA）', sub: 'タイマー：ラップ・0.1 秒', make: () => ({ ...K.newPanel('timer'), mode: 'up', ms: true, pos: 'tr' }) },
+        { name: '終わりの時刻まで', sub: 'タイマー：決めた時刻までの残り', make: () => ({ ...K.newPanel('timer'), title: '配信終了まで', showTitle: true, mode: 'clock', target: '23:00', fs: 36, pos: 'tr' }) },
+        { name: '配信メモ（OBS に出す）', sub: 'メモ', make: () => ({ ...K.newPanel('memo'), title: '今日の配信', text: '# 今日のゲーム\n○○ を最後までやります\n\n- コメント大歓迎\n- **ネタバレ禁止** でお願いします' }) },
+        { name: '自分だけのメモ', sub: 'メモ：OBS に出さない', make: () => ({ ...K.newPanel('memo'), title: '自分用メモ', private: true, text: '話したいこと\n- \n- ' }) },
+      ];
+      $('tpl-list').innerHTML = TPLS.map((t, i) => `<button type="button" data-tpl="${i}">${esc(t.name)}<small>${esc(t.sub)}</small></button>`).join('');
+      $('tpl-toggle').addEventListener('click', () => {
+        $('tpl-list').hidden = !$('tpl-list').hidden;
+        $('tpl-toggle').setAttribute('aria-expanded', String(!$('tpl-list').hidden));
+      });
+      $('tpl-list').addEventListener('click', e => {
+        const b = e.target.closest('[data-tpl]'); if (!b) return;
+        addPanel(TPLS[+b.dataset.tpl].make());
+        $('tpl-list').hidden = true; $('tpl-toggle').setAttribute('aria-expanded', 'false');
+      });
+
       $('pn-left').addEventListener('click', () => movePanel(-1));
       $('pn-right').addEventListener('click', () => movePanel(1));
       function movePanel(d) {
@@ -2512,6 +2856,30 @@
         changed(); buildAll();
       });
 
+      // ── 小さな画像（アイコン）を選ぶ：96px に縮めて data URL に ──
+      function pickImage() {
+        return new Promise(resolve => {
+          const inp = document.createElement('input');
+          inp.type = 'file'; inp.accept = 'image/*';
+          inp.addEventListener('change', async () => {
+            const f = inp.files[0]; if (!f) { resolve(null); return; }
+            try {
+              const bmp = await createImageBitmap(f);
+              const k = Math.min(1, 96 / Math.max(bmp.width, bmp.height));
+              const cv = document.createElement('canvas');
+              cv.width = Math.max(1, Math.round(bmp.width * k)); cv.height = Math.max(1, Math.round(bmp.height * k));
+              cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height);
+              let url = cv.toDataURL('image/webp', 0.85);
+              if (!url.startsWith('data:image/webp')) url = cv.toDataURL('image/png');
+              if (url.length > K.LIMITS.img) { toast('画像が大きすぎます'); resolve(null); return; }
+              resolve(url);
+            } catch (e) { toast('画像を読み込めませんでした'); resolve(null); }
+          });
+          inp.click();
+        });
+      }
+      const imgBtn = (v, label) => `<button class="img-btn${v ? ' has' : ''}" type="button" data-img="1" title="${v ? '画像を外す' : '画像を付ける'}" aria-label="${label}"${v ? ` style="background-image:url(${v})"` : ''}>🖼</button>`;
+
       // ── 中身の編集（種類ごと） ──
       const ED = {};
       function buildEditor() {
@@ -2540,21 +2908,27 @@
               <span class="grp"><button class="btn btn-sm" type="button" data-act="inc" title="選んだマスの数を増やす">＋1</button><button class="btn btn-sm" type="button" data-act="dec" title="選んだマスの数を減らす">−1</button></span>
               <span class="grp no-dock"><button class="btn btn-sm" type="button" data-act="bold" title="太字"><b>B</b></button><button class="sw-btn" type="button" data-color="" title="色なし">✕</button>${colors}</span>
               <span class="grp no-dock"><span class="field-note">列：</span><button class="btn btn-sm" type="button" data-align="left" title="左寄せ">左</button><button class="btn btn-sm" type="button" data-align="center" title="中央">中</button><button class="btn btn-sm" type="button" data-align="right" title="右寄せ">右</button></span>
+              <span class="grp"><span class="field-note">並べ替え：</span><button class="btn btn-sm" type="button" data-act="sort-desc" title="選んでいる列の、大きい順（多い順）に">大きい順</button><button class="btn btn-sm" type="button" data-act="sort-asc" title="選んでいる列の、小さい順に">小さい順</button></span>
+              <span class="grp no-dock"><button class="btn btn-sm" type="button" data-act="img" title="選んだマスに小さな画像を付ける">🖼 画像</button><button class="btn btn-sm" type="button" data-act="img-off">画像を外す</button></span>
             </div>
             <div class="tbl-wrap"><table class="ed" id="ed-table"></table></div>
-            <p class="field-note" style="margin-top:8px">Enter で下、Tab で右へ。Shift を押しながらマスを押すと、まとめて選べます（色・太字・＋1 はまとめてかかります）。行の番号・列の文字を押すと、行ごと・列ごと選べます。</p>`;
+            <p class="field-note" style="margin-top:8px">Enter で下、Tab で右へ。Shift を押しながらマスを押すと、まとめて選べます（色・太字・＋1・画像はまとめてかかります）。行の番号・列の文字を押すと、行ごと・列ごと選べます。行の番号をドラッグすると、行を動かせます。</p>`;
           this.table(p);
           edNote(`${p.rows.length} 行 × ${p.cols.length} 列`);
         },
         table(p) {
           const b = selBox();
           const head = `<thead><tr><th class="rn"></th>${p.cols.map((c, ci) => `<th data-col="${ci}">${colName(ci)}<span style="opacity:.6"> ${{ left: '左', center: '中', right: '右' }[c.align]}</span></th>`).join('')}</tr></thead>`;
-          const body = p.rows.map((r, ri) => `<tr><th class="rn" data-row="${ri}">${ri + 1}</th>${r.map((cell, ci) => {
+          const body = p.rows.map((r, ri) => `<tr data-tr="${ri}"><th class="rn" data-row="${ri}" draggable="true" title="ドラッグで行を動かす">${ri + 1}</th>${r.map((cell, ci) => {
             const cls = [];
             if (ri >= b.r0 && ri <= b.r1 && ci >= b.c0 && ci <= b.c1) cls.push('sel');
             if ((p.head && ri === 0) || (p.headCol && ci === 0)) cls.push('hd');
             if (cell.b) cls.push('bo');
-            const bg = cell.c ? ` style="background:${K.cellBg(cell.c, { theme: 'simple', accent: tableAccent() })}"` : '';
+            if (cell.img) cls.push('im');
+            const st = [];
+            if (cell.c) st.push(`background-color:${K.cellBg(cell.c, { theme: 'simple', accent: tableAccent() })}`);
+            if (cell.img) st.push(`background-image:url(${cell.img})`);
+            const bg = st.length ? ` style="${st.join(';')}"` : '';
             return `<td class="${cls.join(' ')}"${bg}><input type="text" data-r="${ri}" data-c="${ci}" value="${esc(cell.t)}" maxlength="${K.LIMITS.cell}" style="text-align:${p.cols[ci].align}" aria-label="${colName(ci)}${ri + 1}"></td>`;
           }).join('')}</tr>`).join('');
           $('ed-table').innerHTML = head + `<tbody>${body}</tbody>`;
@@ -2660,6 +3034,28 @@
             p.cols.splice(box.c0, box.c1 - box.c0 + 1);
             p.rows.forEach(r => r.splice(box.c0, box.c1 - box.c0 + 1));
             sel = { r0: box.r0, r1: box.r0, c0: Math.min(box.c0, p.cols.length - 1), c1: Math.min(box.c0, p.cols.length - 1) };
+          } else if (act === 'sort-asc' || act === 'sort-desc') {
+            const c = box.c0, dir = act === 'sort-asc' ? 1 : -1;
+            const head = p.head ? p.rows.slice(0, 1) : [];
+            const body = p.rows.slice(head.length);
+            const val = r => { const t = (r[c].t || '').replace(/[,，]/g, '').replace(/[０-９．－]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0)).trim(); return t !== '' && Number.isFinite(Number(t)) ? Number(t) : null; };
+            body.sort((a, b) => {
+              const x = val(a), y = val(b);
+              // 空のマスはいつも下
+              if (!a[c].t.trim() || !b[c].t.trim()) return (!a[c].t.trim()) - (!b[c].t.trim());
+              if (x != null && y != null) return (x - y) * dir;
+              if (x != null) return -1; if (y != null) return 1;
+              return a[c].t.localeCompare(b[c].t, 'ja') * dir;
+            });
+            p.rows = head.concat(body);
+            toast(`${String.fromCharCode(65 + c)} 列の${dir > 0 ? '小さい' : '大きい'}順に並べました`);
+          } else if (act === 'img') {
+            pickImage().then(url => { if (!url) return; selCells(p).forEach(c => { c.img = url; }); changed(); ED.table.build(p); });
+            return;
+          } else if (act === 'img-off') {
+            const cells = selCells(p).filter(c => c.img);
+            if (!cells.length) { toast('画像の付いたマスを選んでください'); return; }
+            cells.forEach(c => { delete c.img; });
           } else if (act === 'inc' || act === 'dec') {
             const d = act === 'inc' ? 1 : -1;
             let n = 0;
@@ -2676,12 +3072,42 @@
         if (b.dataset.act === 'row-add' || b.dataset.act === 'col-add') focusCell(bx.r0, bx.c0);
       });
 
+      // 行の番号をドラッグして、行を動かす
+      let dragRow = -1;
+      $('editor').addEventListener('dragstart', e => {
+        const th = e.target.closest && e.target.closest('th[data-row]'); if (!th) return;
+        dragRow = +th.dataset.row;
+        e.dataTransfer.effectAllowed = 'move';
+        try { e.dataTransfer.setData('text/plain', String(dragRow)); } catch (err) { }
+      });
+      const clearDrop = () => $('editor').querySelectorAll('.drop-above').forEach(x => x.classList.remove('drop-above'));
+      $('editor').addEventListener('dragover', e => {
+        if (dragRow < 0) return;
+        const tr = e.target.closest && e.target.closest('tr[data-tr]'); if (!tr) return;
+        e.preventDefault();
+        clearDrop(); tr.classList.add('drop-above');
+      });
+      $('editor').addEventListener('dragend', () => { dragRow = -1; clearDrop(); });
+      $('editor').addEventListener('drop', e => {
+        const p = cur(); if (!p || p.type !== 'table' || dragRow < 0) return;
+        const tr = e.target.closest && e.target.closest('tr[data-tr]'); if (!tr) return;
+        e.preventDefault();
+        let to = +tr.dataset.tr;
+        const [row] = p.rows.splice(dragRow, 1);
+        if (to > dragRow) to--;
+        p.rows.splice(to, 0, row);
+        dragRow = -1; clearDrop();
+        sel = { r0: to, r1: to, c0: 0, c1: p.cols.length - 1 };
+        changed(); ED.table.build(p);
+      });
+
       // チェックリスト
       ED.check = {
         build(p) {
           $('editor').innerHTML = `
             <div class="items" id="items">${p.items.map((x, i) => `<div class="item${x.done ? ' done' : ''}" data-i="${i}">
               <button class="ck" type="button" aria-pressed="${x.done}" aria-label="終わった">${x.done ? '✓' : ''}</button>
+              ${imgBtn(x.img, `${i + 1}つ目の画像`)}
               <input type="text" value="${esc(x.t)}" maxlength="${K.LIMITS.cell}" placeholder="やること" aria-label="${i + 1}つ目">
               <span><button class="icon-btn up" type="button" title="上へ" aria-label="上へ"${i ? '' : ' disabled'}>↑</button><button class="icon-btn del" type="button" title="消す" aria-label="消す">✕</button></span>
             </div>`).join('')}</div>
@@ -2728,7 +3154,10 @@
         const p = cur(); if (!p || p.type !== 'check') return;
         const b = e.target.closest('button'); if (!b) return;
         const i = itemOf(b);
-        if (b.classList.contains('ck')) { p.items[i].done = !p.items[i].done; }
+        if (b.dataset.img) {
+          const it = p.items[i];
+          if (it.img) { delete it.img; } else { const url = await pickImage(); if (!url) return; it.img = url; }
+        } else if (b.classList.contains('ck')) { p.items[i].done = !p.items[i].done; }
         else if (b.classList.contains('up') && i > 0) { [p.items[i - 1], p.items[i]] = [p.items[i], p.items[i - 1]]; }
         else if (b.classList.contains('del')) {
           p.items.splice(i, 1);
@@ -2767,6 +3196,7 @@
         build(p) {
           $('editor').innerHTML = `<div class="counters">${p.items.map((x, i) => `<div class="ct" data-i="${i}">
               <div class="ct-cfg">
+                ${imgBtn(x.img, `${i + 1}つ目の画像`)}
                 <label>名前<input type="text" data-f="label" value="${esc(x.label)}" maxlength="40" placeholder="例：デス"></label>
                 <label>単位<input type="text" data-f="unit" value="${esc(x.unit)}" maxlength="10" placeholder="例：回"></label>
                 <label>目標<input type="text" data-f="goal" value="${esc(x.goal)}" maxlength="12" inputmode="numeric" placeholder="なし"></label>
@@ -2811,6 +3241,11 @@
           b.closest('.ct').querySelector('.val').value = x.value;
           changed();
         };
+        if (b.dataset.img) {
+          const it = p.items[i];
+          if (it.img) delete it.img; else { const url = await pickImage(); if (!url) return; it.img = url; }
+          changed(); ED.counter.build(p); return;
+        }
         if (b.classList.contains('plus')) { bump(1); return; }
         if (b.classList.contains('minus')) { bump(-1); return; }
         if (b.classList.contains('up') && i > 0) [p.items[i - 1], p.items[i]] = [p.items[i], p.items[i - 1]];
@@ -2847,6 +3282,75 @@
         changed();
       });
 
+      // タイマー
+      ED.timer = {
+        build(p) {
+          const up = p.mode === 'up', clock = p.mode === 'clock';
+          $('editor').innerHTML = `
+            <div class="tm-now" id="tm-now"></div>
+            ${clock ? '<p class="field-note" style="text-align:center">決めた時刻まで、ずっと数えます（「このパネルの設定」で時刻を変えます）。</p>' : `
+            <div class="tm-btns">
+              <button class="big go" type="button" data-tm="toggle">${p.run ? '⏸ 止める' : '▶ 始める'}</button>
+              <button class="big" type="button" data-tm="${up ? 'lap' : 'plus'}"${up && !p.run && !p.acc ? ' disabled' : ''}>${up ? 'ラップ' : '＋1分'}</button>
+              <button class="big" type="button" data-tm="reset">リセット</button>
+            </div>
+            ${up ? '' : '<div class="tools-row"><button class="btn btn-sm" type="button" data-tm="minus">−1分</button><span class="field-note">止めていても、動いていても使えます</span></div>'}`}
+            ${up && p.laps.length ? `<div class="laps">${p.laps.map((x, i) => `<div class="lap" data-i="${i}">
+              <span class="no">${i + 1}</span>
+              <input type="text" value="${esc(x.t)}" maxlength="40" placeholder="区間の名前（なくてもよい）" aria-label="${i + 1}つ目のラップの名前">
+              <span class="d">${K.fmtMs(x.ms - (i ? p.laps[i - 1].ms : 0), p.ms)}</span>
+              <span class="a">${K.fmtMs(x.ms, p.ms)}</span>
+              <button class="icon-btn del" type="button" title="このラップを消す" aria-label="このラップを消す">✕</button>
+            </div>`).join('')}</div>` : ''}`;
+          edNote(clock ? '' : p.run ? '動いています' : (p.acc ? '止めています' : ''));
+          tickEditor();
+        },
+      };
+      // 作るページの時間の表示（OBS の表示と同じ）
+      let tmTick = 0;
+      function tickEditor() {
+        clearInterval(tmTick);
+        const p = cur(); if (!p || p.type !== 'timer') return;
+        const draw = () => {
+          const el = $('tm-now'); if (!el) { clearInterval(tmTick); return; }
+          el.textContent = K.timerText(p);
+          el.classList.toggle('ended', p.mode !== 'up' && K.timerMs(p) <= 0 && (p.mode === 'clock' || p.run || p.acc !== 0));
+        };
+        draw();
+        tmTick = setInterval(draw, p.ms ? 50 : 200);
+      }
+      $('editor').addEventListener('click', async e => {
+        const p = cur(); if (!p || p.type !== 'timer') return;
+        const b = e.target.closest('button'); if (!b) return;
+        const op = b.dataset.tm;
+        if (op === 'toggle' || op === 'lap') { if (!K.timerOp(p, op)) return; }
+        else if (op === 'reset') {
+          if ((p.run || p.acc) && p.mode === 'up' && p.laps.length && !await ask('タイマーとラップを 0 に戻しますか？', '戻す')) return;
+          K.timerOp(p, 'reset');
+        } else if (op === 'plus' || op === 'minus') { p.acc += op === 'plus' ? -60000 : 60000; }
+        else if (b.classList.contains('del')) { const i = +b.closest('.lap').dataset.i; p.laps.splice(i, 1); }
+        else return;
+        changed(); ED.timer.build(p);
+      });
+      $('editor').addEventListener('input', e => {
+        const p = cur(); if (!p || p.type !== 'timer') return;
+        const row = e.target.closest('.lap'); if (!row) return;
+        p.laps[+row.dataset.i].t = e.target.value; changed();
+      });
+
+      // メモ
+      ED.memo = {
+        build(p) {
+          $('editor').innerHTML = `<textarea class="lines memo" id="memo-text" maxlength="${K.LIMITS.memo}" placeholder="自由に書けます" aria-label="メモ">${esc(p.text)}</textarea>
+            <p class="field-note" style="margin-top:6px">「# 」で始まる行は見出し、「- 」「・」で始まる行は箇条書き、**ここ** は太字（色付き）になります。${p.private ? '<br><b>自分だけのメモ</b>なので、OBS には出ません（「このパネルの設定」で変えられます）。' : ''}</p>`;
+          edNote(p.private ? '🔒 自分だけ' : '');
+        },
+      };
+      $('editor').addEventListener('input', e => {
+        const p = cur(); if (!p || p.type !== 'memo' || e.target.id !== 'memo-text') return;
+        p.text = e.target.value.slice(0, K.LIMITS.memo); changed();
+      });
+
       // ── このパネルの設定 ──
       $('p-pos').innerHTML = K.POS.map(v => `<button type="button" data-v="${v}" aria-label="${{ t: '上', c: '真ん中', b: '下' }[v[0]]}・${{ l: '左', c: '真ん中', r: '右' }[v[1]]}"></button>`).join('');
       const press = (el, v) => { for (const b of el.children) b.setAttribute('aria-pressed', String(b.dataset.v === String(v))); };
@@ -2867,14 +3371,31 @@
           <div class="row2">
             <label class="toggle"><span>「3 / 10」を出す（タイトルの横）</span><input type="checkbox" data-o="count"${p.count ? ' checked' : ''}><span class="sw"></span></label>
             <label class="toggle"><span>進み具合のバーを出す</span><input type="checkbox" data-o="bar"${p.bar ? ' checked' : ''}><span class="sw"></span></label>
-          </div>`,
+          </div>
+          <label class="toggle"><span>まだの最初の項目を「今これ」（NOW）にする</span><input type="checkbox" data-o="now"${p.now ? ' checked' : ''}><span class="sw"></span></label>`,
         counter: p => `
           <div class="row2">
             <div class="field"><span class="field-label"><span>並べ方</span></span>
               <div class="seg" data-o="layout"><button type="button" data-v="row">横に</button><button type="button" data-v="col">縦に</button></div></div>
             <div class="field"><span class="field-label"><span>勝率（1つ目 ÷ 1つ目＋2つ目）</span></span>
               <div class="inline"><label class="toggle" style="padding:0"><input type="checkbox" data-o="rate"${p.rate ? ' checked' : ''}><span class="sw"></span></label><input type="text" data-o="rateLabel" value="${esc(p.rateLabel)}" maxlength="20" placeholder="勝率" aria-label="勝率の名前"></div></div>
-          </div>`,
+          </div>
+          <label class="toggle"><span>増えたとき「＋1」のふきだしを出す</span><input type="checkbox" data-o="pop"${p.pop ? ' checked' : ''}><span class="sw"></span></label>`,
+        timer: p => `
+          <div class="field"><span class="field-label"><span>種類</span></span>
+            <div class="seg" data-o="mode"><button type="button" data-v="up">経った時間<small>ストップウォッチ</small></button><button type="button" data-v="down">残り時間<small>カウントダウン</small></button><button type="button" data-v="clock">時刻まで<small>例：23:00 まで</small></button></div></div>
+          <div class="row2">
+            <div class="field" data-show="down"><span class="field-label"><span>時間</span></span>
+              <div class="dur"><input type="number" data-o="durM" min="0" max="5999" value="${Math.floor(p.dur / 60)}" aria-label="分"><span>分</span><input type="number" data-o="durS" min="0" max="59" value="${p.dur % 60}" aria-label="秒"><span>秒</span></div></div>
+            <div class="field" data-show="clock"><span class="field-label"><span>時刻</span></span>
+              <input type="time" data-o="target" value="${p.target}"></div>
+            <div class="field" data-show="down clock"><span class="field-label"><span>0 になったら出す文字</span></span>
+              <input type="text" data-o="endText" value="${esc(p.endText)}" maxlength="40" placeholder="例：まもなく再開！"></div>
+          </div>
+          <label class="toggle"><span>0.1 秒まで出す</span><input type="checkbox" data-o="ms"${p.ms ? ' checked' : ''}><span class="sw"></span></label>`,
+        memo: p => `
+          <label class="toggle"><span>OBS に出さない（自分だけのメモ）</span><input type="checkbox" data-o="private"${p.private ? ' checked' : ''}><span class="sw"></span></label>
+          <p class="field-note">自分だけのメモは、OBS のドック（ドック用 URL）で見ながら配信するときに便利です。</p>`,
         telop: p => `
           <div class="row2">
             <div class="field"><span class="field-label"><span>動き</span></span>
@@ -2903,7 +3424,7 @@
         if (p.width < 0) press($('p-pos'), p.pos[0] + 'l');
         $('type-opts').innerHTML = TYPE_OPTS[p.type](p);
         $('type-opts').querySelectorAll('.seg[data-o]').forEach(s => press(s, p[s.dataset.o]));
-        $('type-opts').querySelectorAll('[data-show]').forEach(f => { f.hidden = f.dataset.show !== p.mode; });
+        $('type-opts').querySelectorAll('[data-show]').forEach(f => { f.hidden = !f.dataset.show.split(' ').includes(p.mode); });
       }
       $('p-title').addEventListener('input', () => { const p = cur(); if (!p) return; p.title = $('p-title').value; changed(); buildTabs(); updateUrls(); });
       $('p-show-title').addEventListener('change', () => { const p = cur(); if (!p) return; p.showTitle = $('p-show-title').checked; changed(); });
@@ -2920,16 +3441,27 @@
       $('p-pos').addEventListener('click', e => { const b = e.target.closest('[data-v]'); const p = cur(); if (!b || !p) return; p.pos = b.dataset.v; changed(); syncOpts(); });
       $('type-opts').addEventListener('click', e => {
         const b = e.target.closest('.seg[data-o] [data-v]'); const p = cur(); if (!b || !p) return;
-        p[b.parentElement.dataset.o] = b.dataset.v;
+        const key = b.parentElement.dataset.o;
+        p[key] = b.dataset.v;
+        // タイマーの種類を変えたら、数え直す
+        if (p.type === 'timer' && key === 'mode') K.timerOp(p, 'reset');
         changed(); syncOpts();
+        if (p.type === 'timer') buildEditor();
       });
       $('type-opts').addEventListener('input', e => {
         const t = e.target, k = t.dataset.o, p = cur(); if (!k || !p) return;
         if (t.type === 'checkbox') p[k] = t.checked;
         else if (t.type === 'range') { p[k] = Number(t.value); t.closest('.field').querySelector('.field-label span:last-child').textContent = t.value; }
+        else if (k === 'durM' || k === 'durS') {
+          const box = t.closest('.dur');
+          const m = Math.max(0, Math.floor(Number(box.querySelector('[data-o=durM]').value) || 0));
+          const sec = Math.max(0, Math.min(59, Math.floor(Number(box.querySelector('[data-o=durS]').value) || 0)));
+          p.dur = Math.max(1, Math.min(360000, m * 60 + sec));
+        } else if (k === 'target') { if (!/^\d{2}:\d{2}$/.test(t.value)) return; p.target = t.value; }
         else p[k] = t.value;
         changed();
-        if (k === 'head' || k === 'headCol') buildEditor();
+        if (k === 'head' || k === 'headCol' || k === 'private' || k === 'ms') buildEditor();
+        if (k === 'private') buildTabs();
       });
 
       // ── 見た目 ──
@@ -3002,6 +3534,21 @@
         $('open').href = p ? u.href : '#';
         const d = new URL(location.href); d.hash = 'dock'; d.search = '';
         $('dock-url').value = d.href;
+        const a = new URL('view.html', location.href); a.hash = 'all';
+        $('url-all').value = a.href; $('open-all').href = a.href;
+      }
+      $('copy-all').addEventListener('click', () => copy($('url-all').value, 'URL をコピーしました。OBS のブラウザソースに貼ってください（幅 1920・高さ 1080）'));
+
+      // ── ホットキーの番号（Lua スクリプトと同じ数え方） ──
+      const HK_MAX = { ct: 8, chk: 3, tm: 3, show: 8 };
+      function buildHkMap() {
+        const nm = (p, i) => p.title || `${K.TYPES[p.type].name}${S.panels.filter((y, j) => j <= i && y.type === p.type).length}`;
+        const rows = [];
+        K.counterSlots(S).slice(0, HK_MAX.ct).forEach((s, i) => rows.push([`カウンター${i + 1} ＋／−`, `${nm(s.p, S.panels.indexOf(s.p))} の「${s.p.items[s.i].label || (s.i + 1) + 'つ目'}」`]));
+        K.typeSlots(S, 'check').slice(0, HK_MAX.chk).forEach((p, i) => rows.push([`チェックリスト${i + 1}`, `${nm(p, S.panels.indexOf(p))}（次をチェック／1つ戻す）`]));
+        K.typeSlots(S, 'timer').slice(0, HK_MAX.tm).forEach((p, i) => rows.push([`タイマー${i + 1}`, `${nm(p, S.panels.indexOf(p))}（始める・止める／リセット／ラップ）`]));
+        S.panels.slice(0, HK_MAX.show).forEach((p, i) => rows.push([`パネル${i + 1} 出す・隠す`, nm(p, i)]));
+        $('hk-map').innerHTML = rows.length ? rows.map(([a, b]) => `<b>${esc(a)}</b><span>${esc(b)}</span>`).join('') : '<span class="none">パネルを作ると、ここに番号が出ます</span>';
       }
       const copy = async (text, msg) => {
         try { await navigator.clipboard.writeText(text); } catch (e) { const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
@@ -3102,6 +3649,7 @@
         const a = document.activeElement;
         const where = a && $('editor').contains(a) ? { sel: a.dataset.r != null ? `input[data-r="${a.dataset.r}"][data-c="${a.dataset.c}"]` : null, pos: a.selectionStart } : null;
         S = K.load();
+        hist.last = histNow();
         buildAll();
         if (where && where.sel) { const t = $('editor').querySelector(where.sel); if (t) { t.focus(); try { t.setSelectionRange(where.pos, where.pos); } catch (err) { } } }
         scheduleObsPush();
@@ -3119,6 +3667,8 @@
         S.panels = [k, c];
         ui.cur = k.id;
       }
+      hist.last = histNow();
+      undoUi();
       buildAll();
       changed();
     })();
