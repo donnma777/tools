@@ -2021,7 +2021,7 @@
         <ul class="notes">
           <li>名前・住所・顔などを隠すときは、<b>モザイクを細かくしすぎない</b>か、<b>塗りつぶし</b>を使うと安心です。細かいモザイクや弱いぼかしは、文字が読めてしまうことがあります。</li>
           <li>図形は Shift を押しながらだと、正方形・正円・45° ずつの線になります。</li>
-          <li>「<b>🎨 色</b>」で、背景を押すと背景の色を変えたり透明にしたりできます。「シルエット」では、背景を押すと、それ以外（人やキャラなど）が 1 色になります。背景が透明な画像は、ボタン 1 つでシルエットにできます。写真のように背景が入り組んでいるときは、先に「背景透過ツール」で透明にしてからがきれいです。</li>
+          <li>「<b>🎨 色</b>」で、背景を押すと背景の色を変えたり透明にしたりできます。「シルエット」では、背景を押すと、それ以外（人やキャラなど）が 1 色になります。背景が透明な画像は、ボタン 1 つでシルエットにできます。写真のように背景が入り組んでいるときは、先に「背景透過ツール」で透明にしてからがきれいです。「✂ 背景透過ツールで背景を消す →」を押すと、今の画像を新しいタブの背景透過ツールで開けます。透明にしたら、背景透過ツールの「🎨 かんたん画像編集で続ける →」で戻ってこられます。</li>
           <li>キーボード：M モザイク・B ぼかし・F 塗りつぶし・C 切り抜き・T 文字・S 図形・P ペン・K 色・R 回転・大きさ。Enter で切り抜き・文字を決める、Esc でやめる。</li>
           <li>とても大きな画像（長い辺 8000px より大きい）は、開くときに 8000px まで小さくします。</li>
           <li>アニメーションする GIF は、1 枚目だけを編集します。</li>
@@ -2067,6 +2067,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="../common/ask.js?v=20260929a"></script>
+  <script src="../common/handoff.js?v=20261217"></script>
   <script>
     (() => {
       'use strict';
@@ -2786,6 +2787,7 @@
             h += `<p class="field-note">背景を押すと、つながった似た色のところを塗り替えます。ふちが残るときは「似た色の幅」を大きくして、戻してからもう一度。写真の背景は「背景透過ツール」で透明にしてからがきれいです。</p>`;
             if (!o.clear) h += `<button class="btn" type="button" data-act="bg-under">🎨 透明なところに色を敷く</button>`;
           }
+          h += `<button class="btn" type="button" data-act="to-bgremove" ${E.cur ? '' : 'disabled'} title="今の画像を、新しいタブの背景透過ツールで開きます">✂ 背景透過ツールで背景を消す →</button>`;
         } else if (t === 'turn') {
           h += `<div class="btn-row"><button class="btn" type="button" data-act="rot-l" title="左に 90°">⟲ 左に 90°</button><button class="btn" type="button" data-act="rot-r" title="右に 90°">⟳ 右に 90°</button></div>`;
           h += `<div class="btn-row"><button class="btn" type="button" data-act="flip-h">⇆ 左右反転</button><button class="btn" type="button" data-act="flip-v">⇅ 上下反転</button></div>`;
@@ -2864,6 +2866,12 @@
         if (act === 'commit') commitPend();
         else if (act === 'cancel') cancelPend();
         else if (act === 'crop-all') { E.pend = { t: 'crop', r: [0, 0, W(), H()] }; buildOpt(); drawOv(); }
+        else if (act === 'to-bgremove') {
+          // toBlob を待つとポップアップとして止められるので、タブは先に開く（send の中）。絵は今のうちに写しておく
+          const c = copyCanvas(E.cur);
+          const blob = new Promise(r => c.toBlob(r, 'image/png'));
+          DonnmaHandoff.send('../bg-remove/', blob, E.name).then(ok => { if (!ok) toast('背景透過ツールに渡せませんでした'); });
+        }
         else if (act === 'bg-under' || act === 'sil-all') {
           const d = E.cur.getContext('2d').getImageData(0, 0, W(), H()).data;
           let clear = false; for (let i = 3; i < d.length; i += 4) if (d[i] < 250) { clear = true; break; }
@@ -2963,6 +2971,8 @@
       buildOpt();
       afterChange();
       $('info').textContent = '';
+      // ほかのツールから渡された画像
+      DonnmaHandoff.receive().then(f => { if (f) openFile(f); });
     })();
   </script>
 

@@ -18,4 +18,5 @@
 - 大きさの設定は画像の長い辺に対する割合で持つ（どの画像でもちょうどよい大きさ）。設定は localStorage（`donnma-image-edit`）
 - 長い辺 8000px より大きい画像は開くときに縮める
 - 保存：PNG・JPEG（透明は白）・WebP、画質。📋 コピーは PNG を `ClipboardItem` で
+- 「🎨 色」の「背景透過ツールで背景を消す →」で、今の絵を新しいタブの `../bg-remove/` に渡す。受け取りもある（`common/handoff.js`）
 - キー：M・B・F・C・T・S・P・K・R で道具、Ctrl+Z／Ctrl+Y、Ctrl+S で保存、Enter で決める、Esc でやめる。Ctrl＋ホイールで拡大

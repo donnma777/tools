@@ -1885,6 +1885,7 @@
           <option value="image/jpeg" disabled>JPG</option>
         </select>
         <button class="btn btn-primary" id="save-btn" type="button" disabled>⬇ 保存</button>
+        <button class="btn" id="to-edit" type="button" disabled title="今の画像を、新しいタブのかんたん画像編集で開きます（余白を切る・背景を塗るの設定も使います）">🎨 かんたん画像編集で続ける →</button>
       </div>
     </div>
   </div>
@@ -1902,6 +1903,7 @@
           <li>残ったところは <b>🧽 消す</b>、消えすぎたところは <b>🖌 戻す</b> でなぞって直します。</li>
           <li>「似た色の範囲」「ふちのなめらかさ」「ふちを削る」で、ふちの仕上がりを整えます。</li>
           <li>形式（PNG・WebP）を選んで <b>「⬇ 保存」</b> を押すと、透明な画像がダウンロードされます。「保存する画像の背景を塗る」をオンにすると、透明なところを好きな色で埋めて保存します（JPG も選べます）。</li>
+          <li>「<b>🎨 かんたん画像編集で続ける →</b>」で、透明にした画像を新しいタブのかんたん画像編集で開けます。そのまま文字・矢印を入れたり、シルエットにしたりできます。</li>
         </ol>
       </div>
     </details>
@@ -1958,6 +1960,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="../common/ask.js?v=20260929a"></script>
+  <script src="../common/handoff.js?v=20261217"></script>
   <script>
     (() => {
       'use strict';
@@ -2187,6 +2190,7 @@
         $('redo').disabled = !redoStack.length;
         $('reset').disabled = !actions.length;
         $('save-btn').disabled = !has;
+        $('to-edit').disabled = !has;
         $('auto').disabled = !has;
         $('clear-picks').disabled = !picks().length;
         const lc = lastCut();
@@ -2862,9 +2866,8 @@
       try { const t = localStorage.getItem(TYPE_KEY); if (EXT[t] && t !== 'image/jpeg') $('save-type').value = t; } catch (e) { /* ignore */ }
       applyView();
       $('save-type').onchange = () => { try { localStorage.setItem(TYPE_KEY, $('save-type').value); } catch (e) { /* ignore */ } };
-      $('save-btn').onclick = () => {
-        if (!src) return;
-        const type = $('save-type').value;
+      // 保存する絵（余白を切る・背景を塗るの設定どおり）。全部透明なら null
+      function outCanvas() {
         let x0 = 0, y0 = 0, x1 = W - 1, y1 = H - 1;
         if ($('crop').checked) {
           const d = out.data;
@@ -2872,7 +2875,7 @@
           for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
             if (d[(y * W + x) * 4 + 3] > 0) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
           }
-          if (x1 < 0) { toast('全部透明なので、保存するものがありません'); return; }
+          if (x1 < 0) return null;
         }
         const c = document.createElement('canvas');
         c.width = x1 - x0 + 1; c.height = y1 - y0 + 1;
@@ -2882,6 +2885,20 @@
           cc.fillRect(0, 0, c.width, c.height);
           cc.drawImage(cv, x0, y0, c.width, c.height, 0, 0, c.width, c.height);
         } else cc.putImageData(out, -x0, -y0);
+        return c;
+      }
+      $('to-edit').onclick = () => {
+        if (!src) return;
+        const c = outCanvas();
+        if (!c) { toast('全部透明なので、渡すものがありません'); return; }
+        const blob = new Promise(r => c.toBlob(r, 'image/png'));
+        DonnmaHandoff.send('../image-edit/', blob, $('file-name').value.trim() || `${baseName}_nobg`).then(ok => { if (!ok) toast('かんたん画像編集に渡せませんでした'); });
+      };
+      $('save-btn').onclick = () => {
+        if (!src) return;
+        const type = $('save-type').value;
+        const c = outCanvas();
+        if (!c) { toast('全部透明なので、保存するものがありません'); return; }
         c.toBlob(b => {
           if (!b) { toast('保存できませんでした'); return; }
           if (b.type !== type) { toast(`このブラウザは ${EXT[type].toUpperCase()} で保存できません。PNG で保存してください`); return; }
@@ -2893,6 +2910,8 @@
           toast('保存しました');
         }, type, 0.92);
       };
+      // ほかのツールから渡された画像
+      DonnmaHandoff.receive().then(f => { if (f) openFile(f); });
     })();
   </script>
 </body>
