@@ -37,6 +37,7 @@
 | サムネイルメーカー | [thumbnail/](thumbnail/README.md) | アイキャッチ・サムネイル・SNS共有画像を作る |
 | 背景透過ツール | [bg-remove/](bg-remove/README.md) | 画像の背景を色で抜いて透明にする |
 | かんたん画像編集 | [image-edit/](image-edit/README.md) | モザイク・ぼかし・塗りつぶし・切り抜き・回転・大きさ・文字・図形・ペン（送信しない） |
+| GIFアニメメーカー | [gif/](gif/README.md) | 画像を並べて GIF アニメを作る。Discord 絵文字・Twitch エモートなどの大きさ・容量に自動で合わせる（自前の GIF 書き出し `gif/gif-enc.js`。送信しない） |
 | QRコードメーカー | [qr/](qr/README.md) | URL・Wi-Fi・連絡先などのQRコードを、形・色・ロゴを変えて作る（期限なし）。画像からの読み取りも |
 | 名刺メーカー | [meishi/](meishi/README.md) | 名前・SNS・QRコードの名刺を作り、A4・10面 PDF や印刷所向けの PDF・PNG で保存（`qr/qr-core.js` を使う） |
 | PSD レイヤー書き出し | [psd/](psd/README.md) | PSD を開いて、レイヤーの表示を切り替えたり、レイヤー・フォルダを PNG／ZIP で書き出したりする（ag-psd を使う） |

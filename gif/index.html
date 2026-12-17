@@ -1,0 +1,2698 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GIFアニメメーカー | どんまうんど-Tools</title>
+  <link rel="icon" href="../favicon.ico">
+  <meta name="description"
+    content="画像を並べてGIFアニメを作れる無料ツール。表情差分やコマ絵から、Discord の絵文字（128×128・256KB）や Twitch のエモート（112×112・1MB）の大きさと容量に合わせて自動で軽くします。GIF のコマ分け・並べ替え・コマごとの時間・行って戻る・色の数も。画像はどこにも送りません。">
+  <link rel="canonical" href="https://donnma.com/tool/gif/">
+  <meta property="og:title" content="GIFアニメメーカー | どんまうんど-Tools">
+  <meta property="og:description" content="画像を並べてGIFアニメに。Discord 絵文字・Twitch エモートの容量に自動で合わせます。画像はどこにも送りません。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://donnma.com/tool/gif/">
+  <meta property="og:site_name" content="どんまうんど-Tools">
+  <meta property="og:image" content="https://donnma.com/tool/image/ogp-gif.jpg?v=20261217">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="GIFアニメメーカー">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@donnma777">
+  <meta name="twitter:image:alt" content="GIFアニメメーカー">
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-P08Q4F3Q5F"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-P08Q4F3Q5F');
+  </script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4863572964771965"
+    crossorigin="anonymous"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Shippori+Mincho+B1:wght@500;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* donnma.com と同じ配色（プラム × ピンク） */
+    :root {
+      --bg: #250e1c;
+      --bg-deep: #1a0a14;
+      --surface: #2e1224;
+      --surface-2: #38172c;
+      --border: #46162e;
+      --border-strong: #5e2340;
+      --text: #f6e9ef;
+      --label: #e6cfd9;
+      --muted: #c4a2b3;
+      --accent: #ff85a1;
+      --accent-2: #ffb3c6;
+      --accent-soft: rgba(255, 133, 161, 0.12);
+      --on-accent: #2a1020;
+      --cream: #f6f2e2;
+      --plum-ink: #6e3551;
+      --ok: #7fd8a4;
+      --warn: #ffc46b;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Zen Maru Gothic', 'Hiragino Maru Gothic ProN', 'Meiryo', sans-serif;
+      font-weight: 500;
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    a {
+      color: var(--accent);
+    }
+
+    /* shared:header-footer */
+    /* ── ヘッダー ── */
+    .topnav {
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      background: var(--bg-deep);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .topnav-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .topnav-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: var(--text);
+      text-decoration: none;
+      white-space: nowrap;
+      transition: opacity 0.15s;
+    }
+
+    a.topnav-brand:hover {
+      opacity: 0.8;
+    }
+
+    .topnav-brand img {
+      display: block;
+      height: 26px;
+      width: auto;
+    }
+
+    .topnav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .topnav-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      text-decoration: none;
+      padding: 5px 10px;
+      transition: color 0.15s;
+    }
+
+    .topnav-back:hover {
+      color: var(--accent);
+    }
+
+    /* ツールのメニューがあるページ：ロゴの横に ▾（押すとメニューが開く） */
+    body:has(#toolmenu) a.topnav-brand::after {
+      content: '▾';
+      font-size: 12px;
+      color: var(--muted);
+      margin-left: -4px;
+    }
+
+    /* 「ツール一覧 ▾」はメニューを開くボタン（今はロゴで開く。ページの中に置くとき用に残す） */
+    button.topnav-menu {
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      background: none;
+      border: 0;
+      cursor: pointer;
+    }
+
+    /* ── ツールの一覧（大きなメニュー） ── */
+    html.toolmenu-open {
+      overflow: hidden;
+    }
+
+    .toolmenu {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 64px 20px 20px;
+      background: rgba(10, 4, 8, 0.72);
+      backdrop-filter: blur(3px);
+    }
+
+    .toolmenu[hidden] {
+      display: none;
+    }
+
+    .toolmenu-box {
+      width: min(1180px, 100%);
+      /* メニューの上下の余白（広告のぶんずらすときも）の内側に収める */
+      max-height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface, #2e1224);
+      border: 1px solid var(--border-strong, #5e2340);
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+    }
+
+    .toolmenu-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border, #46162e);
+    }
+
+    .toolmenu-q {
+      flex: 1;
+      min-width: 0;
+      font: inherit;
+      font-size: 14px;
+      color: var(--text, #f6e9ef);
+      background: var(--bg-deep, #1a0a14);
+      border: 1px solid var(--border-strong, #5e2340);
+      border-radius: 10px;
+      padding: 9px 12px;
+    }
+
+    .toolmenu-q:focus {
+      outline: none;
+      border-color: var(--accent, #ff85a1);
+    }
+
+    .toolmenu-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      color: var(--text, #f6e9ef);
+      text-decoration: none;
+      white-space: nowrap;
+      border: 1px solid var(--border-strong, #5e2340);
+      border-radius: 999px;
+      padding: 5px 14px 5px 12px;
+    }
+
+    .toolmenu-top img {
+      height: 20px;
+      width: auto;
+      display: block;
+    }
+
+    .toolmenu-top:hover {
+      border-color: var(--accent, #ff85a1);
+    }
+
+    .toolmenu-close {
+      font: inherit;
+      font-size: 20px;
+      line-height: 1;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong, #5e2340);
+      background: none;
+      color: var(--text, #f6e9ef);
+      cursor: pointer;
+    }
+
+    .toolmenu-close:hover {
+      border-color: var(--accent, #ff85a1);
+    }
+
+    .toolmenu-body {
+      overflow: auto;
+      padding: 6px 16px 18px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 6px 18px;
+      align-items: start;
+    }
+
+    .toolmenu-sec h2 {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted, #c4a2b3);
+      letter-spacing: 0.05em;
+      margin: 12px 4px 6px;
+    }
+
+    .toolmenu-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .toolmenu-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      color: var(--text, #f6e9ef);
+      text-decoration: none;
+    }
+
+    .toolmenu-item[hidden] {
+      display: none;
+    }
+
+    .toolmenu-item svg {
+      width: 20px;
+      height: 20px;
+      flex: none;
+      color: var(--accent, #ff85a1);
+    }
+
+    .toolmenu-item span {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .toolmenu-item b {
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    .toolmenu-item small {
+      font-size: 11px;
+      color: var(--muted, #c4a2b3);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toolmenu-item:hover,
+    .toolmenu-item:focus-visible {
+      background: var(--surface-2, #38172c);
+      outline: none;
+    }
+
+    .toolmenu-item.on {
+      background: var(--accent-soft, rgba(255, 133, 161, 0.12));
+      box-shadow: inset 3px 0 0 var(--accent, #ff85a1);
+    }
+
+    .toolmenu-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 8px;
+      padding: 10px 16px 12px;
+      border-top: 1px solid var(--border, #46162e);
+      background: var(--bg-deep, #1a0a14);
+    }
+
+    .toolmenu-foot a.toolmenu-foot-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 3px 12px 3px 10px;
+      margin-right: 4px;
+    }
+
+    .toolmenu-foot-top img {
+      height: 18px;
+      width: auto;
+      display: block;
+    }
+
+    .toolmenu-foot a {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text, #f6e9ef);
+      text-decoration: none;
+      border: 1px solid var(--border-strong, #5e2340);
+      border-radius: 999px;
+      padding: 4px 12px;
+    }
+
+    .toolmenu-foot a:hover {
+      border-color: var(--accent, #ff85a1);
+      color: var(--accent-2, #ffb3c6);
+    }
+
+    .toolmenu-none {
+      grid-column: 1 / -1;
+      color: var(--muted, #c4a2b3);
+      font-size: 13px;
+      padding: 16px 4px;
+    }
+
+    @media (max-width: 600px) {
+      .toolmenu {
+        padding: 0;
+      }
+
+      .toolmenu-box {
+        max-height: 100%;
+        height: 100%;
+        border-radius: 0;
+      }
+
+      /* スマホ：1行目に「どんまうんど Tools」と ×、2行目に検索欄 */
+      .toolmenu-head {
+        flex-wrap: wrap;
+        justify-content: space-between;
+      }
+
+      .toolmenu-q {
+        order: 3;
+        flex-basis: 100%;
+      }
+    }
+
+    .topnav-site {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      text-decoration: none;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 14px;
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    .topnav-site img {
+      height: 17px;
+      width: auto;
+      display: block;
+    }
+
+    .topnav-site:hover {
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .topnav-site-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    /* ── フッター ── */
+    footer {
+      background: var(--bg-deep);
+      border-top: 1px solid var(--border);
+      padding: 28px 24px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* リンクは下線なし。マウスを乗せるとピンクになる */
+    footer a {
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+
+    footer a:hover {
+      color: var(--accent);
+    }
+
+    .footer-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .footer-brand {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    footer a.footer-logo {
+      transition: opacity 0.15s;
+    }
+
+    footer a.footer-logo:hover {
+      opacity: 0.8;
+    }
+
+    .footer-logo img {
+      display: block;
+      height: 24px;
+      width: auto;
+    }
+
+    .footer-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      line-height: 1.6;
+    }
+
+    /* donnma.com のメニュー */
+    .footer-menu {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 18px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+
+    @media (max-width: 600px) {
+      .topnav {
+        padding: 0 16px;
+      }
+
+      /* スマホでも出す（ロゴ・donnma.com と並ぶように少し詰める） */
+      .topnav-right {
+        gap: 6px;
+      }
+
+      .topnav-back {
+        font-size: 12px;
+        padding: 5px 4px;
+      }
+
+      .topnav-site {
+        font-size: 12px;
+        padding: 4px 11px;
+      }
+
+      .topnav-brand img {
+        height: 22px;
+      }
+
+      .topnav-back,
+      .topnav-site {
+        white-space: nowrap;
+      }
+
+      .footer-inner,
+      .footer-brand {
+        flex-direction: column;
+        text-align: center;
+      }
+
+      .footer-menu {
+        justify-content: center;
+      }
+    }
+
+    /* 幅の狭いスマホ：ヘッダーが1行に収まるように、飾りから省く */
+    @media (max-width: 400px) {
+      .topnav-inner {
+        gap: 8px;
+      }
+
+      .topnav-brand {
+        gap: 6px;
+      }
+
+      .topnav-site {
+        padding: 4px 9px;
+      }
+
+      .topnav-site-dot {
+        display: none;
+      }
+    }
+
+    @media (max-width: 340px) {
+      .topnav-brand > span {
+        display: none;
+      }
+    }
+    /* /shared:header-footer */
+
+    /* shared:apptitle */
+    /* ── 作業するページの細い見出し（大きな見出しの代わり） ──
+       真ん中（タイトルと説明）・右（ページのボタン。あるページだけ）。
+       ツールの一覧は、上のナビの「どんまうんど Tools」か「ツール一覧 ▾」で開く */
+    .app-title {
+      display: grid;
+      grid-template-columns: 1fr minmax(0, auto) 1fr;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 16px;
+      min-height: 52px;
+      background: var(--cream, #f6f2e2) url("../image/pattern.svg?v=20260929") center / 220px 220px repeat;
+      border-bottom: 1px solid var(--border, #46162e);
+    }
+
+    /* 真ん中は、左右の幅に関係なく画面の中央に */
+    .app-title-text {
+      grid-column: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    /* 右のボタン（あるページだけ）。折り返さず、足りないときは真ん中の説明を折り返す */
+    .app-title> :not(.app-title-text) {
+      grid-column: 3;
+      justify-self: end;
+      flex-wrap: nowrap;
+      white-space: nowrap;
+    }
+
+    .app-title h1,
+    .app-title p {
+      background: rgba(246, 242, 226, 0.94);
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .app-title h1 {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: var(--accent, #ff85a1);
+      letter-spacing: 0.04em;
+      line-height: 1.5;
+      padding: 2px 14px;
+      margin: 0;
+      flex: none;
+    }
+
+    .app-title p {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--plum-ink, #6e3551);
+      line-height: 1.6;
+      padding: 3px 12px;
+      margin: 0;
+      min-width: 0;
+      /* 切らずに折り返して全部出す（広い画面では1行） */
+      white-space: normal;
+      border-radius: 14px;
+    }
+
+    .app-title p code {
+      font-family: var(--mono, monospace);
+    }
+
+    /* スマホ：タイトルの下に説明を折り返して全部出す */
+    @media (max-width: 700px) {
+      .app-title {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+        padding: 10px 12px;
+      }
+
+      .app-title-text {
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .app-title p {
+        white-space: normal;
+        text-align: center;
+        border-radius: 12px;
+        padding: 6px 12px;
+        font-size: 12px;
+      }
+
+      .app-title> :not(.app-title-text) {
+        justify-self: auto;
+        align-self: center;
+        flex-wrap: wrap;
+        justify-content: center;
+        white-space: normal;
+      }
+    }
+
+    /* 大きな画面：作業の部分（とナビ）を広げる。設定の欄はそのまま、プレビューや編集欄が大きくなる */
+    @media (min-width: 1600px) {
+
+      body .workspace,
+      body .tn-top,
+      body .rl-top,
+      body .am-top,
+      body .topnav-inner {
+        max-width: 2800px;
+      }
+    }
+    /* /shared:apptitle */
+
+    /* ── Workspace：左に設定、右に見本 ── */
+    .workspace {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 16px 24px 48px;
+      display: grid;
+      grid-template-columns: 420px minmax(0, 1fr);
+      grid-template-areas: "settings main";
+      gap: 24px;
+      align-items: start;
+    }
+
+    .settings {
+      grid-area: settings;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .main {
+      grid-area: main;
+      position: sticky;
+      top: 72px;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+
+    .panel-body {
+      padding: 14px 16px;
+    }
+
+    .panel-title {
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .panel-title .sp {
+      flex: 1;
+    }
+
+    .sec-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: var(--surface-2);
+      font-size: 15px;
+      flex: none;
+    }
+
+    .btn {
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: 8px;
+      padding: 8px 14px;
+      cursor: pointer;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+      border-color: var(--border-strong);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--on-accent);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.1);
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 7px 0;
+      min-width: 0;
+    }
+
+    .field-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--label);
+    }
+
+    .field-note {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    select,
+    input[type=text],
+    input[type=url],
+    input[type=date],
+    input[type=month],
+    input[type=password] {
+      font: inherit;
+      font-size: 13px;
+      color: var(--text);
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 7px 10px;
+      width: 100%;
+      min-width: 0;
+      color-scheme: dark;
+    }
+
+    select:focus,
+    input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    input[type=color] {
+      width: 44px;
+      height: 32px;
+      padding: 2px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: var(--surface-2);
+      cursor: pointer;
+      flex: none;
+    }
+
+    .inline {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .seg {
+      display: flex;
+      gap: 6px;
+    }
+
+    .seg button {
+      flex: 1 1 0;
+      min-width: 0;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--label);
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 7px 4px;
+      cursor: pointer;
+      line-height: 1.3;
+    }
+
+    .seg button small {
+      display: block;
+      font-size: 10px;
+      font-weight: 500;
+      opacity: 0.8;
+    }
+
+    .seg button:hover {
+      border-color: var(--accent);
+    }
+
+    .seg button[aria-pressed="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--on-accent);
+    }
+
+    .themes {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .themes button {
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--label);
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 8px 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-align: left;
+    }
+
+    .themes button i {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      flex: none;
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.15);
+    }
+
+    .themes button[aria-pressed="true"] {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+      color: var(--text);
+    }
+
+    .toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--label);
+      cursor: pointer;
+      padding: 6px 0;
+      position: relative;
+    }
+
+    .toggle input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .toggle .sw {
+      width: 40px;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      position: relative;
+      flex: none;
+      transition: background 0.15s;
+    }
+
+    .toggle .sw::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--muted);
+      transition: transform 0.15s, background 0.15s;
+    }
+
+    .toggle input:checked+.sw {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .toggle input:checked+.sw::after {
+      transform: translateX(18px);
+      background: #fff;
+    }
+
+    .toggle input:focus-visible+.sw {
+      outline: 2px solid var(--accent-2);
+      outline-offset: 2px;
+    }
+
+    /* ── 見本 ── */
+    .main-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .main-head .sp {
+      flex: 1;
+    }
+
+    .main-head select {
+      width: auto;
+    }
+
+    .preview {
+      padding: 14px;
+      background: repeating-conic-gradient(#3a2a33 0 25%, #2a1c24 0 50%) 0 0 / 20px 20px;
+      display: grid;
+      place-items: center;
+    }
+
+    .preview canvas {
+      display: block;
+      max-width: 100%;
+      max-height: 62vh;
+      height: auto;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .save-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      align-items: center;
+    }
+
+    .save-row .size {
+      font-size: 12px;
+      color: var(--muted);
+      margin-right: auto;
+    }
+
+    .obs-sec {
+      padding: 12px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .obs-sec h3 {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .obs-toggles {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0 16px;
+    }
+
+    .url-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      gap: 8px;
+    }
+
+    .url-row input {
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 12px;
+    }
+
+    .warn-note {
+      font-size: 11.5px;
+      color: var(--warn);
+    }
+
+    /* OBS につなぐ */
+    .obs-box {
+      padding: 12px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .obs-head {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 10px;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .obs-state {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--muted);
+    }
+
+    .obs-state.on {
+      background: rgba(127, 216, 164, 0.15);
+      color: #7fd8a4;
+    }
+
+    .obs-row {
+      display: grid;
+      grid-template-columns: 90px minmax(0, 1fr) auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    #obs-linked .obs-row {
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      margin-bottom: 8px;
+    }
+
+    #obs-linked .obs-mode-row {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    #obs-commit.dirty {
+      box-shadow: 0 0 0 3px rgba(255, 196, 107, 0.45);
+    }
+
+    #obs-commit:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    /* ── Guide ── */
+    .guide {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 24px 48px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+    }
+
+    details.sec {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      align-self: start;
+    }
+
+    details.sec>summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 13px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      user-select: none;
+    }
+
+    details.sec>summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.sec>summary::after {
+      content: '';
+      margin-left: auto;
+      width: 8px;
+      height: 8px;
+      border-right: 2px solid var(--muted);
+      border-bottom: 2px solid var(--muted);
+      transform: rotate(45deg);
+      transition: transform 0.2s;
+    }
+
+    details.sec[open]>summary::after {
+      transform: rotate(-135deg);
+    }
+
+    details.sec[open]>summary {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .steps {
+      list-style: none;
+      counter-reset: step;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .steps li {
+      counter-increment: step;
+      position: relative;
+      padding-left: 36px;
+      font-size: 13.5px;
+      color: var(--label);
+    }
+
+    .steps li::before {
+      content: counter(step);
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+
+    .steps b {
+      color: var(--text);
+    }
+
+    .notes {
+      font-size: 12.5px;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-left: 18px;
+    }
+
+    .notes b {
+      color: var(--label);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 28px;
+      transform: translateX(-50%) translateY(20px);
+      background: #fff;
+      color: #111;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 10px 18px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 400;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 1000px) {
+      .workspace {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "main" "settings";
+        padding: 12px 16px 40px;
+      }
+
+      .main {
+        position: static;
+        max-height: none;
+      }
+
+      .guide {
+        padding: 0 16px 40px;
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .hero {
+        padding: 32px 16px 40px;
+      }
+
+      .hero-inner {
+        padding: 20px 18px 22px;
+      }
+
+      .item {
+        grid-template-columns: 62px 72px minmax(0, 1fr) 24px;
+      }
+
+      .obs-toggles {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      /* スマホでは OBS は動かないので、つなぐところは出さない */
+      .obs-box {
+        display: none;
+      }
+
+      .url-row {
+        grid-template-columns: minmax(0, 1fr) auto;
+      }
+
+      .url-row #open {
+        display: none;
+      }
+    }
+  
+
+    .icon-btn {
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      background: none;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      width: 28px;
+      height: 28px;
+      cursor: pointer;
+    }
+
+    .icon-btn:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .icon-btn:disabled {
+      opacity: 0.25;
+      cursor: default;
+      border-color: transparent;
+    }
+
+    .obs-row2 {
+      display: grid;
+      grid-template-columns: 90px minmax(0, 1fr) auto auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    input[type=number] {
+      font: inherit;
+      font-size: 13px;
+      color: var(--text);
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 7px 10px;
+      width: 100%;
+      min-width: 0;
+      color-scheme: dark;
+    }
+
+    #pv-mode button {
+      white-space: nowrap;
+      padding: 6px 10px;
+    }
+
+    #pv-bg {
+      width: auto;
+    }
+
+
+    /* ── GIFアニメメーカー ── */
+    .workspace.gf {
+      grid-template-columns: 360px minmax(0, 1fr);
+    }
+
+    @media (max-width: 1000px) {
+      .workspace.gf {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "main" "settings";
+      }
+
+      .workspace.gf .main {
+        position: static;
+      }
+    }
+
+    .opt {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .opt-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .opt-row>.field-label {
+      margin: 0;
+      min-width: 4.5em;
+    }
+
+    .opt-row input[type=range] {
+      flex: 1;
+      min-width: 100px;
+    }
+
+    .opt-row .v {
+      min-width: 3.6em;
+      text-align: right;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .opt-row input[type=number] {
+      width: 84px;
+    }
+
+    .opt-row input[type=color] {
+      width: 44px;
+      height: 32px;
+      padding: 2px;
+    }
+
+    input[type=number] {
+      font: inherit;
+      font-size: 14px;
+      color: var(--text);
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 6px 8px;
+    }
+
+    input[type=number]:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .seg.wrap {
+      flex-wrap: wrap;
+    }
+
+    .seg.wrap button {
+      flex: 1 1 30%;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-row .btn {
+      flex: 1;
+    }
+
+    .goal-note {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .goal-note b {
+      color: var(--text);
+    }
+
+    /* 見本とできあがり */
+    .gf-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .gf-head .sp {
+      flex: 1;
+    }
+
+    .gf-head .info {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .gf-views {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      border-bottom: 1px solid var(--border);
+    }
+
+    @media (max-width: 700px) {
+      .gf-views {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .gf-view {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .gf-view+.gf-view {
+      border-left: 1px solid var(--border);
+    }
+
+    .gf-view h3 {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .gf-view h3 .sp {
+      flex: 1;
+    }
+
+    .gf-box {
+      position: relative;
+      height: min(46vh, 420px);
+      min-height: 220px;
+      display: grid;
+      place-items: center;
+      padding: 12px;
+      background-color: #3a3340;
+      background-image: linear-gradient(45deg, #2f2934 25%, transparent 25%), linear-gradient(-45deg, #2f2934 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #2f2934 75%), linear-gradient(-45deg, transparent 75%, #2f2934 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+      overflow: hidden;
+    }
+
+    .gf-box canvas,
+    .gf-box img {
+      display: block;
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .gf-box .pixel {
+      image-rendering: pixelated;
+    }
+
+    .gf-box .empty {
+      color: var(--muted);
+      font-size: 13px;
+      text-align: center;
+      padding: 0 12px;
+    }
+
+    .gf-result-info {
+      font-size: 12px;
+      color: var(--muted);
+      padding: 8px 12px;
+      border-top: 1px solid var(--border);
+      min-height: 36px;
+    }
+
+    .gf-result-info b {
+      color: var(--text);
+    }
+
+    .gf-result-info .ok {
+      color: var(--ok);
+    }
+
+    .gf-result-info .ng {
+      color: var(--warn);
+    }
+
+    .gf-stale .gf-box img {
+      opacity: 0.35;
+    }
+
+    /* コマの並び */
+    .gf-frames-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px 0;
+      font-size: 13px;
+      font-weight: 700;
+      flex-wrap: wrap;
+    }
+
+    .gf-frames-head .sp {
+      flex: 1;
+    }
+
+    .gf-frames {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+      gap: 8px;
+      padding: 10px 12px 14px;
+      min-height: 120px;
+    }
+
+    .gf-frames.over {
+      outline: 2px dashed var(--accent);
+      outline-offset: -6px;
+      background: var(--accent-soft);
+    }
+
+    .gf-drop {
+      grid-column: 1 / -1;
+      border: 2px dashed var(--border-strong);
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 26px 16px;
+      font-size: 13px;
+    }
+
+    .gf-drop b {
+      color: var(--text);
+      font-size: 16px;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .gf-frame {
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      cursor: grab;
+      position: relative;
+    }
+
+    .gf-frame.drag {
+      opacity: 0.4;
+    }
+
+    .gf-frame.drop-before {
+      box-shadow: -4px 0 0 var(--accent);
+    }
+
+    .gf-frame.drop-after {
+      box-shadow: 4px 0 0 var(--accent);
+    }
+
+    .gf-frame.now {
+      border-color: var(--accent);
+    }
+
+    .gf-frame .th {
+      aspect-ratio: 1;
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+      background-color: #3a3340;
+      background-image: linear-gradient(45deg, #2f2934 25%, transparent 25%), linear-gradient(-45deg, #2f2934 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #2f2934 75%), linear-gradient(-45deg, transparent 75%, #2f2934 75%);
+      background-size: 12px 12px;
+      background-position: 0 0, 0 6px, 6px -6px, -6px 0;
+      overflow: hidden;
+    }
+
+    .gf-frame .th canvas {
+      max-width: 100%;
+      max-height: 100%;
+      display: block;
+    }
+
+    .gf-frame .no {
+      position: absolute;
+      top: 9px;
+      left: 9px;
+      background: rgba(0, 0, 0, 0.65);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 6px;
+      padding: 0 6px;
+    }
+
+    .gf-frame .dl {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .gf-frame .dl input {
+      width: 100%;
+      min-width: 0;
+      padding: 3px 6px;
+      font-size: 12px;
+    }
+
+    .gf-frame .acts {
+      display: flex;
+      gap: 3px;
+    }
+
+    .gf-frame .acts button {
+      flex: 1;
+      font: inherit;
+      font-size: 12px;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 2px 0;
+      cursor: pointer;
+    }
+
+    .gf-frame .acts button:hover {
+      border-color: var(--accent);
+    }
+
+    .gf-frame .acts button:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+
+    .busy-bar {
+      height: 4px;
+      background: var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .busy-bar i {
+      display: block;
+      height: 100%;
+      width: 0;
+      background: var(--accent);
+      transition: width 0.15s;
+    }
+
+    /* コマが増えると縦に長くなるので、張りつかせない */
+    .workspace.gf .main {
+      position: static;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Topnav -->
+  <!-- shared:header root="../" back -->
+  <nav class="topnav">
+    <div class="topnav-inner">
+      <a class="topnav-brand" href="../"><img src="../image/logo.webp?v=20260929" alt="どんまうんど" width="720" height="182"><span>Tools</span></a>
+      <div class="topnav-right">
+        <a class="topnav-site" href="https://donnma.com/" target="_blank" rel="noopener" title="どんまうんど（donnma.com）のトップ">
+          <img src="../image/logo.webp?v=20260929" alt="どんまうんど" width="720" height="182">
+          <span>TOP ↗</span>
+        </a>
+      </div>
+    </div>
+  </nav>
+  <div class="toolmenu" id="toolmenu" role="dialog" aria-modal="true" aria-label="ツールの一覧" hidden>
+    <div class="toolmenu-box">
+      <div class="toolmenu-head">
+        <input type="search" class="toolmenu-q" placeholder="ツールを探す（例：qr、歌、画像、OBS）" aria-label="ツールを探す" autocomplete="off">
+        <a class="toolmenu-top" href="../" title="どんまうんど Tools のトップ（ツールの一覧）"><img src="../image/logo.webp?v=20260929" alt="どんまうんど" width="720" height="182"><span>Tools</span></a>
+        <button type="button" class="toolmenu-close" aria-label="閉じる">×</button>
+      </div>
+      <div class="toolmenu-body">
+        <section class="toolmenu-sec">
+          <h2>配信の便利ツール</h2>
+          <div class="toolmenu-grid">
+            <a class="toolmenu-item" href="../overlay/index.html" data-q="配信オーバーレイテーマ OBS Studio オーバーレイ 配信向け サイバーパンク、ゲーミング、和風などOBS用オーバーレイテーマを公開中。テーマ一覧・使い方は専用ページで確認できます。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2" /><path d="M8 21h8M12 17v4M10 8.5v5l4-2.5z" /></svg>
+              <span><b>配信オーバーレイテーマ</b><small>OBS Studio オーバーレイ</small></span>
+            </a>
+            <a class="toolmenu-item" href="../chat-css-generator/" data-q="チャットCSSジェネレーター YouTube / Twitch チャット 配信向け YouTubeライブ・Twitchのチャット欄をOBSでおしゃれに表示。プレビューを見ながらフォント・縁取り・吹き出し・スパチャ/Bits・アニメーションを設定できます。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z" /><path d="M8.5 12h.01M12 12h.01M15.5 12h.01" /></svg>
+              <span><b>チャットCSSジェネレーター</b><small>YouTube / Twitch チャット</small></span>
+            </a>
+            <a class="toolmenu-item" href="../youtube-subscribers/" data-q="登録者数カウンター・目標ゲージ YouTube 登録者数 配信向け YouTubeの登録者数を自動で取得して、OBSでおしゃれに表示。「目標まであと○人」の目標ゲージも出せます。グラデーション・縁取り・見出しや単位・背景の箱を、プレビューを見ながら設定できます。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M19 8v6M22 11h-6" /></svg>
+              <span><b>登録者数カウンター・目標ゲージ</b><small>YouTube 登録者数</small></span>
+            </a>
+            <a class="toolmenu-item" href="../clock/" data-q="時計・経過時間 時計・配信時間 配信向け OBS のブラウザソースで使える時計です。配信・録画を始めてからの時間を自動で数え、海外の時刻も並べられます。選んで URL をコピーするだけです。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.5 2.5" /><path d="M9 2h6" /></svg>
+              <span><b>時計・経過時間</b><small>時計・配信時間</small></span>
+            </a>
+            <a class="toolmenu-item" href="../schedule/" data-q="配信スケジュールメーカー 週・月・時間割・進行表 配信向け 配信予定を入れるだけで、X などに載せるスケジュール画像を作れます。1週間・1か月のカレンダー・週の時間割・1日の進行表から選べて、キャラの画像も置けます。OBS に入れると、今日の予定や今の枠（残り時間つき）を目立たせて配信画面にも出せます。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2" /><path d="M8 2v4M16 2v4M3 9h18M7 13h4M7 17h8" /></svg>
+              <span><b>配信スケジュールメーカー</b><small>週・月・時間割・進行表</small></span>
+            </a>
+            <a class="toolmenu-item" href="../panel/" data-q="配信パネルメーカー 表・チェックリスト・カウンター・タイマー・テロップ・メモ 配信向け 表・チェックリスト・カウンター・タイマー・テロップ・メモを作って OBS に出せます。戦績表、今日のやること、デス数や勝率、休憩タイマー、流れるお知らせなどに。配信中は OBS のドックやホットキー（キーボード）で書き換えられます。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 9h18M9 9v11" /><path d="M13 13l1.5 1.5L18 11" /></svg>
+              <span><b>配信パネルメーカー</b><small>表・チェックリスト・カウンター・タイマー・テロップ・メモ</small></span>
+            </a>
+            <a class="toolmenu-item" href="../chapter/" data-q="YouTube チャプターメーカー YouTube・アーカイブ・目次 配信向け 概要欄に入れるチャプター（目次）を作れます。メモのタイムスタンプを貼るだけで整えて、0:00 から始まる・10秒以上などの YouTube の条件を確かめて直せます。動画を見ながらボタンで区切ることもできます。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3" /><path d="M10 9v6l5-3z" /><path d="M6 17h12" /><path d="M9 16v2M14 16v2" /></svg>
+              <span><b>YouTube チャプターメーカー</b><small>YouTube・アーカイブ・目次</small></span>
+            </a>
+          </div>
+        </section>
+        <section class="toolmenu-sec">
+          <h2>大会・抽選</h2>
+          <div class="toolmenu-grid">
+            <a class="toolmenu-item" href="../tournament/" data-q="トーナメント表メーカー 大会・配信・会場 大会・イベント 参加者を入れるだけで、トーナメント・ダブルエリミネーション・総当たり・スイスドローの表を自動で作成。点数（音ゲーのスコア）や団体戦、敗者復活、課題曲のピック・BAN・ルーレットにも対応。配信（OBS）・会場のモニター・画像保存で使えます。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h5v4H3zM3 16h5v4H3z" /><path d="M8 6h3v12H8M11 12h4" /><path d="M15 9h6v6h-6z" /></svg>
+              <span><b>トーナメント表メーカー</b><small>大会・配信・会場</small></span>
+            </a>
+            <a class="toolmenu-item" href="../ranking/" data-q="スコアアタック集計 予選・スコアアタック・音ゲー 大会・イベント 参加者ごとの点数（タイム）を入れると、合計・曲ごとの順位の合計・理論値比で順位を自動で出します。本戦に進む人の線、Excel からの貼り付け、PNG 保存つき。OBS に入れると、点数を入れるたびに順位表がその場で変わります。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21V11h8v10M3 21v-6h5M16 21v-8h5" /><path d="M2 21h20" /><path d="M12 3l1.2 2.4 2.6.4-1.9 1.8.5 2.6L12 9l-2.4 1.2.5-2.6-1.9-1.8 2.6-.4z" /></svg>
+              <span><b>スコアアタック集計</b><small>予選・スコアアタック・音ゲー</small></span>
+            </a>
+            <a class="toolmenu-item" href="../roulette/" data-q="ルーレット 抽選・罰ゲーム・順番決め 抽選・ゲーム 項目・当たりやすさ・色を自由に決めて回せるルーレット。ブラウザでそのまま使えて、OBSの配信画面にも出せます（ドック・Chromeから操作、透過背景・履歴表示・効果音つき）。罰ゲーム・順番決め・抽選に。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8" /><path d="M12 13V5M12 13l6.9 4M12 13l-6.9 4" /><path d="M10 2h4l-2 3z" /></svg>
+              <span><b>ルーレット</b><small>抽選・罰ゲーム・順番決め</small></span>
+            </a>
+            <a class="toolmenu-item" href="../amida/" data-q="あみだくじ 順番決め・チーム分け・罰ゲーム 抽選・ゲーム 参加者と結果を入れるだけで作れるあみだくじ。横線を足してから始めたり、結果を隠して1人ずつ・全員まとめて開けたりできます。ブラウザでそのまま使えて、OBSの配信画面にも出せます（画像保存・効果音つき）。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3v18M12 3v18M19 3v18" /><path d="M5 7h7M12 11h7M5 15h7M12 18h7" /></svg>
+              <span><b>あみだくじ</b><small>順番決め・チーム分け・罰ゲーム</small></span>
+            </a>
+            <a class="toolmenu-item" href="../bingo/" data-q="ビンゴカードメーカー 数字・言葉・オフ会・配信企画 抽選・ゲーム 数字や言葉のビンゴカードを作って、印刷・スマホの URL で配れます。抽選は玉が回る演出つきで、OBS の配信画面や会場のモニターにも出せます。当たりはカードの番号で確かめられ、配信あるあるビンゴのような言葉のビンゴも作れます。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M9 3v18M15 3v18M3 9h18M3 15h18" /><circle cx="12" cy="12" r="1.6" /></svg>
+              <span><b>ビンゴカードメーカー</b><small>数字・言葉・オフ会・配信企画</small></span>
+            </a>
+          </div>
+        </section>
+        <section class="toolmenu-sec">
+          <h2>画像づくり</h2>
+          <div class="toolmenu-grid">
+            <a class="toolmenu-item" href="../thumbnail/" data-q="サムネイルメーカー ブログ・YouTube・SNS 画像づくり ブログのアイキャッチ、YouTubeのサムネイル、SNSの共有画像をブラウザだけで作れます。文字を入れて、背景の柄と画像を選ぶだけ。長い文字は自動で収まります。画像はどこにも送信しません。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="8.5" cy="10" r="1.5" /><path d="M21 15l-5-5L5 19" /></svg>
+              <span><b>サムネイルメーカー</b><small>ブログ・YouTube・SNS</small></span>
+            </a>
+            <a class="toolmenu-item" href="../bg-remove/" data-q="背景透過ツール イラスト・写真・商品画像 画像づくり 背景の色をクリックして透明に。写真は残したいものを囲むだけで切り抜けます。色の塗りつぶし・背景色をつけての保存（JPG も）にも対応。画像はどこにも送信しません。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3" /><circle cx="6" cy="18" r="3" /><line x1="20" y1="4" x2="8.12" y2="15.88" /><line x1="14.47" y1="14.48" x2="20" y2="20" /><line x1="8.12" y1="8.12" x2="12" y2="12" /></svg>
+              <span><b>背景透過ツール</b><small>イラスト・写真・商品画像</small></span>
+            </a>
+            <a class="toolmenu-item" href="../image-edit/" data-q="かんたん画像編集 モザイク・切り抜き・文字入れ 画像づくり スクリーンショットや写真に、モザイク・ぼかし・塗りつぶしをかけたり、切り抜き・回転・大きさの変更・文字・矢印を入れたりできます。貼り付けてすぐ編集、そのままコピーして X や Discord に貼れます。画像はどこにも送信しません。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M7 7h3v3H7zM10 10h3v3h-3zM7 13h3v3H7z" /><path d="M15 14l4 4M19 14l-4 4" /></svg>
+              <span><b>かんたん画像編集</b><small>モザイク・切り抜き・文字入れ</small></span>
+            </a>
+            <a class="toolmenu-item on" href="../gif/" data-q="GIFアニメメーカー Discord 絵文字・Twitch エモート 画像づくり 画像を並べてGIFアニメを作れます。表情差分やコマ絵から、Discord の絵文字や Twitch のエモートの大きさ・容量に合わせて自動で軽くします。GIF のコマ分け・並べ替え・コマごとの時間・行って戻るにも対応。画像はどこにも送信しません。" aria-current="page">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2" /><path d="M2 9h20M2 15h20M7 5v4M12 5v4M17 5v4M7 15v4M12 15v4M17 15v4" /><path d="M10.5 10.5v3l2.5-1.5z" /></svg>
+              <span><b>GIFアニメメーカー</b><small>Discord 絵文字・Twitch エモート</small></span>
+            </a>
+            <a class="toolmenu-item" href="../qr/" data-q="QRコードメーカー URL・Wi-Fi・連絡先 画像づくり URL・Wi-Fi・連絡先・メールなどのQRコードを、期限なし・登録なしで作れます。ドットや角の形、色・グラデーション、まん中のロゴを変えて、PNG・SVG・JPG で保存。画像からの読み取りもできます。入れた内容はどこにも送信しません。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3" /></svg>
+              <span><b>QRコードメーカー</b><small>URL・Wi-Fi・連絡先</small></span>
+            </a>
+            <a class="toolmenu-item" href="../meishi/" data-q="名刺メーカー 名前・SNS・QRコード 画像づくり 名前・SNS・QRコードを入れるだけで名刺を作れます。配信者のイベントや交流会に。4つのレイアウト、色・フォント・写真を選んで、家で印刷できる A4・10面の PDF や、印刷所に出せる PDF・PNG で保存。画像はどこにも送信しません。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2" /><circle cx="8" cy="11" r="2" /><path d="M5 16c.6-1.4 1.7-2 3-2s2.4.6 3 2" /><path d="M14 10h5M14 13h4" /></svg>
+              <span><b>名刺メーカー</b><small>名前・SNS・QRコード</small></span>
+            </a>
+            <a class="toolmenu-item" href="../psd/" data-q="PSD レイヤー書き出し 立ち絵のパーツ分け・差分 画像づくり PSD をブラウザで開いて、レイヤーを選んで PNG で保存できます。表示を切り替えた見た目を1枚で、レイヤーやフォルダを1枚ずつ、全部まとめて ZIP でも。Photoshop がなくても使えて、ファイルはどこにも送信しません。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z" /><path d="M3 12l9 5 9-5" /><path d="M3 16l9 5 9-5" /></svg>
+              <span><b>PSD レイヤー書き出し</b><small>立ち絵のパーツ分け・差分</small></span>
+            </a>
+            <a class="toolmenu-item" href="../image-compress/" data-q="画像の圧縮・変換 JPEG・PNG・WebP 画像づくり 画像を軽くしたり、JPEG・PNG・WebP に変換したりできます。何枚でもまとめて変換、画質・大きさ・「○KB 以下」を選べて、変換前と見比べられます。撮影場所の情報も消えます。画像はどこにも送信しません。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="9" cy="9" r="2" /><path d="M21 15l-5-5L5 21" /><path d="M15 3v4M15 7l-2-2M15 7l2-2" /></svg>
+              <span><b>画像の圧縮・変換</b><small>JPEG・PNG・WebP</small></span>
+            </a>
+            <a class="toolmenu-item" href="../palette/" data-q="カラーパレットメーカー 配色・コントラスト・色の見え方 画像づくり 画像から色を取り出したり、補色・類似色などの配色を作ったりできます。濃淡のスケール、文字の読みやすさ（コントラスト）、色の見え方のちがいも確かめられ、CSS・Tailwind・PNG・共有 URL で書き出せます。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.9 1.2-1.8l-.4-.9c-.5-1.1.3-2.3 1.5-2.3H17a4 4 0 0 0 4-4c0-5-4-9-9-9z" /><circle cx="7.5" cy="11" r="1.2" /><circle cx="10" cy="7" r="1.2" /><circle cx="15" cy="7.5" r="1.2" /></svg>
+              <span><b>カラーパレットメーカー</b><small>配色・コントラスト・色の見え方</small></span>
+            </a>
+          </div>
+        </section>
+        <section class="toolmenu-sec">
+          <h2>便利ツール</h2>
+          <div class="toolmenu-grid">
+            <a class="toolmenu-item" href="../markdown/" data-q="マークダウンメーカー GitHub・ブログ・メモ 便利ツール Markdown を書きながら、すぐ見た目を確かめられます。ボタンで見出し・太字・リスト・表を入れられて、表は Excel から貼っても作れます。Web ページや Word の文章を貼ると Markdown に変換。.md・HTML で保存できます。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2" /><path d="M6 15V9l2.5 3L11 9v6" /><path d="M16 9v6M13.5 12.5L16 15l2.5-2.5" /></svg>
+              <span><b>マークダウンメーカー</b><small>GitHub・ブログ・メモ</small></span>
+            </a>
+            <a class="toolmenu-item" href="../diff/" data-q="テキスト比較（diff） 原稿・規約・設定ファイル 便利ツール 2つの文章を貼ると、違うところを色分けして見せます。変わった行の中では、どの文字が変わったかまで出します。空白・全角半角・大文字小文字の違いを無視したり、差分をコピーしたりもできます。文章はどこにも送信しません。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="18" rx="1.5" /><rect x="14" y="3" width="7" height="18" rx="1.5" /><path d="M5.5 8h2M5.5 12h2M16.5 12h2M17.5 7v2M16.5 16h2" /></svg>
+              <span><b>テキスト比較（diff）</b><small>原稿・規約・設定ファイル</small></span>
+            </a>
+            <a class="toolmenu-item" href="../tree/" data-q="フォルダツリーメーカー README・ブログ・構成図 便利ツール 字下げで書いた一覧や、パソコンのフォルダから「├──」のフォルダツリーをテキストで作ります。線の形（全角・記号だけも）、並べ方、コメントの位置そろえ、.gitignore に従う読み込みつき。Markdown 用にコピー、画像（PNG）でも保存できます。ファイルはどこにも送信しません。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6a1 1 0 0 1 1-1h4l2 2h5a1 1 0 0 1 1 1v1" /><path d="M6 9v9h5M6 13h5" /><rect x="12" y="11" width="8" height="4" rx="1" /><rect x="12" y="16" width="8" height="4" rx="1" /></svg>
+              <span><b>フォルダツリーメーカー</b><small>README・ブログ・構成図</small></span>
+            </a>
+            <a class="toolmenu-item" href="../hum-midi/" data-q="鼻歌 MIDI 変換 DAW・作曲・メロディの打ち込み 便利ツール マイクで歌った鼻歌や楽器の音から音の高さを読み取って、MIDI ファイル（.mid）にします。メトロノームに合わせて録音、ピアノロールで手直し、クオンタイズ・スケール補正つき。トラックを重ねて音色を選んだり、ドラムやコード伴奏・ハモリを作ったり、歌詞を付けて歌わせたり、楽譜にしたりもできます。Cakewalk などの DAW に読み込めます。音はどこにも送信しません。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="17" cy="16" r="3" /></svg>
+              <span><b>鼻歌 MIDI 変換</b><small>DAW・作曲・メロディの打ち込み</small></span>
+            </a>
+            <a class="toolmenu-item" href="../rirekisho/" data-q="履歴書メーカー 履歴書・職務経歴書・スキルシート 便利ツール 入力するだけで履歴書・職務経歴書・エンジニアのスキルシートを作れます。履歴書は厚生労働省の様式・転職用・アルバイト用・学生用・JIS 風の5つから。スキルシートはイニシャル表示・案件ごとの技術と工程つきで、出す項目や名前も選べます。AI に頼むプロンプトを作れて、答えを貼るだけで反映。PDF・Excel で保存、スプレッドシートにも貼れます。入力した内容はどこにも送信しません。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2" /><rect x="13" y="5" width="4" height="5" rx=".5" /><path d="M7 6h4M7 9h4M7 13h10M7 16h10M7 19h6" /></svg>
+              <span><b>履歴書メーカー</b><small>履歴書・職務経歴書・スキルシート</small></span>
+            </a>
+          </div>
+        </section>
+        <section class="toolmenu-sec">
+          <h2>サイトづくり</h2>
+          <div class="toolmenu-grid">
+            <a class="toolmenu-item" href="../ogp-checker/" data-q="OGPチェッカー X・Discord・LINE・Facebook サイトづくり URL を入れるだけで、OGP の画像やページの情報を調べられます。X・LINE・Discord など、いろいろなサービスに貼ったときの見え方も確かめられて、問題があれば直し方も案内します。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2" /><path d="M3 13l4-4 4 4 3-3 4 4" /><circle cx="17" cy="17" r="3.2" fill="var(--surface, #2e1224)" /><line x1="19.3" y1="19.3" x2="22" y2="22" /></svg>
+              <span><b>OGPチェッカー</b><small>X・Discord・LINE・Facebook</small></span>
+            </a>
+            <a class="toolmenu-item" href="../robots-checker/" data-q="robots.txt チェッカー Google・AI・X・AdSense サイトづくり URL を入れるだけで、Google・AI（ChatGPT・Claude など）・X・AdSense などのクローラーがそのページを読めるかを調べます。どの行で止められているか、noindex やサイトマップも確かめられ、robots.txt を書き換えて公開前に試せます。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="16" height="12" rx="2" /><path d="M12 3v4M9 12h.01M15 12h.01M9 16h6" /><path d="M2 12v3M22 12v3" /></svg>
+              <span><b>robots.txt チェッカー</b><small>Google・AI・X・AdSense</small></span>
+            </a>
+          </div>
+        </section>
+        <section class="toolmenu-sec">
+          <h2>Windows アプリ</h2>
+          <div class="toolmenu-grid">
+            <a class="toolmenu-item" href="../kanade/" data-q="Kanade（奏） Windows アプリ Windows PC の中だけで動く無料の音楽プレイヤー。タグの編集と候補出し、ミュージックビデオ、CD の取り込み、形式の変換、AI からの操作まで。インストール不要で、ZIP を展開してすぐ使えます。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="18" cy="16" r="3" /></svg>
+              <span><b>Kanade（奏）</b><small>Windows アプリ</small></span>
+            </a>
+            <a class="toolmenu-item" href="../kasane/" data-q="Kasane（重） Windows アプリ Windows PC の中だけで動く無料の写真・動画の整理アプリ。撮った日ごとのタイムライン、★・ラベル・アルバム、フォルダごと隠す、スマホやテレビで見る。インストール不要で、ZIP を展開してすぐ使えます。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="14" height="13" rx="2" /><path d="M7 4h12a2 2 0 0 1 2 2v10" /><path d="M3 17l4-4 4 4 2-2 4 4" /></svg>
+              <span><b>Kasane（重）</b><small>Windows アプリ</small></span>
+            </a>
+          </div>
+        </section>
+        <section class="toolmenu-sec">
+          <h2>Chrome 拡張機能</h2>
+          <div class="toolmenu-grid">
+            <a class="toolmenu-item" href="../benri-tools/" data-q="便利ツール拡張機能まとめ Chrome 拡張機能 Chrome拡張 広告ブロック・強制ダークモード・スクリーンショットなどを単体または統合版でまとめたChrome拡張機能リポジトリ。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4a2 2 0 1 1 4 0v2h4a1 1 0 0 1 1 1v4h-2a2 2 0 1 0 0 4h2v4a1 1 0 0 1-1 1h-4v-2a2 2 0 1 0-4 0v2H6a1 1 0 0 1-1-1v-4h2a2 2 0 1 0 0-4H5V7a1 1 0 0 1 1-1h4z" /></svg>
+              <span><b>便利ツール拡張機能まとめ</b><small>Chrome 拡張機能</small></span>
+            </a>
+            <a class="toolmenu-item" href="../authenticator-autofill/" data-q="Authenticator Autofill Chrome 拡張機能 Chrome拡張 2段階認証のコード・ログイン情報・住所などの個人情報・カード・メモを、端末内で暗号化して保存するChrome拡張機能。Google認証システムのQRや、Chrome・Bitwardenのパスワードを取り込めます。通信はしません。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /><path d="M12 15v2" /></svg>
+              <span><b>Authenticator Autofill</b><small>Chrome 拡張機能</small></span>
+            </a>
+          </div>
+        </section>
+        <section class="toolmenu-sec">
+          <h2>WordPress プラグイン</h2>
+          <div class="toolmenu-grid">
+            <a class="toolmenu-item" href="https://github.com/donnma777/smart-access-control/releases/latest" data-q="Smart Access Control WordPress プラグイン WordPress クローラー・User-Agent・IPアドレスを組み合わせてアクセスを精密に制御するWPプラグイン。AIクローラーやスクレイピングツールの許可/拒否、AIへの画像非表示やテキスト最適化表示に対応。" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z" /><path d="M8.5 12l2.5 2.5 4.5-5" /></svg>
+              <span><b>Smart Access Control ↗</b><small>WordPress プラグイン</small></span>
+            </a>
+            <a class="toolmenu-item" href="../wp-contact-inbox/" data-q="Contact Inbox WordPress プラグイン WordPress お問い合わせフォームを管理画面で作り、送られた内容を受信一覧で見て、そのまま返信できるWPプラグイン。ブロックで置けて、迷惑メール対策・CSV 書き出し・Discord 通知にも対応。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2" /><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" /></svg>
+              <span><b>Contact Inbox</b><small>WordPress プラグイン</small></span>
+            </a>
+            <a class="toolmenu-item" href="../discord-post-notify/" data-q="Discord Post Notify WordPress プラグイン WordPress 新しい記事の公開・フォームの送信・コメントの投稿を、Discord に通知するWPプラグイン。用途ごとに送り先を分けたり、複数のチャンネルへ同時に送ったりできる。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>
+              <span><b>Discord Post Notify</b><small>WordPress プラグイン</small></span>
+            </a>
+            <a class="toolmenu-item" href="../wp-sns-post/" data-q="SNS Post WordPress プラグイン WordPress 記事を公開すると、Bluesky・Threads・X・Facebook ページ・Discord へ自動で投稿するWPプラグイン。送り先ごとのひな形・ハッシュタグ・プレビュー、フォームやコメントの Discord 通知にも対応。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13" /><path d="M22 2 15 22l-4-9-9-4 20-7z" /></svg>
+              <span><b>SNS Post</b><small>WordPress プラグイン</small></span>
+            </a>
+            <a class="toolmenu-item" href="../wp-folder-upload/" data-q="Folder Upload WordPress プラグイン WordPress uploads の中の好きなフォルダへ、ファイルやフォルダごとアップロードできるWPプラグイン。メディアライブラリへの登録や、記事の URL ごとまとめてのファイル名変更にも対応。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1h-8l-2-3H4a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1z" /><path d="M12 17v-6" /><path d="M9 13.5l3-3 3 3" /></svg>
+              <span><b>Folder Upload</b><small>WordPress プラグイン</small></span>
+            </a>
+            <a class="toolmenu-item" href="../wp-webp-upload/" data-q="WebP Upload WordPress プラグイン WordPress アップロードした JPEG / PNG を自動で WebP に変換して軽くするWPプラグイン。元の画像を残しておけば、あとから JPEG / PNG に戻せる。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="9" cy="9" r="2" /><path d="M21 15l-3.1-3.1a2 2 0 0 0-2.8 0L6 21" /></svg>
+              <span><b>WebP Upload</b><small>WordPress プラグイン</small></span>
+            </a>
+          </div>
+        </section>
+        <p class="toolmenu-none" hidden>見つかりませんでした</p>
+      </div>
+      <nav class="toolmenu-foot" aria-label="どんまうんど（donnma.com）">
+        <a class="toolmenu-foot-top" href="https://donnma.com/" target="_blank" rel="noopener"><img src="../image/logo.webp?v=20260929" alt="どんまうんど" width="720" height="182"><span>TOP ↗</span></a>
+        <a href="https://donnma.com/blog/" target="_blank" rel="noopener">ブログ ↗</a>
+        <a href="https://donnma.com/profile/" target="_blank" rel="noopener">プロフィール ↗</a>
+        <a href="https://donnma.com/link/" target="_blank" rel="noopener">リンク ↗</a>
+        <a href="https://donnma.com/form/" target="_blank" rel="noopener">お問い合わせ ↗</a>
+        <a href="https://donnma.booth.pm/item_lists/nevT9GeV" target="_blank" rel="noopener">BOOTH ↗</a>
+        <a href="https://twitter.com/donnma777" target="_blank" rel="noopener">X（@donnma777） ↗</a>
+      </nav>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const m = document.getElementById('toolmenu');
+      const btns = () => document.querySelectorAll('.topnav-menu, [data-toolmenu]');
+      if (!m) return;
+      const q = m.querySelector('.toolmenu-q'), none = m.querySelector('.toolmenu-none');
+      const kana = t => t.toLowerCase().replace(/[\u30a1-\u30f6]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
+      const filter = () => {
+        const w = kana(q.value.trim()).split(/\s+/).filter(Boolean);
+        let any = false;
+        for (const sec of m.querySelectorAll('.toolmenu-sec')) {
+          let n = 0;
+          for (const a of sec.querySelectorAll('.toolmenu-item')) { const hit = w.every(x => kana(a.dataset.q).includes(x)); a.hidden = !hit; if (hit) n++; }
+          sec.hidden = !n; any = any || n > 0;
+        }
+        none.hidden = any;
+      };
+      // 画面の上か下に広告（アンカー広告）が出ているときは、そのぶんメニューをずらす（広告はいちばん手前に出るので）
+      let adTimer = 0;
+      const fitAds = () => {
+        m.style.paddingTop = ''; m.style.paddingBottom = '';
+        const cs = getComputedStyle(m), pt = parseFloat(cs.paddingTop) || 0, pb = parseFloat(cs.paddingBottom) || 0;
+        let top = 0, bot = 0;
+        for (const a of document.querySelectorAll('ins.adsbygoogle')) {
+          const s = getComputedStyle(a);
+          if (s.position !== 'fixed' || s.display === 'none' || s.visibility === 'hidden') continue;
+          const r = a.getBoundingClientRect();
+          if (r.height < 20 || r.width < 100) continue;
+          if (r.top <= 8) top = Math.max(top, r.bottom); else if (r.bottom >= innerHeight - 8) bot = Math.max(bot, innerHeight - r.top);
+        }
+        if (top) m.style.paddingTop = Math.max(pt, top + 8) + 'px';
+        if (bot) m.style.paddingBottom = Math.max(pb, bot + 8) + 'px';
+      };
+      const open = () => { m.hidden = false; document.documentElement.classList.add('toolmenu-open'); btns().forEach(b => b.setAttribute('aria-expanded', 'true')); q.value = ''; filter(); fitAds(); clearInterval(adTimer); adTimer = setInterval(fitAds, 600); q.focus(); };
+      const close = () => { m.hidden = true; clearInterval(adTimer); document.documentElement.classList.remove('toolmenu-open'); btns().forEach(b => b.setAttribute('aria-expanded', 'false')); };
+      // 「ツール一覧 ▾」と左上のロゴ（どんまうんど Tools）で開く。トップへは、メニューの「トップの一覧へ」から
+      document.addEventListener('click', e => { const b = e.target.closest('.topnav-menu, [data-toolmenu], a.topnav-brand'); if (!b) return; e.preventDefault(); (m.hidden ? open() : close()); });
+      m.addEventListener('click', e => { if (e.target === m || e.target.closest('.toolmenu-close')) close(); });
+      q.addEventListener('input', filter);
+      q.addEventListener('keydown', e => { if (e.key === 'Enter') { const a = m.querySelector('.toolmenu-item:not([hidden])'); if (a) a.click(); } });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && !m.hidden) { e.stopPropagation(); close(); } }, true);
+      // ロゴがメニューを開くボタンだと分かるように
+      document.querySelectorAll('a.topnav-brand').forEach(a => { a.setAttribute('aria-haspopup', 'dialog'); a.setAttribute('aria-controls', 'toolmenu'); a.title = 'ツールの一覧を開く'; });
+      window.openToolMenu = open;
+    })();
+  </script>
+  <!-- /shared:header -->
+
+  <!-- 細い見出し -->
+  <header class="app-title">
+    <div class="app-title-text">
+      <h1>GIFアニメメーカー</h1>
+      <p title="画像を並べてGIFアニメを作れます。Discord の絵文字・Twitch のエモートの大きさと容量に合わせて自動で軽くします。画像はどこにも送りません。">画像を並べてGIFアニメを作れます。Discord の絵文字・Twitch のエモートの大きさと容量に合わせて自動で軽くします。画像はどこにも送りません。</p>
+    </div>
+  </header>
+
+  <div class="workspace gf">
+
+    <div class="settings">
+      <div class="panel">
+        <div class="panel-body">
+          <div class="panel-title"><span class="sec-icon">🎯</span>使い道</div>
+          <div class="opt">
+            <div class="seg wrap" id="goal">
+              <button type="button" data-v="free">自由</button>
+              <button type="button" data-v="discord">Discord 絵文字</button>
+              <button type="button" data-v="twitch">Twitch エモート</button>
+              <button type="button" data-v="slack">Slack 絵文字</button>
+              <button type="button" data-v="sns">SNS・Discord に貼る</button>
+            </div>
+            <p class="goal-note" id="goal-note"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-body">
+          <div class="panel-title"><span class="sec-icon">📐</span>大きさ</div>
+          <div class="opt">
+            <div class="opt-row">
+              <input type="number" id="w" min="1" max="1920" aria-label="幅"> × <input type="number" id="h" min="1" max="1920" aria-label="高さ"> px
+            </div>
+            <label class="toggle"><input type="checkbox" id="keep"><span class="sw"></span>1 コマ目の縦横の比のまま</label>
+            <div class="seg" id="fit">
+              <button type="button" data-v="contain">全部入れる</button>
+              <button type="button" data-v="cover">はみ出しを切る</button>
+              <button type="button" data-v="stretch">伸ばす</button>
+            </div>
+            <label class="toggle"><input type="checkbox" id="bg-on"><span class="sw"></span>後ろを色で塗る（透明にしない）</label>
+            <div class="opt-row" id="bg-row">
+              <span class="field-label">後ろの色</span>
+              <input type="color" id="bg" value="#ffffff" aria-label="後ろの色">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-body">
+          <div class="panel-title"><span class="sec-icon">⏱</span>動き</div>
+          <div class="opt">
+            <div class="opt-row">
+              <label class="field-label" for="delay">1 コマの時間</label>
+              <input type="range" id="delay" min="20" max="1000" step="10">
+              <span class="v" id="delay-v"></span>
+            </div>
+            <div class="seg" id="loop">
+              <button type="button" data-v="0">ずっとくり返す</button>
+              <button type="button" data-v="1">1 回だけ</button>
+              <button type="button" data-v="3">3 回</button>
+            </div>
+            <label class="toggle"><input type="checkbox" id="pingpong"><span class="sw"></span>行って戻る（最後まで行ったら逆に戻る）</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-body">
+          <div class="panel-title"><span class="sec-icon">🎨</span>色・容量</div>
+          <div class="opt">
+            <div class="seg" id="colors">
+              <button type="button" data-v="256">256 色</button>
+              <button type="button" data-v="128">128</button>
+              <button type="button" data-v="64">64</button>
+              <button type="button" data-v="32">32</button>
+            </div>
+            <label class="toggle" title="色の境めを点で混ぜて、なめらかに見せます。容量は大きくなります"><input type="checkbox" id="dither"><span class="sw"></span>ディザ（グラデーションをなめらかに）</label>
+            <div class="opt-row">
+              <label class="field-label" for="limit">容量の上限</label>
+              <input type="number" id="limit" min="0" max="51200" step="1"> KB
+            </div>
+            <label class="toggle"><input type="checkbox" id="auto"><span class="sw"></span>上限に収まるように自動で軽くする</label>
+            <p class="goal-note">自動のときは、ディザを切る → 色を減らす → コマを間引く → 小さくする、の順に試します。上限を 0 にすると、上限なしです。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-body">
+          <div class="panel-title"><span class="sec-icon">💾</span>作る・保存</div>
+          <div class="opt">
+            <button class="btn btn-primary" type="button" id="make" disabled>🎞 GIF を作る</button>
+            <div class="busy-bar" id="busy" hidden><i></i></div>
+            <div class="opt-row">
+              <label class="field-label" for="name">ファイル名</label>
+              <input type="text" id="name" spellcheck="false" style="flex:1;min-width:120px">
+            </div>
+            <button class="btn" type="button" id="save" disabled>⬇ GIF を保存</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="main">
+      <div class="gf-head">
+        <button class="icon-btn" type="button" id="play" title="止める・動かす" style="width:auto;padding:0 8px" disabled>⏸ 止める</button>
+        <span class="info" id="pos"></span>
+        <span class="sp"></span>
+        <span class="info" id="info"></span>
+      </div>
+      <div class="gf-views">
+        <div class="gf-view">
+          <h3>見本（色を減らす前）<span class="sp"></span><span id="size-now"></span></h3>
+          <div class="gf-box"><canvas id="pv" hidden></canvas><div class="empty" id="pv-empty">画像を足すと、ここで動きます</div></div>
+        </div>
+        <div class="gf-view" id="res-view">
+          <h3>できあがった GIF</h3>
+          <div class="gf-box"><img id="res" alt="できあがった GIF" hidden><div class="empty" id="res-empty">「🎞 GIF を作る」を押すと、ここに出ます</div></div>
+          <div class="gf-result-info" id="res-info"></div>
+        </div>
+      </div>
+      <div class="gf-frames-head">
+        <span>🎞 コマ（<span id="count">0</span>）</span>
+        <span class="sp"></span>
+        <button class="icon-btn" type="button" id="add" style="width:auto;padding:0 8px">＋ 画像を足す</button>
+        <button class="icon-btn" type="button" id="sort" style="width:auto;padding:0 8px" title="ファイル名の順に並べ直す" disabled>名前順</button>
+        <button class="icon-btn" type="button" id="rev" style="width:auto;padding:0 8px" disabled>逆順</button>
+        <button class="icon-btn" type="button" id="clear" style="width:auto;padding:0 8px" disabled>全部消す</button>
+      </div>
+      <div class="gf-frames" id="frames"></div>
+      <input type="file" id="file" accept="image/*" multiple hidden>
+    </div>
+  </div>
+
+  <!-- Guide -->
+  <section class="guide">
+    <details class="sec">
+      <summary><span class="sec-icon">🔍</span>使い方</summary>
+      <div class="panel-body">
+        <ol class="steps">
+          <li>「<b>＋ 画像を足す</b>」で、コマにする画像をまとめて選びます（落とす・Ctrl+V の貼り付けでも足せます）。GIF やアニメーションする WebP は、コマに分けて読み込みます。</li>
+          <li>コマはドラッグで並べ替えられます。コマごとの時間を変えたいときは、そのコマの「ms」に入れます（空なら全体と同じ）。</li>
+          <li>「<b>使い道</b>」を選ぶと、大きさと容量の上限が決まります。</li>
+          <li>「<b>🎞 GIF を作る</b>」を押して、右の「できあがった GIF」で確かめてから「<b>⬇ GIF を保存</b>」。</li>
+        </ol>
+      </div>
+    </details>
+    <details class="sec">
+      <summary><span class="sec-icon">💡</span>ヒント・注意点</summary>
+      <div class="panel-body">
+        <ul class="notes">
+          <li>使い道の大きさ・容量は目安です（Discord 絵文字 128×128・256KB、Twitch エモート 112×112・1MB、Slack 絵文字 128×128・128KB）。決まりが変わることがあるので、上げるときの案内も見てください。</li>
+          <li>GIF は 256 色までで、半分だけ透けるところは作れません。ふちがギザギザになるときは「後ろを色で塗る」で、貼る場所の背景の色にすると、きれいに見えます。</li>
+          <li>容量を小さくしたいときは、色を減らす・ディザを切る・コマを減らす・小さくする、が効きます。前のコマと同じところは、自動で書かないようにしています。</li>
+          <li>表情差分などは「PSD レイヤー書き出し」でまとめて PNG にしてから足すと早いです。</li>
+          <li>画像はこのブラウザの中だけで使い、どこにも送りません。</li>
+        </ul>
+      </div>
+    </details>
+  </section>
+
+  <!-- AdSense -->
+  <div class="ad-wrap" style="max-width:1400px; margin:0 auto 32px; padding:0 24px;">
+    <!-- どんまうんど -->
+    <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4863572964771965" data-ad-slot="7669813635"
+      data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script>
+  </div>
+
+
+  <!-- Footer -->
+  <!-- shared:footer root="../" -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a class="footer-logo" href="https://donnma.com/" target="_blank" rel="noopener"><img src="../image/logo.webp?v=20260929" alt="どんまうんど" width="720" height="182"></a>
+        <div class="footer-copy">
+          <span>© 2020-2026 <a href="https://donnma.com/" target="_blank" rel="noopener">donnma.com</a></span>
+          <span>どんま / <a href="https://twitter.com/donnma777" target="_blank" rel="noopener">@donnma777</a></span>
+          <span><a href="../terms/">利用規約</a></span>
+        </div>
+      </div>
+      <nav class="footer-menu" aria-label="donnma.com のメニュー">
+        <a href="https://donnma.com/blog/" target="_blank" rel="noopener">BLOG</a>
+        <a href="https://donnma.com/profile/" target="_blank" rel="noopener">PROFILE</a>
+        <a href="https://donnma.com/link/" target="_blank" rel="noopener">LINK</a>
+        <a href="https://donnma.com/form/" target="_blank" rel="noopener">FORM</a>
+        <a href="https://donnma.com/policy/" target="_blank" rel="noopener">POLICY</a>
+      </nav>
+    </div>
+  </footer>
+  <!-- /shared:footer -->
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="../common/ask.js?v=20260929a"></script>
+  <script src="../common/handoff.js?v=20261217"></script>
+  <script>
+    (() => {
+      'use strict';
+      const $ = id => document.getElementById(id);
+      const toast = msg => { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2600); };
+      const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+      const OPT_KEY = 'donnma-gif';
+      const ENC = 'gif-enc.js?v=20261217';
+      const MAX_FRAMES = 300, MAX_SIDE = 1000, SRC_SIDE = 1920, MAX_PIXELS = 120e6;
+
+      // ── 使い道（大きさ・容量の目安） ──
+      const GOALS = {
+        free: { note: '大きさ・容量を自由に決めます。' },
+        discord: { w: 128, h: 128, limit: 256, note: 'Discord のサーバー絵文字：<b>128×128・256KB まで</b>' },
+        twitch: { w: 112, h: 112, limit: 1024, note: 'Twitch のアニメーションエモート：<b>112×112・1MB まで</b>' },
+        slack: { w: 128, h: 128, limit: 128, note: 'Slack のカスタム絵文字：<b>128×128・128KB まで</b>' },
+        sns: { long: 480, limit: 10240, note: 'X・Discord などに貼る GIF：<b>長い辺 480px・10MB まで</b>' },
+      };
+      const DEF = { goal: 'free', w: 320, h: 320, keep: true, fit: 'contain', bgOn: false, bg: '#ffffff', delay: 100, loop: 0, pingpong: false, colors: 256, dither: false, limit: 0, auto: true, name: '' };
+      let O = { ...DEF };
+      try { O = { ...DEF, ...JSON.parse(localStorage.getItem(OPT_KEY) || '{}') }; } catch (e) { }
+      if (!GOALS[O.goal]) O.goal = 'free';
+      const saveOpt = () => { try { localStorage.setItem(OPT_KEY, JSON.stringify({ ...O, name: '' })); } catch (e) { } };
+
+      // ── コマ ──
+      let F = [], seqId = 0;
+      const ratio = () => F.length ? F[0].src.width / F[0].src.height : 1;
+
+      function toCanvas(img, w, h) {
+        const s = Math.min(1, SRC_SIDE / Math.max(w, h));
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(w * s)); c.height = Math.max(1, Math.round(h * s));
+        const g = c.getContext('2d');
+        g.imageSmoothingQuality = 'high';
+        g.drawImage(img, 0, 0, c.width, c.height);
+        return c;
+      }
+      // GIF・アニメーションする WebP／PNG は、ImageDecoder があればコマに分ける
+      async function decodeFile(f) {
+        if (window.ImageDecoder && /gif|webp|png|avif/.test(f.type)) {
+          try {
+            const dec = new ImageDecoder({ data: await f.arrayBuffer(), type: f.type });
+            await dec.tracks.ready;
+            await dec.completed;
+            const tr = dec.tracks.selectedTrack, n = tr ? tr.frameCount : 1;
+            if (n > 1) {
+              const out = [];
+              for (let i = 0; i < n && i < MAX_FRAMES; i++) {
+                const { image } = await dec.decode({ frameIndex: i });
+                out.push({ c: toCanvas(image, image.displayWidth, image.displayHeight), d: image.duration ? clamp(Math.round(image.duration / 10000) * 10, 20, 10000) : null });
+                image.close();
+              }
+              dec.close();
+              return out;
+            }
+            dec.close();
+          } catch (e) { }
+        }
+        const bmp = await createImageBitmap(f);
+        const c = toCanvas(bmp, bmp.width, bmp.height);
+        bmp.close && bmp.close();
+        return [{ c, d: null }];
+      }
+      async function addFiles(list) {
+        const files = [...list].filter(f => f && /^image\//.test(f.type));
+        if (!files.length) { toast('画像のファイルを選んでください'); return; }
+        files.sort((a, b) => (a.name || '').localeCompare(b.name || '', 'ja', { numeric: true }));
+        const first = !F.length;
+        let added = 0, bad = 0, full = false;
+        for (const f of files) {
+          if (F.length >= MAX_FRAMES) { full = true; break; }
+          let fr;
+          try { fr = await decodeFile(f); } catch (e) { bad++; continue; }
+          for (const x of fr) {
+            if (F.length >= MAX_FRAMES) { full = true; break; }
+            F.push({ id: ++seqId, name: f.name || 'image', src: x.c, delay: x.d, th: null });
+            added++;
+          }
+        }
+        if (bad) toast(`${bad} 個のファイルを読み込めませんでした`);
+        if (full) toast(`コマは ${MAX_FRAMES} までです`);
+        if (!added) return;
+        if (first) {
+          if (!$('name').value) $('name').value = (F[0].name.replace(/\.[^.]+$/, '') || 'anime');
+          if (O.goal === 'free') {
+            const s = Math.min(1, 480 / Math.max(F[0].src.width, F[0].src.height));
+            O.w = Math.max(1, Math.round(F[0].src.width * s)); O.h = Math.max(1, Math.round(F[0].src.height * s));
+          } else applyGoal(O.goal);
+          paint();
+        }
+        changed();
+        if (!first) toast(`${added} コマ足しました`);
+      }
+
+      // ── 1 コマを、決めた大きさに描く ──
+      function render(f, w, h) {
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        const g = c.getContext('2d');
+        g.imageSmoothingQuality = 'high';
+        if (O.bgOn) { g.fillStyle = O.bg; g.fillRect(0, 0, w, h); }
+        const sw = f.src.width, sh = f.src.height;
+        if (O.fit === 'stretch') g.drawImage(f.src, 0, 0, w, h);
+        else {
+          const s = O.fit === 'cover' ? Math.max(w / sw, h / sh) : Math.min(w / sw, h / sh);
+          const dw = sw * s, dh = sh * s;
+          g.drawImage(f.src, (w - dw) / 2, (h - dh) / 2, dw, dh);
+        }
+        return c;
+      }
+      let cache = new Map();
+      const cacheKey = (f, w, h) => `${f.id}|${w}|${h}`;
+      function rendered(f, w, h) {
+        const k = cacheKey(f, w, h);
+        let c = cache.get(k);
+        if (!c) {
+          c = render(f, w, h);
+          // 見本で使う大きさだけ覚えておく（大きいときは覚えない）
+          if (w * h * F.length < 40e6) cache.set(k, c);
+        }
+        return c;
+      }
+      const size = () => [clamp(Math.round(O.w) || 1, 1, MAX_SIDE), clamp(Math.round(O.h) || 1, 1, MAX_SIDE)];
+      // 再生の順番（行って戻るときは、最後から 2 つ目まで逆に）
+      function sequence() {
+        const s = F.slice();
+        if (O.pingpong && F.length > 2) s.push(...F.slice(1, -1).reverse());
+        return s;
+      }
+      const delayOf = f => f.delay || O.delay;
+
+      // ── 見本を動かす ──
+      let playing = true, pi = 0, timer = 0, nowCard = null;
+      const pv = $('pv');
+      function fitShow(el, w, h, box) {
+        const bw = box.clientWidth - 24, bh = box.clientHeight - 24;
+        const s = Math.max(0.05, Math.min(bw / w, bh / h, 4));
+        el.style.width = Math.round(w * s) + 'px'; el.style.height = Math.round(h * s) + 'px';
+        el.classList.toggle('pixel', s >= 2);
+      }
+      function drawPv() {
+        const seq = sequence();
+        if (!seq.length) return;
+        pi %= seq.length;
+        const [w, h] = size();
+        if (pv.width !== w || pv.height !== h) { pv.width = w; pv.height = h; }
+        const g = pv.getContext('2d');
+        g.clearRect(0, 0, w, h);
+        g.drawImage(rendered(seq[pi], w, h), 0, 0);
+        fitShow(pv, w, h, pv.parentElement);
+        $('pos').textContent = `${pi + 1} / ${seq.length}`;
+        const card = $('frames').querySelector(`[data-id="${seq[pi].id}"]`);
+        if (nowCard !== card) { if (nowCard) nowCard.classList.remove('now'); if (card) card.classList.add('now'); nowCard = card; }
+      }
+      function tick() {
+        clearTimeout(timer);
+        const seq = sequence();
+        if (!seq.length) return;
+        drawPv();
+        if (!playing) return;
+        const d = delayOf(seq[pi % seq.length]);
+        pi = (pi + 1) % seq.length;
+        timer = setTimeout(tick, Math.max(20, d));
+      }
+      $('play').addEventListener('click', () => {
+        playing = !playing;
+        $('play').textContent = playing ? '⏸ 止める' : '▶ 動かす';
+        if (playing) tick(); else clearTimeout(timer);
+      });
+
+      // ── コマの並び ──
+      function thumb(f) {
+        if (f.th) return f.th;
+        const s = Math.min(1, 104 / Math.max(f.src.width, f.src.height));
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(f.src.width * s)); c.height = Math.max(1, Math.round(f.src.height * s));
+        c.getContext('2d').drawImage(f.src, 0, 0, c.width, c.height);
+        return f.th = c;
+      }
+      function drawFrames() {
+        const box = $('frames');
+        box.textContent = '';
+        nowCard = null;
+        if (!F.length) {
+          const d = document.createElement('div');
+          d.className = 'gf-drop'; d.id = 'drop'; d.tabIndex = 0; d.setAttribute('role', 'button');
+          d.innerHTML = '<div><b>画像を足す</b>ここに落とす・貼り付ける（Ctrl+V）・押して選ぶ<br><span style="font-size:12px">何枚でもまとめて選べます。GIF・アニメーションする WebP はコマに分けます</span></div>';
+          box.appendChild(d);
+          return;
+        }
+        F.forEach((f, i) => {
+          const el = document.createElement('div');
+          el.className = 'gf-frame'; el.draggable = true; el.dataset.id = f.id;
+          el.innerHTML = `<div class="th"></div><span class="no">${i + 1}</span>
+            <label class="dl"><input type="number" min="20" max="10000" step="10" placeholder="${O.delay}" value="${f.delay || ''}" data-delay aria-label="${i + 1} コマ目の時間（ミリ秒）">ms</label>
+            <div class="acts"><button type="button" data-a="l" title="前へ" ${i ? '' : 'disabled'}>◀</button><button type="button" data-a="r" title="後ろへ" ${i < F.length - 1 ? '' : 'disabled'}>▶</button><button type="button" data-a="dup" title="複製">⧉</button><button type="button" data-a="del" title="消す">✕</button></div>`;
+          el.querySelector('.th').appendChild(thumb(f));
+          el.title = f.name;
+          box.appendChild(el);
+        });
+      }
+      const idx = el => F.findIndex(f => f.id === +el.dataset.id);
+      $('frames').addEventListener('click', e => {
+        if (e.target.closest('#drop')) { $('file').click(); return; }
+        const b = e.target.closest('[data-a]');
+        if (!b) {
+          // コマを押すと、見本をそのコマで止める
+          const card = e.target.closest('.gf-frame');
+          if (card && !e.target.closest('input')) {
+            const seq = sequence(), at = seq.findIndex(f => f.id === +card.dataset.id);
+            if (at >= 0) { playing = false; $('play').textContent = '▶ 動かす'; clearTimeout(timer); pi = at; drawPv(); }
+          }
+          return;
+        }
+        const i = idx(b.closest('.gf-frame')), a = b.dataset.a;
+        if (i < 0) return;
+        if (a === 'l' && i > 0) [F[i - 1], F[i]] = [F[i], F[i - 1]];
+        else if (a === 'r' && i < F.length - 1) [F[i + 1], F[i]] = [F[i], F[i + 1]];
+        else if (a === 'dup') { if (F.length >= MAX_FRAMES) { toast(`コマは ${MAX_FRAMES} までです`); return; } F.splice(i + 1, 0, { ...F[i], id: ++seqId, th: F[i].th }); }
+        else if (a === 'del') F.splice(i, 1);
+        changed();
+      });
+      $('frames').addEventListener('keydown', e => { if (e.target.id === 'drop' && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); $('file').click(); } });
+      $('frames').addEventListener('change', e => {
+        if (!e.target.matches('[data-delay]')) return;
+        const i = idx(e.target.closest('.gf-frame'));
+        if (i < 0) return;
+        const v = Math.round(+e.target.value);
+        F[i].delay = v ? clamp(Math.round(v / 10) * 10, 20, 10000) : null;
+        e.target.value = F[i].delay || '';
+        changed(false);
+      });
+      // ドラッグで並べ替え・ファイルを落として足す
+      let dragId = null;
+      const clearMarks = () => $('frames').querySelectorAll('.drop-before,.drop-after').forEach(x => x.classList.remove('drop-before', 'drop-after'));
+      const hasFiles = e => [...(e.dataTransfer && e.dataTransfer.types || [])].includes('Files');
+      $('frames').addEventListener('dragstart', e => {
+        const card = e.target.closest('.gf-frame');
+        if (!card) return;
+        dragId = +card.dataset.id; card.classList.add('drag');
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', String(dragId));
+      });
+      $('frames').addEventListener('dragend', () => { dragId = null; clearMarks(); $('frames').querySelectorAll('.drag').forEach(x => x.classList.remove('drag')); });
+      $('frames').addEventListener('dragover', e => {
+        if (hasFiles(e)) { e.preventDefault(); $('frames').classList.add('over'); return; }
+        if (dragId == null) return;
+        e.preventDefault();
+        clearMarks();
+        const card = e.target.closest('.gf-frame');
+        if (card && +card.dataset.id !== dragId) {
+          const r = card.getBoundingClientRect();
+          card.classList.add(e.clientX < r.left + r.width / 2 ? 'drop-before' : 'drop-after');
+        }
+      });
+      $('frames').addEventListener('dragleave', e => { if (!$('frames').contains(e.relatedTarget)) { $('frames').classList.remove('over'); clearMarks(); } });
+      $('frames').addEventListener('drop', e => {
+        $('frames').classList.remove('over');
+        if (hasFiles(e)) { e.preventDefault(); addFiles(e.dataTransfer.files); return; }
+        if (dragId == null) return;
+        e.preventDefault();
+        const card = e.target.closest('.gf-frame');
+        const from = F.findIndex(f => f.id === dragId);
+        clearMarks();
+        if (!card || from < 0 || +card.dataset.id === dragId) return;
+        const r = card.getBoundingClientRect(), after = e.clientX >= r.left + r.width / 2;
+        const [m] = F.splice(from, 1);
+        let to = F.findIndex(f => f.id === +card.dataset.id) + (after ? 1 : 0);
+        F.splice(to, 0, m);
+        changed();
+      });
+      // 見本のところに落としても足す
+      document.querySelector('.gf-views').addEventListener('dragover', e => { if (hasFiles(e)) e.preventDefault(); });
+      document.querySelector('.gf-views').addEventListener('drop', e => { if (!hasFiles(e)) return; e.preventDefault(); addFiles(e.dataTransfer.files); });
+      $('add').addEventListener('click', () => $('file').click());
+      $('file').addEventListener('change', () => { addFiles($('file').files); $('file').value = ''; });
+      addEventListener('paste', e => {
+        const a = document.activeElement;
+        if (a && a.matches('input[type=text], input[type=number], textarea')) return;
+        const fs = [...(e.clipboardData && e.clipboardData.files || [])].filter(f => /^image\//.test(f.type));
+        if (fs.length) { e.preventDefault(); addFiles(fs); }
+      });
+      $('sort').addEventListener('click', () => { F.sort((a, b) => a.name.localeCompare(b.name, 'ja', { numeric: true }) || a.id - b.id); changed(); });
+      $('rev').addEventListener('click', () => { F.reverse(); changed(); });
+      $('clear').addEventListener('click', async () => {
+        if (!F.length) return;
+        if (!await window.DonnmaAsk.ask('コマを全部消しますか？', { yes: '消す' })) return;
+        F = []; cache.clear(); changed();
+      });
+
+      // ── 設定 ──
+      function applyGoal(g) {
+        O.goal = g;
+        const G = GOALS[g];
+        if (G.w) { O.w = G.w; O.h = G.h; O.keep = false; }
+        if (G.long) {
+          O.keep = true;
+          const r = ratio();
+          if (r >= 1) { O.w = G.long; O.h = Math.max(1, Math.round(G.long / r)); } else { O.h = G.long; O.w = Math.max(1, Math.round(G.long * r)); }
+        }
+        if (G.limit != null) { O.limit = G.limit; O.auto = true; }
+      }
+      const segPaint = (id, v) => $(id).querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === String(v))));
+      function paint() {
+        segPaint('goal', O.goal); segPaint('fit', O.fit); segPaint('loop', O.loop); segPaint('colors', O.colors);
+        $('goal-note').innerHTML = GOALS[O.goal].note;
+        $('w').value = O.w; $('h').value = O.h; $('keep').checked = O.keep;
+        $('bg-on').checked = O.bgOn; $('bg').value = O.bg; $('bg-row').hidden = !O.bgOn;
+        $('delay').value = O.delay; $('delay-v').textContent = `${O.delay}ms`;
+        $('pingpong').checked = O.pingpong; $('dither').checked = O.dither;
+        $('limit').value = O.limit; $('auto').checked = O.auto;
+      }
+      const set = (patch, rerender = true) => { Object.assign(O, patch); saveOpt(); paint(); if (rerender) cache.clear(); changed(false); };
+      $('goal').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; applyGoal(b.dataset.v); set({}); });
+      $('fit').addEventListener('click', e => { const b = e.target.closest('button'); if (b) set({ fit: b.dataset.v }); });
+      $('loop').addEventListener('click', e => { const b = e.target.closest('button'); if (b) set({ loop: +b.dataset.v }, false); });
+      $('colors').addEventListener('click', e => { const b = e.target.closest('button'); if (b) set({ colors: +b.dataset.v }, false); });
+      $('w').addEventListener('change', () => { const w = clamp(Math.round(+$('w').value) || 1, 1, MAX_SIDE); set({ w, h: O.keep ? Math.max(1, Math.round(w / ratio())) : O.h, goal: 'free' }); });
+      $('h').addEventListener('change', () => { const h = clamp(Math.round(+$('h').value) || 1, 1, MAX_SIDE); set({ h, w: O.keep ? Math.max(1, Math.round(h * ratio())) : O.w, goal: 'free' }); });
+      $('keep').addEventListener('change', () => { const keep = $('keep').checked; set(keep ? { keep, h: Math.max(1, Math.round(O.w / ratio())) } : { keep }); });
+      $('bg-on').addEventListener('change', () => set({ bgOn: $('bg-on').checked }));
+      $('bg').addEventListener('input', () => set({ bg: $('bg').value }));
+      $('delay').addEventListener('input', () => set({ delay: +$('delay').value }, false));
+      $('pingpong').addEventListener('change', () => set({ pingpong: $('pingpong').checked }, false));
+      $('dither').addEventListener('change', () => set({ dither: $('dither').checked }, false));
+      $('limit').addEventListener('change', () => set({ limit: clamp(Math.round(+$('limit').value) || 0, 0, 51200) }, false));
+      $('auto').addEventListener('change', () => set({ auto: $('auto').checked }, false));
+
+      // 何か変わったら：並びを描き直し、できあがりを「古い」にする
+      function changed(redraw = true) {
+        if (redraw) drawFrames();
+        const n = F.length;
+        $('count').textContent = n;
+        ['make', 'play'].forEach(id => $(id).disabled = !n);
+        ['sort', 'rev', 'clear'].forEach(id => $(id).disabled = n < 2 && id !== 'clear' || !n);
+        $('pv').hidden = !n; $('pv-empty').hidden = !!n;
+        const [w, h] = size();
+        $('size-now').textContent = n ? `${w} × ${h}` : '';
+        const seq = sequence();
+        const total = seq.reduce((s, f) => s + delayOf(f), 0);
+        $('info').textContent = n ? `${seq.length} コマ・全部で ${(total / 1000).toFixed(2)} 秒` : '';
+        if (!n) {
+          $('pos').textContent = ''; clearTimeout(timer);
+          // コマがなくなったら、できあがりも片づける
+          if (result) { result = null; $('res').hidden = true; $('res').removeAttribute('src'); $('res-empty').hidden = false; $('res-info').textContent = ''; $('save').disabled = true; $('res-view').classList.remove('gf-stale'); }
+        }
+        if (result) { $('res-view').classList.add('gf-stale'); $('res-info').innerHTML = '設定やコマが変わりました。もう一度「🎞 GIF を作る」を押してください。' + resultText(result, true); }
+        if (n && playing) { pi %= seq.length; tick(); } else if (n) drawPv();
+      }
+
+      // ── GIF を作る（gif-enc.js を Worker で） ──
+      let worker = null, jobN = 0;
+      const jobs = new Map();
+      function encodeJob(msg, transfer) {
+        if (!worker) {
+          worker = new Worker(ENC);
+          worker.onmessage = e => { const j = jobs.get(e.data.id); if (j) { jobs.delete(e.data.id); j(e.data); } };
+          worker.onerror = e => { jobs.forEach(j => j({ error: e.message || 'Worker のエラー' })); jobs.clear(); worker = null; };
+        }
+        return new Promise(r => { const id = ++jobN; jobs.set(id, r); worker.postMessage({ ...msg, id }, transfer); });
+      }
+      async function encodeWith(t) {
+        const [w0, h0] = size();
+        const w = Math.max(1, Math.round(w0 * t.scale)), h = Math.max(1, Math.round(h0 * t.scale));
+        // 間引くときは、まとめたコマの時間を足す
+        const seq = sequence(), frames = [], delays = [];
+        for (let i = 0; i < seq.length; i += t.skip) {
+          let d = 0;
+          for (let k = i; k < Math.min(seq.length, i + t.skip); k++) d += delayOf(seq[k]);
+          const c = t.scale === 1 ? rendered(seq[i], w, h) : render(seq[i], w, h);
+          frames.push(c.getContext('2d').getImageData(0, 0, w, h).data.buffer);
+          delays.push(d);
+        }
+        const r = await encodeJob({ w, h, frames, delays, colors: t.colors, dither: t.dither, loop: O.loop }, frames);
+        if (r.error) throw new Error(r.error);
+        return { ...r, w, h, size: r.buf.byteLength };
+      }
+      function tries() {
+        const base = { scale: 1, skip: 1, colors: O.colors, dither: O.dither };
+        if (!O.auto || !O.limit) return [base];
+        const list = [base];
+        const cs = [256, 128, 64, 32, 16].filter(c => c <= O.colors);
+        for (const scale of [1, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4]) for (const skip of [1, 2, 3]) {
+          if (sequence().length / skip < 2 && skip > 1) continue;
+          for (const colors of cs) {
+            if (colors < 32 && !(scale === 0.4 && skip === 3)) continue;
+            list.push({ scale, skip, colors, dither: false });
+          }
+        }
+        // 同じ組み合わせは 1 回だけ
+        const seen = new Set();
+        return list.filter(t => { const k = JSON.stringify(t); if (seen.has(k)) return false; seen.add(k); return true; });
+      }
+      let result = null, url = '', busy = false, stop = false;
+      const kb = b => b >= 1024 * 1024 ? (b / 1024 / 1024).toFixed(2) + ' MB' : (b / 1024).toFixed(1) + ' KB';
+      function resultText(r, stale) {
+        if (stale) return '';
+        const lim = r.limit;
+        let s = `<b>${kb(r.size)}</b>・${r.w} × ${r.h}・${r.frames} コマ・${r.colors} 色`;
+        const ch = [];
+        if (r.base.dither && !r.t.dither) ch.push('ディザを切った');
+        if (r.t.colors < r.base.colors) ch.push(`${r.t.colors} 色にした`);
+        if (r.t.skip > 1) ch.push(`コマを 1/${r.t.skip} に間引いた`);
+        if (r.t.scale < 1) ch.push(`${Math.round(r.t.scale * 100)}% に小さくした`);
+        if (ch.length) s += `<br>軽くするために：${ch.join('・')}`;
+        if (lim) s += r.size <= lim * 1024 ? `<br><span class="ok">✓ 上限 ${kb(lim * 1024)} 以内です</span>` : `<br><span class="ng">⚠ 上限 ${kb(lim * 1024)} に収まりませんでした。${O.auto ? 'コマを減らすか、小さくしてください。' : '「上限に収まるように自動で軽くする」をオンにしてください。'}</span>`;
+        return s;
+      }
+      async function make() {
+        if (busy) { stop = true; return; }
+        if (!F.length) return;
+        const [w, h] = size();
+        if (w * h * sequence().length > MAX_PIXELS) { toast('大きすぎます。大きさを小さくするか、コマを減らしてください'); return; }
+        busy = true; stop = false;
+        $('make').textContent = '■ やめる';
+        $('busy').hidden = false; const bar = $('busy').querySelector('i'); bar.style.width = '0';
+        const list = tries(), lim = O.auto && O.limit ? O.limit * 1024 : 0;
+        let best = null;
+        try {
+          for (let i = 0; i < list.length; i++) {
+            if (stop) break;
+            bar.style.width = Math.round((i + 1) / list.length * 100) + '%';
+            $('make').textContent = list.length > 1 ? `■ やめる（${i + 1} 回目を試しています）` : '■ やめる';
+            const r = await encodeWith(list[i]);
+            r.t = list[i];
+            if (!best || r.size < best.size || (lim && r.size <= lim)) best = r;
+            if (!lim || r.size <= lim) break;
+          }
+        } catch (e) {
+          toast('GIF を作れませんでした：' + e.message);
+          best = null;
+        }
+        busy = false;
+        $('make').textContent = '🎞 GIF を作る';
+        $('busy').hidden = true;
+        if (!best) return;
+        if (stop) toast('途中でやめました。いちばん軽かったものを出しています');
+        best.base = { colors: O.colors, dither: O.dither };
+        best.limit = O.limit;
+        result = best;
+        if (url) URL.revokeObjectURL(url);
+        url = URL.createObjectURL(new Blob([best.buf], { type: 'image/gif' }));
+        const img = $('res');
+        img.src = url; img.hidden = false; $('res-empty').hidden = true;
+        fitShow(img, best.w, best.h, img.parentElement);
+        $('res-view').classList.remove('gf-stale');
+        $('res-info').innerHTML = resultText(best);
+        $('save').disabled = false;
+      }
+      $('make').addEventListener('click', make);
+      $('save').addEventListener('click', () => {
+        if (!result) return;
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = ($('name').value.trim() || 'anime').replace(/[\\/:*?"<>|]+/g, '_') + '.gif';
+        a.click();
+        toast('保存しました');
+      });
+      new ResizeObserver(() => {
+        if (F.length) drawPv();
+        if (result) fitShow($('res'), result.w, result.h, $('res').parentElement);
+      }).observe(document.querySelector('.gf-views'));
+
+      paint();
+      changed();
+      // ほかのツールから渡された画像
+      if (window.DonnmaHandoff) DonnmaHandoff.receive().then(f => { if (f) addFiles([f]); });
+    })();
+  </script>
+
+</body>
+
+</html>
