@@ -1,0 +1,2711 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ビンゴカードメーカー | どんまうんど-Tools</title>
+  <link rel="icon" href="../favicon.ico">
+  <meta name="description"
+    content="数字・言葉のビンゴカードを作って印刷・スマホで配れる無料ツール。抽選は OBS の配信画面にも出せます。カードの番号で当たりを確かめられ、配信あるあるビンゴのような言葉のビンゴも作れます。">
+  <link rel="canonical" href="https://donnma.com/tool/bingo/">
+  <meta property="og:title" content="ビンゴカードメーカー | どんまうんど-Tools">
+  <meta property="og:description" content="数字・言葉のビンゴカードを作って、印刷・スマホで配れます。抽選は OBS にも出せて、当たりはカードの番号で確かめられます。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://donnma.com/tool/bingo/">
+  <meta property="og:site_name" content="どんまうんど-Tools">
+  <meta property="og:image" content="https://donnma.com/tool/image/ogp-bingo.jpg?v=20261217a">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="ビンゴカードメーカー">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@donnma777">
+  <meta name="twitter:image:alt" content="ビンゴカードメーカー">
+  <link rel="stylesheet" href="bingo.css?v=20261217a">
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-P08Q4F3Q5F"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-P08Q4F3Q5F');
+  </script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4863572964771965"
+    crossorigin="anonymous"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Shippori+Mincho+B1:wght@500;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* donnma.com と同じ配色（プラム × ピンク） */
+    :root {
+      --bg: #250e1c;
+      --bg-deep: #1a0a14;
+      --surface: #2e1224;
+      --surface-2: #38172c;
+      --border: #46162e;
+      --border-strong: #5e2340;
+      --text: #f6e9ef;
+      --label: #e6cfd9;
+      --muted: #c4a2b3;
+      --accent: #ff85a1;
+      --accent-2: #ffb3c6;
+      --accent-soft: rgba(255, 133, 161, 0.12);
+      --on-accent: #2a1020;
+      --cream: #f6f2e2;
+      --plum-ink: #6e3551;
+      --ok: #7fd8a4;
+      --warn: #ffc46b;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Zen Maru Gothic', 'Hiragino Maru Gothic ProN', 'Meiryo', sans-serif;
+      font-weight: 500;
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    a {
+      color: var(--accent);
+    }
+
+    /* shared:header-footer */
+    /* ── ヘッダー ── */
+    .topnav {
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      background: var(--bg-deep);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .topnav-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .topnav-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: var(--text);
+      text-decoration: none;
+      white-space: nowrap;
+      transition: opacity 0.15s;
+    }
+
+    a.topnav-brand:hover {
+      opacity: 0.8;
+    }
+
+    .topnav-brand img {
+      display: block;
+      height: 26px;
+      width: auto;
+    }
+
+    .topnav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .topnav-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      text-decoration: none;
+      padding: 5px 10px;
+      transition: color 0.15s;
+    }
+
+    .topnav-back:hover {
+      color: var(--accent);
+    }
+
+    /* ツールのメニューがあるページ：ロゴの横に ▾（押すとメニューが開く） */
+    body:has(#toolmenu) a.topnav-brand::after {
+      content: '▾';
+      font-size: 12px;
+      color: var(--muted);
+      margin-left: -4px;
+    }
+
+    /* 「ツール一覧 ▾」はメニューを開くボタン（今はロゴで開く。ページの中に置くとき用に残す） */
+    button.topnav-menu {
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      background: none;
+      border: 0;
+      cursor: pointer;
+    }
+
+    /* ── ツールの一覧（大きなメニュー） ── */
+    html.toolmenu-open {
+      overflow: hidden;
+    }
+
+    .toolmenu {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 64px 20px 20px;
+      background: rgba(10, 4, 8, 0.72);
+      backdrop-filter: blur(3px);
+    }
+
+    .toolmenu[hidden] {
+      display: none;
+    }
+
+    .toolmenu-box {
+      width: min(1180px, 100%);
+      /* メニューの上下の余白（広告のぶんずらすときも）の内側に収める */
+      max-height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface, #2e1224);
+      border: 1px solid var(--border-strong, #5e2340);
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+    }
+
+    .toolmenu-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border, #46162e);
+    }
+
+    .toolmenu-q {
+      flex: 1;
+      min-width: 0;
+      font: inherit;
+      font-size: 14px;
+      color: var(--text, #f6e9ef);
+      background: var(--bg-deep, #1a0a14);
+      border: 1px solid var(--border-strong, #5e2340);
+      border-radius: 10px;
+      padding: 9px 12px;
+    }
+
+    .toolmenu-q:focus {
+      outline: none;
+      border-color: var(--accent, #ff85a1);
+    }
+
+    .toolmenu-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      color: var(--text, #f6e9ef);
+      text-decoration: none;
+      white-space: nowrap;
+      border: 1px solid var(--border-strong, #5e2340);
+      border-radius: 999px;
+      padding: 5px 14px 5px 12px;
+    }
+
+    .toolmenu-top img {
+      height: 20px;
+      width: auto;
+      display: block;
+    }
+
+    .toolmenu-top:hover {
+      border-color: var(--accent, #ff85a1);
+    }
+
+    .toolmenu-close {
+      font: inherit;
+      font-size: 20px;
+      line-height: 1;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong, #5e2340);
+      background: none;
+      color: var(--text, #f6e9ef);
+      cursor: pointer;
+    }
+
+    .toolmenu-close:hover {
+      border-color: var(--accent, #ff85a1);
+    }
+
+    .toolmenu-body {
+      overflow: auto;
+      padding: 6px 16px 18px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 6px 18px;
+      align-items: start;
+    }
+
+    .toolmenu-sec h2 {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted, #c4a2b3);
+      letter-spacing: 0.05em;
+      margin: 12px 4px 6px;
+    }
+
+    .toolmenu-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .toolmenu-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      color: var(--text, #f6e9ef);
+      text-decoration: none;
+    }
+
+    .toolmenu-item[hidden] {
+      display: none;
+    }
+
+    .toolmenu-item svg {
+      width: 20px;
+      height: 20px;
+      flex: none;
+      color: var(--accent, #ff85a1);
+    }
+
+    .toolmenu-item span {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .toolmenu-item b {
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    .toolmenu-item small {
+      font-size: 11px;
+      color: var(--muted, #c4a2b3);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toolmenu-item:hover,
+    .toolmenu-item:focus-visible {
+      background: var(--surface-2, #38172c);
+      outline: none;
+    }
+
+    .toolmenu-item.on {
+      background: var(--accent-soft, rgba(255, 133, 161, 0.12));
+      box-shadow: inset 3px 0 0 var(--accent, #ff85a1);
+    }
+
+    .toolmenu-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 8px;
+      padding: 10px 16px 12px;
+      border-top: 1px solid var(--border, #46162e);
+      background: var(--bg-deep, #1a0a14);
+    }
+
+    .toolmenu-foot a.toolmenu-foot-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 3px 12px 3px 10px;
+      margin-right: 4px;
+    }
+
+    .toolmenu-foot-top img {
+      height: 18px;
+      width: auto;
+      display: block;
+    }
+
+    .toolmenu-foot a {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text, #f6e9ef);
+      text-decoration: none;
+      border: 1px solid var(--border-strong, #5e2340);
+      border-radius: 999px;
+      padding: 4px 12px;
+    }
+
+    .toolmenu-foot a:hover {
+      border-color: var(--accent, #ff85a1);
+      color: var(--accent-2, #ffb3c6);
+    }
+
+    .toolmenu-none {
+      grid-column: 1 / -1;
+      color: var(--muted, #c4a2b3);
+      font-size: 13px;
+      padding: 16px 4px;
+    }
+
+    @media (max-width: 600px) {
+      .toolmenu {
+        padding: 0;
+      }
+
+      .toolmenu-box {
+        max-height: 100%;
+        height: 100%;
+        border-radius: 0;
+      }
+
+      /* スマホ：1行目に「どんまうんど Tools」と ×、2行目に検索欄 */
+      .toolmenu-head {
+        flex-wrap: wrap;
+        justify-content: space-between;
+      }
+
+      .toolmenu-q {
+        order: 3;
+        flex-basis: 100%;
+      }
+    }
+
+    .topnav-site {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      text-decoration: none;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 14px;
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    .topnav-site img {
+      height: 17px;
+      width: auto;
+      display: block;
+    }
+
+    .topnav-site:hover {
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .topnav-site-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    /* ── フッター ── */
+    footer {
+      background: var(--bg-deep);
+      border-top: 1px solid var(--border);
+      padding: 28px 24px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* リンクは下線なし。マウスを乗せるとピンクになる */
+    footer a {
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+
+    footer a:hover {
+      color: var(--accent);
+    }
+
+    .footer-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .footer-brand {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    footer a.footer-logo {
+      transition: opacity 0.15s;
+    }
+
+    footer a.footer-logo:hover {
+      opacity: 0.8;
+    }
+
+    .footer-logo img {
+      display: block;
+      height: 24px;
+      width: auto;
+    }
+
+    .footer-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      line-height: 1.6;
+    }
+
+    /* donnma.com のメニュー */
+    .footer-menu {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 18px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+
+    @media (max-width: 600px) {
+      .topnav {
+        padding: 0 16px;
+      }
+
+      /* スマホでも出す（ロゴ・donnma.com と並ぶように少し詰める） */
+      .topnav-right {
+        gap: 6px;
+      }
+
+      .topnav-back {
+        font-size: 12px;
+        padding: 5px 4px;
+      }
+
+      .topnav-site {
+        font-size: 12px;
+        padding: 4px 11px;
+      }
+
+      .topnav-brand img {
+        height: 22px;
+      }
+
+      .topnav-back,
+      .topnav-site {
+        white-space: nowrap;
+      }
+
+      .footer-inner,
+      .footer-brand {
+        flex-direction: column;
+        text-align: center;
+      }
+
+      .footer-menu {
+        justify-content: center;
+      }
+    }
+
+    /* 幅の狭いスマホ：ヘッダーが1行に収まるように、飾りから省く */
+    @media (max-width: 400px) {
+      .topnav-inner {
+        gap: 8px;
+      }
+
+      .topnav-brand {
+        gap: 6px;
+      }
+
+      .topnav-site {
+        padding: 4px 9px;
+      }
+
+      .topnav-site-dot {
+        display: none;
+      }
+    }
+
+    @media (max-width: 340px) {
+      .topnav-brand > span {
+        display: none;
+      }
+    }
+    /* /shared:header-footer */
+
+    /* shared:apptitle */
+    /* ── 作業するページの細い見出し（大きな見出しの代わり） ──
+       真ん中（タイトルと説明）・右（ページのボタン。あるページだけ）。
+       ツールの一覧は、上のナビの「どんまうんど Tools」か「ツール一覧 ▾」で開く */
+    .app-title {
+      display: grid;
+      grid-template-columns: 1fr minmax(0, auto) 1fr;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 16px;
+      min-height: 52px;
+      background: var(--cream, #f6f2e2) url("../image/pattern.svg?v=20260929") center / 220px 220px repeat;
+      border-bottom: 1px solid var(--border, #46162e);
+    }
+
+    /* 真ん中は、左右の幅に関係なく画面の中央に */
+    .app-title-text {
+      grid-column: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    /* 右のボタン（あるページだけ）。折り返さず、足りないときは真ん中の説明を折り返す */
+    .app-title> :not(.app-title-text) {
+      grid-column: 3;
+      justify-self: end;
+      flex-wrap: nowrap;
+      white-space: nowrap;
+    }
+
+    .app-title h1,
+    .app-title p {
+      background: rgba(246, 242, 226, 0.94);
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .app-title h1 {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: var(--accent, #ff85a1);
+      letter-spacing: 0.04em;
+      line-height: 1.5;
+      padding: 2px 14px;
+      margin: 0;
+      flex: none;
+    }
+
+    .app-title p {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--plum-ink, #6e3551);
+      line-height: 1.6;
+      padding: 3px 12px;
+      margin: 0;
+      min-width: 0;
+      /* 切らずに折り返して全部出す（広い画面では1行） */
+      white-space: normal;
+      border-radius: 14px;
+    }
+
+    .app-title p code {
+      font-family: var(--mono, monospace);
+    }
+
+    /* スマホ：タイトルの下に説明を折り返して全部出す */
+    @media (max-width: 700px) {
+      .app-title {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+        padding: 10px 12px;
+      }
+
+      .app-title-text {
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .app-title p {
+        white-space: normal;
+        text-align: center;
+        border-radius: 12px;
+        padding: 6px 12px;
+        font-size: 12px;
+      }
+
+      .app-title> :not(.app-title-text) {
+        justify-self: auto;
+        align-self: center;
+        flex-wrap: wrap;
+        justify-content: center;
+        white-space: normal;
+      }
+    }
+
+    /* 大きな画面：作業の部分（とナビ）を広げる。設定の欄はそのまま、プレビューや編集欄が大きくなる */
+    @media (min-width: 1600px) {
+
+      body .workspace,
+      body .tn-top,
+      body .rl-top,
+      body .am-top,
+      body .topnav-inner {
+        max-width: 2800px;
+      }
+    }
+    /* /shared:apptitle */
+
+    /* ── Workspace：左に設定、右に見本 ── */
+    .workspace {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 16px 24px 48px;
+      display: grid;
+      grid-template-columns: 420px minmax(0, 1fr);
+      grid-template-areas: "settings main";
+      gap: 24px;
+      align-items: start;
+    }
+
+    .settings {
+      grid-area: settings;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .main {
+      grid-area: main;
+      position: sticky;
+      top: 72px;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+
+    .panel-body {
+      padding: 14px 16px;
+    }
+
+    .panel-title {
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .panel-title .sp {
+      flex: 1;
+    }
+
+    .sec-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: var(--surface-2);
+      font-size: 15px;
+      flex: none;
+    }
+
+    .btn {
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: 8px;
+      padding: 8px 14px;
+      cursor: pointer;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+      border-color: var(--border-strong);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--on-accent);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.1);
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 7px 0;
+      min-width: 0;
+    }
+
+    .field-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--label);
+    }
+
+    .field-note {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    select,
+    input[type=text],
+    input[type=url],
+    input[type=date],
+    input[type=month],
+    input[type=password] {
+      font: inherit;
+      font-size: 13px;
+      color: var(--text);
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 7px 10px;
+      width: 100%;
+      min-width: 0;
+      color-scheme: dark;
+    }
+
+    select:focus,
+    input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    input[type=color] {
+      width: 44px;
+      height: 32px;
+      padding: 2px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: var(--surface-2);
+      cursor: pointer;
+      flex: none;
+    }
+
+    .inline {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .seg {
+      display: flex;
+      gap: 6px;
+    }
+
+    .seg button {
+      flex: 1 1 0;
+      min-width: 0;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--label);
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 7px 4px;
+      cursor: pointer;
+      line-height: 1.3;
+    }
+
+    .seg button small {
+      display: block;
+      font-size: 10px;
+      font-weight: 500;
+      opacity: 0.8;
+    }
+
+    .seg button:hover {
+      border-color: var(--accent);
+    }
+
+    .seg button[aria-pressed="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--on-accent);
+    }
+
+    .themes {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .themes button {
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--label);
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 8px 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-align: left;
+    }
+
+    .themes button i {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      flex: none;
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.15);
+    }
+
+    .themes button[aria-pressed="true"] {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+      color: var(--text);
+    }
+
+    .toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--label);
+      cursor: pointer;
+      padding: 6px 0;
+      position: relative;
+    }
+
+    .toggle input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .toggle .sw {
+      width: 40px;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      position: relative;
+      flex: none;
+      transition: background 0.15s;
+    }
+
+    .toggle .sw::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--muted);
+      transition: transform 0.15s, background 0.15s;
+    }
+
+    .toggle input:checked+.sw {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .toggle input:checked+.sw::after {
+      transform: translateX(18px);
+      background: #fff;
+    }
+
+    .toggle input:focus-visible+.sw {
+      outline: 2px solid var(--accent-2);
+      outline-offset: 2px;
+    }
+
+    /* ── 見本 ── */
+    .main-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .main-head .sp {
+      flex: 1;
+    }
+
+    .main-head select {
+      width: auto;
+    }
+
+    .preview {
+      padding: 14px;
+      background: repeating-conic-gradient(#3a2a33 0 25%, #2a1c24 0 50%) 0 0 / 20px 20px;
+      display: grid;
+      place-items: center;
+    }
+
+    .preview canvas {
+      display: block;
+      max-width: 100%;
+      max-height: 62vh;
+      height: auto;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .save-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      align-items: center;
+    }
+
+    .save-row .size {
+      font-size: 12px;
+      color: var(--muted);
+      margin-right: auto;
+    }
+
+    .obs-sec {
+      padding: 12px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .obs-sec h3 {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .obs-toggles {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0 16px;
+    }
+
+    .url-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      gap: 8px;
+    }
+
+    .url-row input {
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 12px;
+    }
+
+    .warn-note {
+      font-size: 11.5px;
+      color: var(--warn);
+    }
+
+    /* OBS につなぐ */
+    .obs-box {
+      padding: 12px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .obs-head {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 10px;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .obs-state {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--muted);
+    }
+
+    .obs-state.on {
+      background: rgba(127, 216, 164, 0.15);
+      color: #7fd8a4;
+    }
+
+    .obs-row {
+      display: grid;
+      grid-template-columns: 90px minmax(0, 1fr) auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    #obs-linked .obs-row {
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      margin-bottom: 8px;
+    }
+
+    #obs-linked .obs-mode-row {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    #obs-commit.dirty {
+      box-shadow: 0 0 0 3px rgba(255, 196, 107, 0.45);
+    }
+
+    #obs-commit:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    /* ── Guide ── */
+    .guide {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 24px 48px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+    }
+
+    details.sec {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      align-self: start;
+    }
+
+    details.sec>summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 13px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      user-select: none;
+    }
+
+    details.sec>summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.sec>summary::after {
+      content: '';
+      margin-left: auto;
+      width: 8px;
+      height: 8px;
+      border-right: 2px solid var(--muted);
+      border-bottom: 2px solid var(--muted);
+      transform: rotate(45deg);
+      transition: transform 0.2s;
+    }
+
+    details.sec[open]>summary::after {
+      transform: rotate(-135deg);
+    }
+
+    details.sec[open]>summary {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .steps {
+      list-style: none;
+      counter-reset: step;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .steps li {
+      counter-increment: step;
+      position: relative;
+      padding-left: 36px;
+      font-size: 13.5px;
+      color: var(--label);
+    }
+
+    .steps li::before {
+      content: counter(step);
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+
+    .steps b {
+      color: var(--text);
+    }
+
+    .notes {
+      font-size: 12.5px;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-left: 18px;
+    }
+
+    .notes b {
+      color: var(--label);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 28px;
+      transform: translateX(-50%) translateY(20px);
+      background: #fff;
+      color: #111;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 10px 18px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 400;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 1000px) {
+      .workspace {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "main" "settings";
+        padding: 12px 16px 40px;
+      }
+
+      .main {
+        position: static;
+        max-height: none;
+      }
+
+      .guide {
+        padding: 0 16px 40px;
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .hero {
+        padding: 32px 16px 40px;
+      }
+
+      .hero-inner {
+        padding: 20px 18px 22px;
+      }
+
+      .item {
+        grid-template-columns: 62px 72px minmax(0, 1fr) 24px;
+      }
+
+      .obs-toggles {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      /* スマホでは OBS は動かないので、つなぐところは出さない */
+      .obs-box {
+        display: none;
+      }
+
+      .url-row {
+        grid-template-columns: minmax(0, 1fr) auto;
+      }
+
+      .url-row #open {
+        display: none;
+      }
+    }
+  
+
+    .icon-btn {
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      background: none;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      width: 28px;
+      height: 28px;
+      cursor: pointer;
+    }
+
+    .icon-btn:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .icon-btn:disabled {
+      opacity: 0.25;
+      cursor: default;
+      border-color: transparent;
+    }
+
+    .obs-row2 {
+      display: grid;
+      grid-template-columns: 90px minmax(0, 1fr) auto auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    input[type=number] {
+      font: inherit;
+      font-size: 13px;
+      color: var(--text);
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 7px 10px;
+      width: 100%;
+      min-width: 0;
+      color-scheme: dark;
+    }
+
+    #pv-mode button {
+      white-space: nowrap;
+      padding: 6px 10px;
+    }
+
+    #pv-bg {
+      width: auto;
+    }
+
+
+    /* ── ビンゴ ── */
+    .bg-top {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 16px 24px 0;
+    }
+
+    .stage-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .stage-wrap {
+      background-color: #3a3340;
+      background-image: linear-gradient(45deg, #2f2934 25%, transparent 25%), linear-gradient(-45deg, #2f2934 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #2f2934 75%), linear-gradient(-45deg, transparent 75%, #2f2934 75%);
+      background-size: 24px 24px;
+      background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+      position: relative;
+    }
+
+    .stage-wrap.bg-dark {
+      background: #15121a;
+    }
+
+    .stage-wrap.bg-green {
+      background: #00b140;
+    }
+
+    #stage {
+      width: 100%;
+    }
+
+    .stage-wrap:fullscreen {
+      background: #15121a;
+      display: grid;
+      place-items: center;
+    }
+
+    .stage-wrap:fullscreen #stage {
+      width: 100vw;
+      height: 100vh !important;
+    }
+
+    .fs-draw {
+      display: none;
+      position: absolute;
+      right: 24px;
+      bottom: 24px;
+      font-size: 22px !important;
+      padding: 14px 28px !important;
+    }
+
+    .stage-wrap:fullscreen .fs-draw {
+      display: block;
+    }
+
+    .draw-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      padding: 12px 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .draw-bar .sp {
+      flex: 1;
+    }
+
+    .btn-draw {
+      font-size: 17px;
+      padding: 11px 26px;
+    }
+
+    .draw-count {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--label);
+    }
+
+    .draw-bar select {
+      width: auto;
+      font: inherit;
+      font-size: 13px;
+      color: var(--text);
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 6px 8px;
+      color-scheme: dark;
+    }
+
+    .workspace.bg {
+      grid-template-columns: 420px minmax(0, 1fr);
+    }
+
+    .workspace.bg .main {
+      position: static;
+      background: transparent;
+      border: 0;
+      gap: 12px;
+      overflow: visible;
+    }
+
+    @media (max-width: 1000px) {
+      .workspace.bg {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "main" "settings";
+      }
+    }
+
+    textarea.words {
+      width: 100%;
+      min-height: 180px;
+      resize: vertical;
+      font: inherit;
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--text);
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
+    textarea.words:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .warn-box {
+      color: var(--warn);
+      font-size: 13px;
+      font-weight: 700;
+      margin-top: 6px;
+    }
+
+    /* 手で印をつける */
+    .hand {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      max-height: 320px;
+      overflow: auto;
+    }
+
+    .hand button {
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      min-width: 38px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .hand button.on {
+      background: var(--c, var(--accent));
+      border-color: var(--c, var(--accent));
+      color: #fff;
+    }
+
+    .hand.num button {
+      width: 42px;
+      min-width: 0;
+      padding: 6px 0;
+    }
+
+    /* カード */
+    .card-tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .card-tools input[type=number] {
+      width: 90px;
+    }
+
+    .seed {
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 15px;
+      letter-spacing: 0.1em;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 5px 10px;
+    }
+
+    .card-pv {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .card-pv .bc {
+      font-size: 12px;
+    }
+
+    .check-out {
+      display: grid;
+      grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+      margin-top: 10px;
+    }
+
+    .check-out .bc {
+      font-size: 14px;
+    }
+
+    .verdict {
+      font-size: 22px;
+      font-weight: 900;
+    }
+
+    .verdict.bingo {
+      color: #ffd166;
+    }
+
+    .verdict.reach {
+      color: var(--accent);
+    }
+
+    .verdict.none {
+      color: var(--muted);
+    }
+
+    .winners {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .winners button {
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: 999px;
+      padding: 4px 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .winners.b button {
+      background: #ffd166;
+      border-color: #ffd166;
+      color: #2a1020;
+    }
+
+    .url-row.three {
+      grid-template-columns: minmax(0, 1fr) auto auto;
+    }
+
+    .size-note {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    @media (max-width: 600px) {
+      .check-out {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    /* 印刷：カードだけを出す */
+    #print-area {
+      display: none;
+    }
+
+    @media print {
+      @page {
+        size: A4;
+        margin: 10mm;
+      }
+
+      body {
+        background: #fff !important;
+      }
+
+      body> :not(#print-area) {
+        display: none !important;
+      }
+
+      #print-area {
+        display: block;
+      }
+
+      .pp {
+        display: grid;
+        gap: 8mm;
+        justify-content: center;
+        align-content: start;
+        page-break-after: always;
+        break-after: page;
+      }
+
+      .pp:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+
+      .pp.per-4 {
+        grid-template-columns: 88mm 88mm;
+      }
+
+      .pp.per-4 .bc {
+        font-size: 11pt;
+      }
+
+      .pp.per-2 {
+        grid-template-columns: 112mm;
+      }
+
+      .pp.per-2 .bc {
+        font-size: 14pt;
+      }
+
+      .pp.per-1 {
+        grid-template-columns: 170mm;
+      }
+
+      .pp.per-1 .bc {
+        font-size: 20pt;
+      }
+
+      .pp .bc {
+        break-inside: avoid;
+      }
+    }
+
+    /* OBS のドックで使う（#dock）：引くところだけ */
+    html.dock .no-dock {
+      display: none !important;
+    }
+
+    html.dock .bg-top {
+      padding: 8px;
+    }
+
+    html.dock .workspace.bg {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: "settings";
+      padding: 8px;
+    }
+
+    html.dock .settings {
+      gap: 8px;
+    }
+
+    html.dock .dock-bar {
+      display: flex;
+    }
+
+    .dock-bar {
+      display: none;
+      gap: 8px;
+      align-items: center;
+      padding: 6px 10px;
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .dock-bar .sp {
+      flex: 1;
+    }
+
+    html.dock .topnav,
+    html.dock .app-title,
+    html.dock footer,
+    html.dock .ad-wrap,
+    html.dock .guide {
+      display: none !important;
+    }
+
+    .sub-h {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--label);
+      margin: 16px 0 8px;
+    }
+
+    #per button {
+      white-space: nowrap;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Topnav -->
+  <!-- shared:header root="../" back -->
+  <nav class="topnav">
+    <div class="topnav-inner">
+      <a class="topnav-brand" href="../"><img src="../image/logo.webp?v=20260929" alt="どんまうんど" width="720" height="182"><span>Tools</span></a>
+      <div class="topnav-right">
+        <a class="topnav-site" href="https://donnma.com/" target="_blank" rel="noopener" title="どんまうんど（donnma.com）のトップ">
+          <img src="../image/logo.webp?v=20260929" alt="どんまうんど" width="720" height="182">
+          <span>TOP ↗</span>
+        </a>
+      </div>
+    </div>
+  </nav>
+  <div class="toolmenu" id="toolmenu" role="dialog" aria-modal="true" aria-label="ツールの一覧" hidden>
+    <div class="toolmenu-box">
+      <div class="toolmenu-head">
+        <input type="search" class="toolmenu-q" placeholder="ツールを探す（例：qr、歌、画像、OBS）" aria-label="ツールを探す" autocomplete="off">
+        <a class="toolmenu-top" href="../" title="どんまうんど Tools のトップ（ツールの一覧）"><img src="../image/logo.webp?v=20260929" alt="どんまうんど" width="720" height="182"><span>Tools</span></a>
+        <button type="button" class="toolmenu-close" aria-label="閉じる">×</button>
+      </div>
+      <div class="toolmenu-body">
+        <section class="toolmenu-sec">
+          <h2>配信の便利ツール</h2>
+          <div class="toolmenu-grid">
+            <a class="toolmenu-item" href="../overlay/index.html" data-q="配信オーバーレイテーマ OBS Studio オーバーレイ 配信向け サイバーパンク、ゲーミング、和風などOBS用オーバーレイテーマを公開中。テーマ一覧・使い方は専用ページで確認できます。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2" /><path d="M8 21h8M12 17v4M10 8.5v5l4-2.5z" /></svg>
+              <span><b>配信オーバーレイテーマ</b><small>OBS Studio オーバーレイ</small></span>
+            </a>
+            <a class="toolmenu-item" href="../chat-css-generator/" data-q="チャットCSSジェネレーター YouTube / Twitch チャット 配信向け YouTubeライブ・Twitchのチャット欄をOBSでおしゃれに表示。プレビューを見ながらフォント・縁取り・吹き出し・スパチャ/Bits・アニメーションを設定できます。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z" /><path d="M8.5 12h.01M12 12h.01M15.5 12h.01" /></svg>
+              <span><b>チャットCSSジェネレーター</b><small>YouTube / Twitch チャット</small></span>
+            </a>
+            <a class="toolmenu-item" href="../youtube-subscribers/" data-q="登録者数カウンター・目標ゲージ YouTube 登録者数 配信向け YouTubeの登録者数を自動で取得して、OBSでおしゃれに表示。「目標まであと○人」の目標ゲージも出せます。グラデーション・縁取り・見出しや単位・背景の箱を、プレビューを見ながら設定できます。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M19 8v6M22 11h-6" /></svg>
+              <span><b>登録者数カウンター・目標ゲージ</b><small>YouTube 登録者数</small></span>
+            </a>
+            <a class="toolmenu-item" href="../clock/" data-q="時計・経過時間 時計・配信時間 配信向け OBS のブラウザソースで使える時計です。配信・録画を始めてからの時間を自動で数え、海外の時刻も並べられます。選んで URL をコピーするだけです。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.5 2.5" /><path d="M9 2h6" /></svg>
+              <span><b>時計・経過時間</b><small>時計・配信時間</small></span>
+            </a>
+            <a class="toolmenu-item" href="../schedule/" data-q="配信スケジュールメーカー 週・月・時間割・進行表 配信向け 配信予定を入れるだけで、X などに載せるスケジュール画像を作れます。1週間・1か月のカレンダー・週の時間割・1日の進行表から選べて、キャラの画像も置けます。OBS に入れると、今日の予定や今の枠（残り時間つき）を目立たせて配信画面にも出せます。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2" /><path d="M8 2v4M16 2v4M3 9h18M7 13h4M7 17h8" /></svg>
+              <span><b>配信スケジュールメーカー</b><small>週・月・時間割・進行表</small></span>
+            </a>
+            <a class="toolmenu-item" href="../panel/" data-q="配信パネルメーカー 表・チェックリスト・カウンター・タイマー・テロップ・メモ 配信向け 表・チェックリスト・カウンター・タイマー・テロップ・メモを作って OBS に出せます。戦績表、今日のやること、デス数や勝率、休憩タイマー、流れるお知らせなどに。配信中は OBS のドックやホットキー（キーボード）で書き換えられます。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 9h18M9 9v11" /><path d="M13 13l1.5 1.5L18 11" /></svg>
+              <span><b>配信パネルメーカー</b><small>表・チェックリスト・カウンター・タイマー・テロップ・メモ</small></span>
+            </a>
+            <a class="toolmenu-item" href="../chapter/" data-q="YouTube チャプターメーカー YouTube・アーカイブ・目次 配信向け 概要欄に入れるチャプター（目次）を作れます。メモのタイムスタンプを貼るだけで整えて、0:00 から始まる・10秒以上などの YouTube の条件を確かめて直せます。動画を見ながらボタンで区切ることもできます。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3" /><path d="M10 9v6l5-3z" /><path d="M6 17h12" /><path d="M9 16v2M14 16v2" /></svg>
+              <span><b>YouTube チャプターメーカー</b><small>YouTube・アーカイブ・目次</small></span>
+            </a>
+          </div>
+        </section>
+        <section class="toolmenu-sec">
+          <h2>大会・抽選</h2>
+          <div class="toolmenu-grid">
+            <a class="toolmenu-item" href="../tournament/" data-q="トーナメント表メーカー 大会・配信・会場 大会・イベント 参加者を入れるだけで、トーナメント・ダブルエリミネーション・総当たり・スイスドローの表を自動で作成。点数（音ゲーのスコア）や団体戦、敗者復活、課題曲のピック・BAN・ルーレットにも対応。配信（OBS）・会場のモニター・画像保存で使えます。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h5v4H3zM3 16h5v4H3z" /><path d="M8 6h3v12H8M11 12h4" /><path d="M15 9h6v6h-6z" /></svg>
+              <span><b>トーナメント表メーカー</b><small>大会・配信・会場</small></span>
+            </a>
+            <a class="toolmenu-item" href="../ranking/" data-q="スコアアタック集計 予選・スコアアタック・音ゲー 大会・イベント 参加者ごとの点数（タイム）を入れると、合計・曲ごとの順位の合計・理論値比で順位を自動で出します。本戦に進む人の線、Excel からの貼り付け、PNG 保存つき。OBS に入れると、点数を入れるたびに順位表がその場で変わります。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21V11h8v10M3 21v-6h5M16 21v-8h5" /><path d="M2 21h20" /><path d="M12 3l1.2 2.4 2.6.4-1.9 1.8.5 2.6L12 9l-2.4 1.2.5-2.6-1.9-1.8 2.6-.4z" /></svg>
+              <span><b>スコアアタック集計</b><small>予選・スコアアタック・音ゲー</small></span>
+            </a>
+            <a class="toolmenu-item" href="../roulette/" data-q="ルーレット 抽選・罰ゲーム・順番決め 抽選・ゲーム 項目・当たりやすさ・色を自由に決めて回せるルーレット。ブラウザでそのまま使えて、OBSの配信画面にも出せます（ドック・Chromeから操作、透過背景・履歴表示・効果音つき）。罰ゲーム・順番決め・抽選に。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8" /><path d="M12 13V5M12 13l6.9 4M12 13l-6.9 4" /><path d="M10 2h4l-2 3z" /></svg>
+              <span><b>ルーレット</b><small>抽選・罰ゲーム・順番決め</small></span>
+            </a>
+            <a class="toolmenu-item" href="../amida/" data-q="あみだくじ 順番決め・チーム分け・罰ゲーム 抽選・ゲーム 参加者と結果を入れるだけで作れるあみだくじ。横線を足してから始めたり、結果を隠して1人ずつ・全員まとめて開けたりできます。ブラウザでそのまま使えて、OBSの配信画面にも出せます（画像保存・効果音つき）。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3v18M12 3v18M19 3v18" /><path d="M5 7h7M12 11h7M5 15h7M12 18h7" /></svg>
+              <span><b>あみだくじ</b><small>順番決め・チーム分け・罰ゲーム</small></span>
+            </a>
+            <a class="toolmenu-item on" href="../bingo/" data-q="ビンゴカードメーカー 数字・言葉・オフ会・配信企画 抽選・ゲーム 数字や言葉のビンゴカードを作って、印刷・スマホの URL で配れます。抽選は玉が回る演出つきで、OBS の配信画面や会場のモニターにも出せます。当たりはカードの番号で確かめられ、配信あるあるビンゴのような言葉のビンゴも作れます。" aria-current="page">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M9 3v18M15 3v18M3 9h18M3 15h18" /><circle cx="12" cy="12" r="1.6" /></svg>
+              <span><b>ビンゴカードメーカー</b><small>数字・言葉・オフ会・配信企画</small></span>
+            </a>
+          </div>
+        </section>
+        <section class="toolmenu-sec">
+          <h2>画像づくり</h2>
+          <div class="toolmenu-grid">
+            <a class="toolmenu-item" href="../thumbnail/" data-q="サムネイルメーカー ブログ・YouTube・SNS 画像づくり ブログのアイキャッチ、YouTubeのサムネイル、SNSの共有画像をブラウザだけで作れます。文字を入れて、背景の柄と画像を選ぶだけ。長い文字は自動で収まります。画像はどこにも送信しません。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="8.5" cy="10" r="1.5" /><path d="M21 15l-5-5L5 19" /></svg>
+              <span><b>サムネイルメーカー</b><small>ブログ・YouTube・SNS</small></span>
+            </a>
+            <a class="toolmenu-item" href="../bg-remove/" data-q="背景透過ツール イラスト・写真・商品画像 画像づくり 背景の色をクリックして透明に。写真は残したいものを囲むだけで切り抜けます。色の塗りつぶし・背景色をつけての保存（JPG も）にも対応。画像はどこにも送信しません。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3" /><circle cx="6" cy="18" r="3" /><line x1="20" y1="4" x2="8.12" y2="15.88" /><line x1="14.47" y1="14.48" x2="20" y2="20" /><line x1="8.12" y1="8.12" x2="12" y2="12" /></svg>
+              <span><b>背景透過ツール</b><small>イラスト・写真・商品画像</small></span>
+            </a>
+            <a class="toolmenu-item" href="../image-edit/" data-q="かんたん画像編集 モザイク・切り抜き・文字入れ 画像づくり スクリーンショットや写真に、モザイク・ぼかし・塗りつぶしをかけたり、切り抜き・回転・大きさの変更・文字・矢印を入れたりできます。貼り付けてすぐ編集、そのままコピーして X や Discord に貼れます。画像はどこにも送信しません。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M7 7h3v3H7zM10 10h3v3h-3zM7 13h3v3H7z" /><path d="M15 14l4 4M19 14l-4 4" /></svg>
+              <span><b>かんたん画像編集</b><small>モザイク・切り抜き・文字入れ</small></span>
+            </a>
+            <a class="toolmenu-item" href="../qr/" data-q="QRコードメーカー URL・Wi-Fi・連絡先 画像づくり URL・Wi-Fi・連絡先・メールなどのQRコードを、期限なし・登録なしで作れます。ドットや角の形、色・グラデーション、まん中のロゴを変えて、PNG・SVG・JPG で保存。画像からの読み取りもできます。入れた内容はどこにも送信しません。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3" /></svg>
+              <span><b>QRコードメーカー</b><small>URL・Wi-Fi・連絡先</small></span>
+            </a>
+            <a class="toolmenu-item" href="../meishi/" data-q="名刺メーカー 名前・SNS・QRコード 画像づくり 名前・SNS・QRコードを入れるだけで名刺を作れます。配信者のイベントや交流会に。4つのレイアウト、色・フォント・写真を選んで、家で印刷できる A4・10面の PDF や、印刷所に出せる PDF・PNG で保存。画像はどこにも送信しません。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2" /><circle cx="8" cy="11" r="2" /><path d="M5 16c.6-1.4 1.7-2 3-2s2.4.6 3 2" /><path d="M14 10h5M14 13h4" /></svg>
+              <span><b>名刺メーカー</b><small>名前・SNS・QRコード</small></span>
+            </a>
+            <a class="toolmenu-item" href="../psd/" data-q="PSD レイヤー書き出し 立ち絵のパーツ分け・差分 画像づくり PSD をブラウザで開いて、レイヤーを選んで PNG で保存できます。表示を切り替えた見た目を1枚で、レイヤーやフォルダを1枚ずつ、全部まとめて ZIP でも。Photoshop がなくても使えて、ファイルはどこにも送信しません。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z" /><path d="M3 12l9 5 9-5" /><path d="M3 16l9 5 9-5" /></svg>
+              <span><b>PSD レイヤー書き出し</b><small>立ち絵のパーツ分け・差分</small></span>
+            </a>
+            <a class="toolmenu-item" href="../image-compress/" data-q="画像の圧縮・変換 JPEG・PNG・WebP 画像づくり 画像を軽くしたり、JPEG・PNG・WebP に変換したりできます。何枚でもまとめて変換、画質・大きさ・「○KB 以下」を選べて、変換前と見比べられます。撮影場所の情報も消えます。画像はどこにも送信しません。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="9" cy="9" r="2" /><path d="M21 15l-5-5L5 21" /><path d="M15 3v4M15 7l-2-2M15 7l2-2" /></svg>
+              <span><b>画像の圧縮・変換</b><small>JPEG・PNG・WebP</small></span>
+            </a>
+            <a class="toolmenu-item" href="../palette/" data-q="カラーパレットメーカー 配色・コントラスト・色の見え方 画像づくり 画像から色を取り出したり、補色・類似色などの配色を作ったりできます。濃淡のスケール、文字の読みやすさ（コントラスト）、色の見え方のちがいも確かめられ、CSS・Tailwind・PNG・共有 URL で書き出せます。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.9 1.2-1.8l-.4-.9c-.5-1.1.3-2.3 1.5-2.3H17a4 4 0 0 0 4-4c0-5-4-9-9-9z" /><circle cx="7.5" cy="11" r="1.2" /><circle cx="10" cy="7" r="1.2" /><circle cx="15" cy="7.5" r="1.2" /></svg>
+              <span><b>カラーパレットメーカー</b><small>配色・コントラスト・色の見え方</small></span>
+            </a>
+          </div>
+        </section>
+        <section class="toolmenu-sec">
+          <h2>便利ツール</h2>
+          <div class="toolmenu-grid">
+            <a class="toolmenu-item" href="../markdown/" data-q="マークダウンメーカー GitHub・ブログ・メモ 便利ツール Markdown を書きながら、すぐ見た目を確かめられます。ボタンで見出し・太字・リスト・表を入れられて、表は Excel から貼っても作れます。Web ページや Word の文章を貼ると Markdown に変換。.md・HTML で保存できます。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2" /><path d="M6 15V9l2.5 3L11 9v6" /><path d="M16 9v6M13.5 12.5L16 15l2.5-2.5" /></svg>
+              <span><b>マークダウンメーカー</b><small>GitHub・ブログ・メモ</small></span>
+            </a>
+            <a class="toolmenu-item" href="../diff/" data-q="テキスト比較（diff） 原稿・規約・設定ファイル 便利ツール 2つの文章を貼ると、違うところを色分けして見せます。変わった行の中では、どの文字が変わったかまで出します。空白・全角半角・大文字小文字の違いを無視したり、差分をコピーしたりもできます。文章はどこにも送信しません。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="18" rx="1.5" /><rect x="14" y="3" width="7" height="18" rx="1.5" /><path d="M5.5 8h2M5.5 12h2M16.5 12h2M17.5 7v2M16.5 16h2" /></svg>
+              <span><b>テキスト比較（diff）</b><small>原稿・規約・設定ファイル</small></span>
+            </a>
+            <a class="toolmenu-item" href="../tree/" data-q="フォルダツリーメーカー README・ブログ・構成図 便利ツール 字下げで書いた一覧や、パソコンのフォルダから「├──」のフォルダツリーをテキストで作ります。線の形（全角・記号だけも）、並べ方、コメントの位置そろえ、.gitignore に従う読み込みつき。Markdown 用にコピー、画像（PNG）でも保存できます。ファイルはどこにも送信しません。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6a1 1 0 0 1 1-1h4l2 2h5a1 1 0 0 1 1 1v1" /><path d="M6 9v9h5M6 13h5" /><rect x="12" y="11" width="8" height="4" rx="1" /><rect x="12" y="16" width="8" height="4" rx="1" /></svg>
+              <span><b>フォルダツリーメーカー</b><small>README・ブログ・構成図</small></span>
+            </a>
+            <a class="toolmenu-item" href="../hum-midi/" data-q="鼻歌 MIDI 変換 DAW・作曲・メロディの打ち込み 便利ツール マイクで歌った鼻歌や楽器の音から音の高さを読み取って、MIDI ファイル（.mid）にします。メトロノームに合わせて録音、ピアノロールで手直し、クオンタイズ・スケール補正つき。トラックを重ねて音色を選んだり、ドラムやコード伴奏・ハモリを作ったり、歌詞を付けて歌わせたり、楽譜にしたりもできます。Cakewalk などの DAW に読み込めます。音はどこにも送信しません。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="17" cy="16" r="3" /></svg>
+              <span><b>鼻歌 MIDI 変換</b><small>DAW・作曲・メロディの打ち込み</small></span>
+            </a>
+            <a class="toolmenu-item" href="../rirekisho/" data-q="履歴書メーカー 履歴書・職務経歴書・スキルシート 便利ツール 入力するだけで履歴書・職務経歴書・エンジニアのスキルシートを作れます。履歴書は厚生労働省の様式・転職用・アルバイト用・学生用・JIS 風の5つから。スキルシートはイニシャル表示・案件ごとの技術と工程つきで、出す項目や名前も選べます。AI に頼むプロンプトを作れて、答えを貼るだけで反映。PDF・Excel で保存、スプレッドシートにも貼れます。入力した内容はどこにも送信しません。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2" /><rect x="13" y="5" width="4" height="5" rx=".5" /><path d="M7 6h4M7 9h4M7 13h10M7 16h10M7 19h6" /></svg>
+              <span><b>履歴書メーカー</b><small>履歴書・職務経歴書・スキルシート</small></span>
+            </a>
+          </div>
+        </section>
+        <section class="toolmenu-sec">
+          <h2>サイトづくり</h2>
+          <div class="toolmenu-grid">
+            <a class="toolmenu-item" href="../ogp-checker/" data-q="OGPチェッカー X・Discord・LINE・Facebook サイトづくり URL を入れるだけで、OGP の画像やページの情報を調べられます。X・LINE・Discord など、いろいろなサービスに貼ったときの見え方も確かめられて、問題があれば直し方も案内します。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2" /><path d="M3 13l4-4 4 4 3-3 4 4" /><circle cx="17" cy="17" r="3.2" fill="var(--surface, #2e1224)" /><line x1="19.3" y1="19.3" x2="22" y2="22" /></svg>
+              <span><b>OGPチェッカー</b><small>X・Discord・LINE・Facebook</small></span>
+            </a>
+            <a class="toolmenu-item" href="../robots-checker/" data-q="robots.txt チェッカー Google・AI・X・AdSense サイトづくり URL を入れるだけで、Google・AI（ChatGPT・Claude など）・X・AdSense などのクローラーがそのページを読めるかを調べます。どの行で止められているか、noindex やサイトマップも確かめられ、robots.txt を書き換えて公開前に試せます。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="16" height="12" rx="2" /><path d="M12 3v4M9 12h.01M15 12h.01M9 16h6" /><path d="M2 12v3M22 12v3" /></svg>
+              <span><b>robots.txt チェッカー</b><small>Google・AI・X・AdSense</small></span>
+            </a>
+          </div>
+        </section>
+        <section class="toolmenu-sec">
+          <h2>Windows アプリ</h2>
+          <div class="toolmenu-grid">
+            <a class="toolmenu-item" href="../kanade/" data-q="Kanade（奏） Windows アプリ Windows PC の中だけで動く無料の音楽プレイヤー。タグの編集と候補出し、ミュージックビデオ、CD の取り込み、形式の変換、AI からの操作まで。インストール不要で、ZIP を展開してすぐ使えます。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="18" cy="16" r="3" /></svg>
+              <span><b>Kanade（奏）</b><small>Windows アプリ</small></span>
+            </a>
+            <a class="toolmenu-item" href="../kasane/" data-q="Kasane（重） Windows アプリ Windows PC の中だけで動く無料の写真・動画の整理アプリ。撮った日ごとのタイムライン、★・ラベル・アルバム、フォルダごと隠す、スマホやテレビで見る。インストール不要で、ZIP を展開してすぐ使えます。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="14" height="13" rx="2" /><path d="M7 4h12a2 2 0 0 1 2 2v10" /><path d="M3 17l4-4 4 4 2-2 4 4" /></svg>
+              <span><b>Kasane（重）</b><small>Windows アプリ</small></span>
+            </a>
+          </div>
+        </section>
+        <section class="toolmenu-sec">
+          <h2>Chrome 拡張機能</h2>
+          <div class="toolmenu-grid">
+            <a class="toolmenu-item" href="../benri-tools/" data-q="便利ツール拡張機能まとめ Chrome 拡張機能 Chrome拡張 広告ブロック・強制ダークモード・スクリーンショットなどを単体または統合版でまとめたChrome拡張機能リポジトリ。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4a2 2 0 1 1 4 0v2h4a1 1 0 0 1 1 1v4h-2a2 2 0 1 0 0 4h2v4a1 1 0 0 1-1 1h-4v-2a2 2 0 1 0-4 0v2H6a1 1 0 0 1-1-1v-4h2a2 2 0 1 0 0-4H5V7a1 1 0 0 1 1-1h4z" /></svg>
+              <span><b>便利ツール拡張機能まとめ</b><small>Chrome 拡張機能</small></span>
+            </a>
+            <a class="toolmenu-item" href="../authenticator-autofill/" data-q="Authenticator Autofill Chrome 拡張機能 Chrome拡張 2段階認証のコード・ログイン情報・住所などの個人情報・カード・メモを、端末内で暗号化して保存するChrome拡張機能。Google認証システムのQRや、Chrome・Bitwardenのパスワードを取り込めます。通信はしません。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /><path d="M12 15v2" /></svg>
+              <span><b>Authenticator Autofill</b><small>Chrome 拡張機能</small></span>
+            </a>
+          </div>
+        </section>
+        <section class="toolmenu-sec">
+          <h2>WordPress プラグイン</h2>
+          <div class="toolmenu-grid">
+            <a class="toolmenu-item" href="https://github.com/donnma777/smart-access-control/releases/latest" data-q="Smart Access Control WordPress プラグイン WordPress クローラー・User-Agent・IPアドレスを組み合わせてアクセスを精密に制御するWPプラグイン。AIクローラーやスクレイピングツールの許可/拒否、AIへの画像非表示やテキスト最適化表示に対応。" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z" /><path d="M8.5 12l2.5 2.5 4.5-5" /></svg>
+              <span><b>Smart Access Control ↗</b><small>WordPress プラグイン</small></span>
+            </a>
+            <a class="toolmenu-item" href="../wp-contact-inbox/" data-q="Contact Inbox WordPress プラグイン WordPress お問い合わせフォームを管理画面で作り、送られた内容を受信一覧で見て、そのまま返信できるWPプラグイン。ブロックで置けて、迷惑メール対策・CSV 書き出し・Discord 通知にも対応。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2" /><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" /></svg>
+              <span><b>Contact Inbox</b><small>WordPress プラグイン</small></span>
+            </a>
+            <a class="toolmenu-item" href="../discord-post-notify/" data-q="Discord Post Notify WordPress プラグイン WordPress 新しい記事の公開・フォームの送信・コメントの投稿を、Discord に通知するWPプラグイン。用途ごとに送り先を分けたり、複数のチャンネルへ同時に送ったりできる。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>
+              <span><b>Discord Post Notify</b><small>WordPress プラグイン</small></span>
+            </a>
+            <a class="toolmenu-item" href="../wp-sns-post/" data-q="SNS Post WordPress プラグイン WordPress 記事を公開すると、Bluesky・Threads・X・Facebook ページ・Discord へ自動で投稿するWPプラグイン。送り先ごとのひな形・ハッシュタグ・プレビュー、フォームやコメントの Discord 通知にも対応。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13" /><path d="M22 2 15 22l-4-9-9-4 20-7z" /></svg>
+              <span><b>SNS Post</b><small>WordPress プラグイン</small></span>
+            </a>
+            <a class="toolmenu-item" href="../wp-folder-upload/" data-q="Folder Upload WordPress プラグイン WordPress uploads の中の好きなフォルダへ、ファイルやフォルダごとアップロードできるWPプラグイン。メディアライブラリへの登録や、記事の URL ごとまとめてのファイル名変更にも対応。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1h-8l-2-3H4a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1z" /><path d="M12 17v-6" /><path d="M9 13.5l3-3 3 3" /></svg>
+              <span><b>Folder Upload</b><small>WordPress プラグイン</small></span>
+            </a>
+            <a class="toolmenu-item" href="../wp-webp-upload/" data-q="WebP Upload WordPress プラグイン WordPress アップロードした JPEG / PNG を自動で WebP に変換して軽くするWPプラグイン。元の画像を残しておけば、あとから JPEG / PNG に戻せる。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="9" cy="9" r="2" /><path d="M21 15l-3.1-3.1a2 2 0 0 0-2.8 0L6 21" /></svg>
+              <span><b>WebP Upload</b><small>WordPress プラグイン</small></span>
+            </a>
+          </div>
+        </section>
+        <p class="toolmenu-none" hidden>見つかりませんでした</p>
+      </div>
+      <nav class="toolmenu-foot" aria-label="どんまうんど（donnma.com）">
+        <a class="toolmenu-foot-top" href="https://donnma.com/" target="_blank" rel="noopener"><img src="../image/logo.webp?v=20260929" alt="どんまうんど" width="720" height="182"><span>TOP ↗</span></a>
+        <a href="https://donnma.com/blog/" target="_blank" rel="noopener">ブログ ↗</a>
+        <a href="https://donnma.com/profile/" target="_blank" rel="noopener">プロフィール ↗</a>
+        <a href="https://donnma.com/link/" target="_blank" rel="noopener">リンク ↗</a>
+        <a href="https://donnma.com/form/" target="_blank" rel="noopener">お問い合わせ ↗</a>
+        <a href="https://donnma.booth.pm/item_lists/nevT9GeV" target="_blank" rel="noopener">BOOTH ↗</a>
+        <a href="https://twitter.com/donnma777" target="_blank" rel="noopener">X（@donnma777） ↗</a>
+      </nav>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const m = document.getElementById('toolmenu');
+      const btns = () => document.querySelectorAll('.topnav-menu, [data-toolmenu]');
+      if (!m) return;
+      const q = m.querySelector('.toolmenu-q'), none = m.querySelector('.toolmenu-none');
+      const kana = t => t.toLowerCase().replace(/[\u30a1-\u30f6]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
+      const filter = () => {
+        const w = kana(q.value.trim()).split(/\s+/).filter(Boolean);
+        let any = false;
+        for (const sec of m.querySelectorAll('.toolmenu-sec')) {
+          let n = 0;
+          for (const a of sec.querySelectorAll('.toolmenu-item')) { const hit = w.every(x => kana(a.dataset.q).includes(x)); a.hidden = !hit; if (hit) n++; }
+          sec.hidden = !n; any = any || n > 0;
+        }
+        none.hidden = any;
+      };
+      // 画面の上か下に広告（アンカー広告）が出ているときは、そのぶんメニューをずらす（広告はいちばん手前に出るので）
+      let adTimer = 0;
+      const fitAds = () => {
+        m.style.paddingTop = ''; m.style.paddingBottom = '';
+        const cs = getComputedStyle(m), pt = parseFloat(cs.paddingTop) || 0, pb = parseFloat(cs.paddingBottom) || 0;
+        let top = 0, bot = 0;
+        for (const a of document.querySelectorAll('ins.adsbygoogle')) {
+          const s = getComputedStyle(a);
+          if (s.position !== 'fixed' || s.display === 'none' || s.visibility === 'hidden') continue;
+          const r = a.getBoundingClientRect();
+          if (r.height < 20 || r.width < 100) continue;
+          if (r.top <= 8) top = Math.max(top, r.bottom); else if (r.bottom >= innerHeight - 8) bot = Math.max(bot, innerHeight - r.top);
+        }
+        if (top) m.style.paddingTop = Math.max(pt, top + 8) + 'px';
+        if (bot) m.style.paddingBottom = Math.max(pb, bot + 8) + 'px';
+      };
+      const open = () => { m.hidden = false; document.documentElement.classList.add('toolmenu-open'); btns().forEach(b => b.setAttribute('aria-expanded', 'true')); q.value = ''; filter(); fitAds(); clearInterval(adTimer); adTimer = setInterval(fitAds, 600); q.focus(); };
+      const close = () => { m.hidden = true; clearInterval(adTimer); document.documentElement.classList.remove('toolmenu-open'); btns().forEach(b => b.setAttribute('aria-expanded', 'false')); };
+      // 「ツール一覧 ▾」と左上のロゴ（どんまうんど Tools）で開く。トップへは、メニューの「トップの一覧へ」から
+      document.addEventListener('click', e => { const b = e.target.closest('.topnav-menu, [data-toolmenu], a.topnav-brand'); if (!b) return; e.preventDefault(); (m.hidden ? open() : close()); });
+      m.addEventListener('click', e => { if (e.target === m || e.target.closest('.toolmenu-close')) close(); });
+      q.addEventListener('input', filter);
+      q.addEventListener('keydown', e => { if (e.key === 'Enter') { const a = m.querySelector('.toolmenu-item:not([hidden])'); if (a) a.click(); } });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && !m.hidden) { e.stopPropagation(); close(); } }, true);
+      // ロゴがメニューを開くボタンだと分かるように
+      document.querySelectorAll('a.topnav-brand').forEach(a => { a.setAttribute('aria-haspopup', 'dialog'); a.setAttribute('aria-controls', 'toolmenu'); a.title = 'ツールの一覧を開く'; });
+      window.openToolMenu = open;
+    })();
+  </script>
+  <!-- /shared:header -->
+
+  <!-- 細い見出し -->
+  <header class="app-title">
+    <div class="app-title-text">
+      <h1>ビンゴカードメーカー</h1>
+      <p title="数字・言葉のビンゴカードを作って、印刷・スマホの URL で配れます。抽選はこのページで、OBS の配信画面にも出せます。当たりはカードの番号で確かめられます。">数字・言葉のビンゴカードを作って、印刷・スマホの URL で配れます。抽選はこのページで、OBS の配信画面にも出せます。当たりはカードの番号で確かめられます。</p>
+    </div>
+  </header>
+
+  <div class="dock-bar">
+    <span>ドック向けの表示（引くところだけ）</span>
+    <span class="sp"></span>
+    <button class="btn btn-sm" type="button" id="dock-off">全部を出す</button>
+  </div>
+
+  <!-- 抽選 -->
+  <div class="bg-top">
+    <div class="stage-box">
+      <div class="stage-wrap" id="stage-wrap">
+        <div id="stage"></div>
+        <button class="btn btn-primary fs-draw" type="button" id="fs-draw">🎱 引く</button>
+      </div>
+      <div class="draw-bar">
+        <button class="btn btn-primary btn-draw" type="button" id="draw" title="引く（スペースキー）">🎱 引く</button>
+        <button class="btn" type="button" id="undo-draw" title="最後に引いたものを取り消す">↶ 1つ戻す</button>
+        <span class="draw-count" id="draw-count"></span>
+        <span class="sp"></span>
+        <label class="toggle no-dock" title="このページでも音を出す（OBS の音は「見た目」の「音」で）"><input type="checkbox" id="ui-sound"><span class="sw"></span>ここでも音</label>
+        <select id="ui-bg" class="no-dock" aria-label="見本の後ろ">
+          <option value="check">後ろ：透明</option>
+          <option value="dark">後ろ：暗い</option>
+          <option value="green">後ろ：グリーンバック</option>
+        </select>
+        <button class="btn no-dock" type="button" id="fullscreen" title="会場のモニターやプロジェクターに大きく出す">⛶ 大きく表示</button>
+        <button class="btn" type="button" id="reset">はじめから</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="workspace bg">
+
+    <div class="settings">
+      <div class="panel no-dock">
+        <div class="panel-body">
+          <div class="panel-title"><span class="sec-icon">🎲</span>ビンゴの中身</div>
+          <div class="field">
+            <label class="field-label" for="title">タイトル</label>
+            <input type="text" id="title" maxlength="40" placeholder="ビンゴ大会">
+          </div>
+          <div class="field">
+            <span class="field-label">種類</span>
+            <div class="seg" id="mode">
+              <button type="button" data-v="num">数字</button>
+              <button type="button" data-v="word">言葉<small>あるある・お題</small></button>
+            </div>
+          </div>
+          <div class="field">
+            <span class="field-label">マスの数</span>
+            <div class="seg" id="size">
+              <button type="button" data-v="3">3×3</button>
+              <button type="button" data-v="4">4×4</button>
+              <button type="button" data-v="5">5×5</button>
+            </div>
+          </div>
+          <div class="field" id="max-field">
+            <label class="field-label" for="max">数字（1 から いくつまで）</label>
+            <input type="number" id="max" min="9" max="99">
+            <p class="field-note" id="max-note"></p>
+          </div>
+          <div class="field" id="words-field">
+            <label class="field-label" for="words">言葉（1行に1つ）</label>
+            <textarea class="words" id="words" placeholder="例（配信あるある）&#10;音ズレ&#10;マイクミュートのまま話す&#10;「今の聞こえた？」&#10;猫が来る&#10;…"></textarea>
+            <p class="field-note"><span id="words-count"></span>　<button class="btn btn-sm" type="button" id="words-sample">見本を入れる</button></p>
+          </div>
+          <label class="toggle"><input type="checkbox" id="free"><span class="sw"></span>真ん中を FREE にする（3×3・5×5）</label>
+          <div class="warn-box" id="problem" hidden></div>
+          <p class="field-note" style="margin-top:8px">カードは「合言葉」とこの設定から作ります。<b>カードを配ったあとは、設定を変えないでください</b>（カードの中身が変わります）。</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-body">
+          <div class="panel-title"><span class="sec-icon">✋</span>手で印をつける<span class="sp"></span><span class="field-note">押すと「出た」にします</span></div>
+          <p class="field-note" style="margin-bottom:8px">ビンゴの機械で引いたときや、言葉のビンゴで「出た」ものを、ここで押してください。もう一度押すと取り消せます。</p>
+          <div class="hand" id="hand"></div>
+        </div>
+      </div>
+
+      <div class="panel no-dock">
+        <div class="panel-body">
+          <div class="panel-title"><span class="sec-icon">🎨</span>見た目（OBS・大きく表示）</div>
+          <div class="field">
+            <span class="field-label">テーマ</span>
+            <div class="seg" id="theme"></div>
+          </div>
+          <div class="field inline">
+            <label class="field-label" for="accent">色（言葉の玉・印）</label>
+            <input type="color" id="accent">
+          </div>
+          <div class="field">
+            <span class="field-label">出すもの</span>
+            <div class="seg" id="show">
+              <button type="button" data-v="both">玉と表</button>
+              <button type="button" data-v="ball">玉だけ</button>
+              <button type="button" data-v="board">表だけ</button>
+            </div>
+          </div>
+          <label class="toggle"><input type="checkbox" id="anim"><span class="sw"></span>引くときに玉を回す</label>
+          <label class="toggle" style="margin-top:6px"><input type="checkbox" id="sound"><span class="sw"></span>OBS で音を出す（ブラウザソースの音）</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="main no-dock">
+      <div class="panel">
+        <div class="panel-body">
+          <div class="panel-title"><span class="sec-icon">🃏</span>カードを配る</div>
+          <div class="card-tools">
+            <span class="field-label" style="margin:0">合言葉</span>
+            <span class="seed" id="seed"></span>
+            <button class="btn btn-sm" type="button" id="reseed" title="合言葉を変えると、全部のカードが別のものになります">別のカードにする</button>
+            <span class="sp" style="flex:1"></span>
+            <label class="field-label" for="count" style="margin:0">配る枚数</label>
+            <input type="number" id="count" min="1" max="500">
+          </div>
+
+          <h3 class="sub-h">🖨 印刷して配る</h3>
+          <div class="card-tools">
+            <div class="seg" id="per">
+              <button type="button" data-v="4">A4 に 4 枚</button>
+              <button type="button" data-v="2">2 枚</button>
+              <button type="button" data-v="1">1 枚</button>
+            </div>
+            <button class="btn btn-primary" type="button" id="print">🖨 印刷する</button>
+          </div>
+          <p class="field-note">No.1 から「配る枚数」まで、番号の付いたカードを印刷します。印刷の画面で「PDF に保存」も選べます。</p>
+
+          <h3 class="sub-h">📱 スマホで配る（URL）</h3>
+          <div class="url-row" style="grid-template-columns:minmax(0,1fr) auto auto">
+            <input type="text" id="share-url" readonly aria-label="みんなに配る URL">
+            <button class="btn btn-primary" type="button" id="copy-share">📋 コピー</button>
+            <a class="btn" id="open-share" target="_blank" rel="noopener">↗ 開く</a>
+          </div>
+          <p class="field-note">配信の概要欄やチャットに貼る URL です。開いた人が「ランダムにもらう」で自分のカードを持てます（番号は 100〜9999）。印はその人のスマホに覚えておきます。</p>
+          <div class="card-tools" style="margin-top:6px">
+            <button class="btn" type="button" id="copy-list">📋 1人ずつの URL（No.1〜）をコピー</button>
+            <span class="field-note">オフ会など、番号を決めて配るときに</span>
+          </div>
+
+          <h3 class="sub-h">見本（No.1〜3）</h3>
+          <div class="card-pv" id="card-pv"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-body">
+          <div class="panel-title"><span class="sec-icon">🔍</span>当たりを確かめる</div>
+          <div class="card-tools">
+            <label class="field-label" for="check-no" style="margin:0">カードの番号</label>
+            <input type="number" id="check-no" min="1" max="9999" inputmode="numeric">
+            <button class="btn btn-primary" type="button" id="check-go">確かめる</button>
+          </div>
+          <div class="check-out" id="check-out" hidden>
+            <div id="check-card"></div>
+            <div>
+              <div class="verdict" id="verdict"></div>
+              <p class="field-note" id="verdict-note"></p>
+            </div>
+          </div>
+          <h3 class="sub-h">配ったカード（No.1〜<span id="sum-n"></span>）のいま</h3>
+          <div id="summary"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-body">
+          <div class="obs-sec" style="margin:0;padding:0;border:0">
+            <h3>📺 OBS に出す</h3>
+            <div class="url-row three">
+              <input type="text" id="url" readonly aria-label="ブラウザソースの URL">
+              <button class="btn btn-primary" type="button" id="copy-url">📋 URL をコピー</button>
+              <a class="btn" id="open" target="_blank" rel="noopener">↗ 開く</a>
+            </div>
+            <p class="field-note">OBS の「ソース → ＋ → ブラウザ」に貼ります。大きさは <b id="obs-size"></b> にするときれいに出ます（「出すもの」で変わります）。</p>
+          </div>
+          <div class="obs-sec">
+            <h3>🧩 配信中に引く</h3>
+            <p class="field-note">① <b>このページを OBS の「カスタムブラウザドック」で開く</b>のがおすすめです。ドックには、引くところだけが出る下の URL が便利です。</p>
+            <div class="url-row" style="grid-template-columns:minmax(0,1fr) auto">
+              <input type="text" id="dock-url" readonly aria-label="ドック用の URL">
+              <button class="btn" type="button" id="copy-dock">📋 ドック用 URL</button>
+            </div>
+            <p class="field-note">② <b>Chrome などで開いたまま、下で OBS につなぐ</b>こともできます。</p>
+          </div>
+          <div class="obs-box">
+            <div class="obs-head"><span>🔌 OBS につなぐ（Chrome などで使うとき）</span><span class="obs-state" id="obs-state">つないでいません</span></div>
+            <div class="obs-row2">
+              <input type="text" id="obs-port" inputmode="numeric" placeholder="4455" aria-label="ポート">
+              <input type="password" id="obs-pass" placeholder="パスワード（なければ空）" aria-label="パスワード" autocomplete="off">
+              <button class="btn btn-primary" type="button" id="obs-connect">つなぐ</button>
+              <button class="btn" type="button" id="obs-disconnect" hidden>切る</button>
+            </div>
+            <p class="field-note" id="obs-msg"></p>
+            <p class="field-note">OBS の「ツール → WebSocket サーバー設定」で、サーバーを有効にしてから使います。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="print-area" aria-hidden="true"></div>
+
+  <!-- Guide -->
+  <section class="guide">
+    <details class="sec">
+      <summary><span class="sec-icon">🔍</span>使い方</summary>
+      <div class="panel-body">
+        <ol class="steps">
+          <li>「<b>種類</b>」で数字か言葉を選びます。言葉のときは、1行に1つずつ書きます（5×5 なら 24 個以上）。</li>
+          <li>「<b>カードを配る</b>」で、印刷するか、スマホで開く URL を配ります。</li>
+          <li>「<b>🎱 引く</b>」（スペースキー）で引きます。ビンゴの機械で引くときや、あるあるビンゴで「出た」ものは、「<b>手で印をつける</b>」で押します。</li>
+          <li>「ビンゴ！」と言われたら、「<b>当たりを確かめる</b>」にカードの番号を入れます。印刷して配った枚数の中なら、ビンゴ・リーチのカードが一覧にも出ます。</li>
+        </ol>
+      </div>
+    </details>
+    <details class="sec">
+      <summary><span class="sec-icon">💡</span>ヒント・注意点</summary>
+      <div class="panel-body">
+        <ul class="notes">
+          <li>カードは「合言葉」と設定から作るので、同じ番号ならいつ開いても同じカードです。保存しておく必要はありません。</li>
+          <li>カードを配ったあとに、種類・マスの数・数字・言葉・合言葉を変えると、カードの中身が変わってしまいます。カードの右下の 4 文字が変わったら、別のカードです。</li>
+          <li>スマホのカードは、出たものを自分で押して印を付けます。引いた結果はスマホには届かないので、当たりは「当たりを確かめる」で確かめてください。</li>
+          <li>会場では「⛶ 大きく表示」でモニターやプロジェクターに出せます。大きく表示している間も、スペースキーで引けます。</li>
+          <li>OBS で使うときは、配信パネルメーカーと同じく、ドックで開くか、OBS につないでください。</li>
+        </ul>
+      </div>
+    </details>
+  </section>
+
+  <!-- AdSense -->
+  <div class="ad-wrap" style="max-width:1400px; margin:0 auto 32px; padding:0 24px;">
+    <!-- どんまうんど -->
+    <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4863572964771965" data-ad-slot="7669813635"
+      data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script>
+  </div>
+
+
+  <!-- Footer -->
+  <!-- shared:footer root="../" -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a class="footer-logo" href="https://donnma.com/" target="_blank" rel="noopener"><img src="../image/logo.webp?v=20260929" alt="どんまうんど" width="720" height="182"></a>
+        <div class="footer-copy">
+          <span>© 2020-2026 <a href="https://donnma.com/" target="_blank" rel="noopener">donnma.com</a></span>
+          <span>どんま / <a href="https://twitter.com/donnma777" target="_blank" rel="noopener">@donnma777</a></span>
+          <span><a href="../terms/">利用規約</a></span>
+        </div>
+      </div>
+      <nav class="footer-menu" aria-label="donnma.com のメニュー">
+        <a href="https://donnma.com/blog/" target="_blank" rel="noopener">BLOG</a>
+        <a href="https://donnma.com/profile/" target="_blank" rel="noopener">PROFILE</a>
+        <a href="https://donnma.com/link/" target="_blank" rel="noopener">LINK</a>
+        <a href="https://donnma.com/form/" target="_blank" rel="noopener">FORM</a>
+        <a href="https://donnma.com/policy/" target="_blank" rel="noopener">POLICY</a>
+      </nav>
+    </div>
+  </footer>
+  <!-- /shared:footer -->
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="../common/ask.js?v=20260929a"></script>
+  <script src="bingo-core.js?v=20261217a"></script>
+  <script src="bingo-stage.js?v=20261217a"></script>
+  <script>
+    (() => {
+      'use strict';
+      const $ = id => document.getElementById(id);
+      const ask = (msg, yes) => window.DonnmaAsk.ask(msg, { yes }).then(r => r === true);
+      const toast = msg => { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2400); };
+      const K = window.BingoCore;
+      const esc = K.esc;
+      const UI_KEY = 'donnma-bingo-ui';
+      const SAMPLE = ['音ズレ', 'マイクミュートのまま話す', '「今の聞こえた？」', '猫が来る', '配信タイトルの誤字', '初見さんいらっしゃい', '機材トラブル', 'お腹が鳴る', 'くしゃみ', '水を飲む', '「ちょっと待って」', '時間オーバー', 'スパチャ', '「えっ」', '噛む', '宅配便が来る', '虫が出る', 'BGM が止まる', '昔話が始まる', '「あれ？」', '同じ話を2回する', 'エゴサ', '寝落ちしかける', 'おやつを食べる', '告知を忘れる', 'ゲームが落ちる', '笑いが止まらない', '急に歌う'];
+
+      let S = K.load();
+      let ui = { sound: !window.obsstudio, bg: 'check', per: 4, checkNo: '' };
+      try { ui = { ...ui, ...JSON.parse(localStorage.getItem(UI_KEY) || '{}') }; } catch (e) { }
+      const saveUi = () => { try { localStorage.setItem(UI_KEY, JSON.stringify(ui)); } catch (e) { } };
+
+      // ── ドック向けの表示（#dock） ──
+      const setDock = on => {
+        document.documentElement.classList.toggle('dock', on);
+        if (!on && location.hash === '#dock') history.replaceState(null, '', location.pathname + location.search);
+        fitStage();
+      };
+      $('dock-off').addEventListener('click', () => setDock(false));
+
+      // ── 抽選の画面 ──
+      const stage = window.BingoStage.mount($('stage'), { audio: () => ui.sound });
+      function fitStage() {
+        const [w, h] = window.BingoStage.DIMS[S.show] || [1920, 1080];
+        const el = $('stage');
+        if (document.fullscreenElement) { el.style.height = ''; stage.fit(); return; }
+        const maxH = document.documentElement.classList.contains('dock') ? innerHeight * 0.42 : innerHeight * 0.62;
+        el.style.height = Math.round(Math.min(el.clientWidth * h / w, maxH)) + 'px';
+        stage.fit();
+      }
+      addEventListener('resize', fitStage);
+
+      // ── 保存して、見本と OBS に届ける ──
+      let cardsKey = '';
+      function changed(opt = {}) {
+        K.save(S);
+        stage.update(S);
+        fitStage();
+        paintDraw();
+        paintHand();
+        const key = JSON.stringify([S.seed, S.mode, S.size, S.max, S.free, S.words, S.title, S.count]);
+        if (key !== cardsKey || opt.cards) { cardsKey = key; paintCards(); }
+        paintSummary();
+        paintCheck();
+        scheduleObsPush();
+      }
+
+      function paintDraw() {
+        const total = K.values(S).length;
+        const prob = K.problem(S);
+        $('draw-count').textContent = `${S.drawn.length} / ${total}`;
+        $('draw').disabled = !total || S.drawn.length >= total;
+        $('fs-draw').disabled = $('draw').disabled;
+        $('undo-draw').disabled = !S.drawn.length;
+        $('problem').hidden = !prob;
+        $('problem').textContent = prob;
+      }
+
+      // ── 引く ──
+      function doDraw() {
+        if (stage.rolling()) return;
+        const v = K.draw(S);
+        if (v == null) { toast('全部引きました'); return; }
+        S.drawn.push(v);
+        S.at = Date.now();
+        S.hand = false;
+        changed();
+      }
+      $('draw').addEventListener('click', doDraw);
+      $('fs-draw').addEventListener('click', doDraw);
+      $('undo-draw').addEventListener('click', () => {
+        if (!S.drawn.length) return;
+        const v = S.drawn.pop();
+        S.at = Date.now();
+        changed();
+        toast(`「${v}」を取り消しました`);
+      });
+      $('reset').addEventListener('click', async () => {
+        if (!S.drawn.length) return;
+        if (!await ask('引いた記録を全部消して、はじめからにしますか？（カードはそのままです）', 'はじめからにする')) return;
+        S.drawn = [];
+        S.at = Date.now();
+        changed();
+      });
+      addEventListener('keydown', e => {
+        if (e.code !== 'Space' && e.key !== 'Enter') return;
+        const a = document.activeElement;
+        if (a && (a.matches('input, textarea, select, [contenteditable]') || (e.key === 'Enter' && a.matches('button, a')))) return;
+        if (e.code === 'Space' && a && a.matches('button, a') && a !== $('draw')) return;
+        e.preventDefault();
+        doDraw();
+      });
+      $('fullscreen').addEventListener('click', () => {
+        const w = $('stage-wrap');
+        if (document.fullscreenElement) document.exitFullscreen();
+        else if (w.requestFullscreen) w.requestFullscreen().catch(() => toast('大きく表示できませんでした'));
+      });
+      document.addEventListener('fullscreenchange', () => setTimeout(fitStage, 50));
+
+      // ── 手で印をつける ──
+      function paintHand() {
+        const on = new Set(S.drawn.map(String));
+        const box = $('hand');
+        box.className = 'hand' + (S.mode === 'num' ? ' num' : '');
+        const vals = K.values(S);
+        const want = vals.map(v => `<button type="button" data-v="${esc(v)}" class="${on.has(String(v)) ? 'on' : ''}" style="--c:${K.ballColor(S, v)}">${esc(v)}</button>`).join('');
+        if (box.dataset.k !== want) { box.innerHTML = want || '<span class="field-note">言葉を入れると、ここに並びます</span>'; box.dataset.k = want; }
+      }
+      $('hand').addEventListener('click', e => {
+        const b = e.target.closest('button[data-v]');
+        if (!b) return;
+        const v = S.mode === 'num' ? +b.dataset.v : b.dataset.v;
+        const i = S.drawn.findIndex(x => String(x) === String(v));
+        if (i >= 0) S.drawn.splice(i, 1);
+        else { S.drawn.push(v); S.hand = true; }
+        S.at = Date.now();
+        changed();
+      });
+
+      // ── 中身の設定 ──
+      const segs = (id, get, set) => {
+        const box = $(id);
+        const paint = () => box.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === String(get()))));
+        box.addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (!b) return; set(b.dataset.v); paint(); });
+        paint();
+        return paint;
+      };
+      $('theme').innerHTML = K.THEMES.map(t => `<button type="button" data-v="${t.id}">${t.name}</button>`).join('');
+      const paints = [];
+      const warnIfDrawn = () => { if (S.drawn.length) toast('設定を変えたので、引いた記録のうち合わないものは外しました'); };
+      paints.push(segs('mode', () => S.mode, v => {
+        S.mode = v; S = K.normalize(S); syncForm(); changed();
+      }));
+      paints.push(segs('size', () => S.size, v => {
+        S.size = +v;
+        // 数字の最大を、よく使う形に
+        if (S.mode === 'num') S.max = { 3: 30, 4: 60, 5: 75 }[S.size];
+        S = K.normalize(S); syncForm(); changed(); warnIfDrawn();
+      }));
+      paints.push(segs('theme', () => S.theme, v => { S.theme = v; changed(); }));
+      paints.push(segs('show', () => S.show, v => { S.show = v; changed(); paintObsUrl(); }));
+      paints.push(segs('per', () => ui.per, v => { ui.per = +v; saveUi(); }));
+      $('title').addEventListener('input', () => { S.title = $('title').value.slice(0, K.LIMITS.title); changed(); });
+      $('max').addEventListener('change', () => {
+        S.max = +$('max').value; S = K.normalize(S); $('max').value = S.max; changed(); maxNote(); warnIfDrawn();
+      });
+      let wordsTimer = 0;
+      $('words').addEventListener('input', () => {
+        clearTimeout(wordsTimer);
+        wordsTimer = setTimeout(() => { S.words = K.cleanWords($('words').value.split('\n')); S = K.normalize(S); wordsCount(); changed(); }, 250);
+      });
+      $('words-sample').addEventListener('click', async () => {
+        if (S.words.length && !await ask('今の言葉を、見本（配信あるある）に入れ替えますか？', '入れ替える')) return;
+        S.words = SAMPLE.slice(); S = K.normalize(S); syncForm(); changed();
+      });
+      $('free').addEventListener('change', () => { S.free = $('free').checked; S = K.normalize(S); changed(); });
+      $('accent').addEventListener('input', () => { S.accent = $('accent').value; changed(); });
+      $('anim').addEventListener('change', () => { S.anim = $('anim').checked; changed(); });
+      $('sound').addEventListener('change', () => { S.sound = $('sound').checked; changed(); });
+      $('ui-sound').addEventListener('change', () => { ui.sound = $('ui-sound').checked; saveUi(); });
+      $('ui-bg').addEventListener('change', () => { ui.bg = $('ui-bg').value; saveUi(); paintBg(); });
+      const paintBg = () => { $('stage-wrap').className = 'stage-wrap' + (ui.bg !== 'check' ? ' bg-' + ui.bg : ''); };
+      function maxNote() {
+        const per = Math.floor(S.max / S.size);
+        $('max-note').textContent = `${S.size} 列に分けて、1列 ${per} 個ほどから選びます（${S.size * S.size} 以上）。よく使うのは 5×5 で 75 です。`;
+      }
+      function wordsCount() {
+        const need = K.cellsNeeded(S);
+        $('words-count').textContent = `${S.words.length} 個（${S.size}×${S.size} は ${need} 個以上）`;
+      }
+      function syncForm() {
+        $('title').value = S.title;
+        $('max').value = S.max;
+        $('max').min = S.size * S.size;
+        if (document.activeElement !== $('words')) $('words').value = S.words.join('\n');
+        $('free').checked = S.free;
+        $('free').disabled = S.size % 2 === 0;
+        $('accent').value = S.accent;
+        $('anim').checked = S.anim;
+        $('sound').checked = S.sound;
+        $('ui-sound').checked = ui.sound;
+        $('ui-bg').value = ui.bg;
+        $('count').value = S.count;
+        $('seed').textContent = S.seed;
+        $('max-field').hidden = S.mode !== 'num';
+        $('words-field').hidden = S.mode !== 'word';
+        maxNote(); wordsCount(); paintBg();
+        paints.forEach(p => p());
+      }
+
+      // ── カード ──
+      const cardUrl = () => new URL('card.html', location.href).href + '#d=' + K.shareData(S);
+      function paintCards() {
+        const prob = K.problem(S);
+        $('card-pv').innerHTML = prob ? `<p class="field-note">${esc(prob)}</p>` : [1, 2, 3].map(n => K.cardHtml(S, n)).join('');
+        $('share-url').value = prob ? '' : cardUrl();
+        $('open-share').href = prob ? '#' : cardUrl();
+        $('sum-n').textContent = S.count;
+      }
+      $('count').addEventListener('change', () => { S.count = +$('count').value; S = K.normalize(S); $('count').value = S.count; changed({ cards: true }); });
+      $('reseed').addEventListener('click', async () => {
+        if (!await ask('全部のカードが別のものになります。もう配ったカードは使えなくなります。よいですか？', '別のカードにする')) return;
+        S.seed = K.newSeed(); syncForm(); changed();
+        toast('合言葉を変えました。新しいカードです');
+      });
+      const copy = (text, msg) => {
+        const done = () => toast(msg);
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, () => fallback());
+        else fallback();
+        function fallback() {
+          const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select();
+          try { document.execCommand('copy'); done(); } catch (e) { toast('コピーできませんでした'); }
+          t.remove();
+        }
+      };
+      $('copy-share').addEventListener('click', () => { if (K.problem(S)) { toast(K.problem(S)); return; } copy(cardUrl(), 'URL をコピーしました。概要欄やチャットに貼ってください'); });
+      $('copy-list').addEventListener('click', () => {
+        if (K.problem(S)) { toast(K.problem(S)); return; }
+        const base = cardUrl();
+        const text = Array.from({ length: S.count }, (_, i) => `No.${i + 1} ${base}&n=${i + 1}`).join('\n');
+        copy(text, `${S.count} 人分の URL をコピーしました（1行に1人）`);
+      });
+      $('print').addEventListener('click', () => {
+        if (K.problem(S)) { toast(K.problem(S)); return; }
+        const per = ui.per, pages = [];
+        for (let i = 1; i <= S.count; i += per) {
+          let h = `<div class="pp per-${per}">`;
+          for (let n = i; n < i + per && n <= S.count; n++) h += K.cardHtml(S, n);
+          pages.push(h + '</div>');
+        }
+        $('print-area').innerHTML = pages.join('');
+        const go = () => { window.print(); };
+        // 文字の読み込みを待ってから
+        (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(go, 50));
+      });
+      addEventListener('afterprint', () => { $('print-area').innerHTML = ''; });
+
+      // ── 当たりを確かめる ──
+      function paintCheck() {
+        const no = Math.round(+ui.checkNo);
+        const out = $('check-out');
+        if (!(no >= 1 && no <= 9999) || K.problem(S)) { out.hidden = true; return; }
+        out.hidden = false;
+        const cells = K.card(S, no);
+        const r = K.check(S, cells);
+        $('check-card').innerHTML = K.cardHtml(S, no, { check: true });
+        const v = $('verdict');
+        v.className = 'verdict ' + (r.bingo ? 'bingo' : r.reach ? 'reach' : 'none');
+        v.textContent = r.bingo ? `🎉 ビンゴ！（${r.bingo} 列）` : r.reach ? `リーチ（${r.reach} 列）` : 'まだビンゴではありません';
+        const hits = cells.filter((x, i) => x !== null && r.marks[i]).length;
+        $('verdict-note').innerHTML = `No.${no} のカードです。右下の <b>${K.code(S)}</b> が、相手のカードと同じか確かめてください（違うときは、設定か合言葉が違うカードです）。<br>出たマス：${hits} 個`;
+      }
+      const goCheck = n => { ui.checkNo = String(n); $('check-no').value = ui.checkNo; saveUi(); paintCheck(); };
+      $('check-go').addEventListener('click', () => goCheck($('check-no').value));
+      $('check-no').addEventListener('keydown', e => { if (e.key === 'Enter') goCheck($('check-no').value); });
+      function paintSummary() {
+        if (K.problem(S)) { $('summary').innerHTML = ''; return; }
+        const s = K.summary(S);
+        const chips = (list, f) => list.map(x => `<button type="button" data-no="${x.no}">${f(x)}</button>`).join('');
+        $('summary').innerHTML =
+          `<p class="field-note"><b>ビンゴ ${s.bingo.length} 枚</b>${s.bingo.length ? '' : '（まだいません）'}</p>` +
+          (s.bingo.length ? `<div class="winners b">${chips(s.bingo, x => `No.${x.no}${x.lines > 1 ? ' ×' + x.lines : ''}`)}</div>` : '') +
+          `<p class="field-note" style="margin-top:8px">リーチ ${s.reach.length} 枚</p>` +
+          (s.reach.length ? `<div class="winners">${chips(s.reach.slice(0, 120), x => `No.${x.no}`)}</div>` : '') +
+          `<p class="field-note" style="margin-top:6px">印刷・1人ずつの URL で配った番号のカードです。「ランダムにもらう」のカードは、番号を聞いて上で確かめてください。</p>`;
+      }
+      $('summary').addEventListener('click', e => { const b = e.target.closest('button[data-no]'); if (b) goCheck(b.dataset.no); });
+
+      // ── OBS の URL ──
+      const viewUrl = () => new URL('view.html', location.href).href + '#show=' + S.show;
+      function paintObsUrl() {
+        $('url').value = viewUrl();
+        $('open').href = viewUrl();
+        const [w, h] = window.BingoStage.DIMS[S.show];
+        $('obs-size').textContent = `幅 ${w}・高さ ${h}`;
+        $('dock-url').value = new URL('index.html', location.href).href.replace(/index\.html$/, '') + '#dock';
+      }
+      $('copy-url').addEventListener('click', () => copy($('url').value, 'URL をコピーしました。OBS のブラウザソースに貼ってください'));
+      $('copy-dock').addEventListener('click', () => copy($('dock-url').value, 'コピーしました。OBS の「ドック → カスタムブラウザドック」に貼ってください'));
+
+      // ── OBS につなぐ（obs-websocket v5 の emit_event で、view.html に届ける。配信パネルメーカーと同じ作り） ──
+      const OBS_KEY = 'donnma-bingo-obs';
+      const obs = { ws: null, ready: false, id: 1, pending: new Map(), timer: 0 };
+      let obsSaved = { port: 4455, password: '', auto: false };
+      try { obsSaved = { ...obsSaved, ...JSON.parse(localStorage.getItem(OBS_KEY) || '{}') }; } catch (e) { }
+      const obsStore = () => { try { localStorage.setItem(OBS_KEY, JSON.stringify(obsSaved)); } catch (e) { } };
+      const obsMsg = t => { $('obs-msg').textContent = t || ''; };
+      function obsUi() {
+        $('obs-state').textContent = obs.ready ? 'つないでいます' : 'つないでいません';
+        $('obs-state').classList.toggle('on', obs.ready);
+        $('obs-connect').hidden = obs.ready;
+        $('obs-disconnect').hidden = !obs.ready;
+      }
+      async function obsAuth(password, salt, challenge) {
+        const enc = new TextEncoder();
+        const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+        const secret = b64(await crypto.subtle.digest('SHA-256', enc.encode(password + salt)));
+        return b64(await crypto.subtle.digest('SHA-256', enc.encode(secret + challenge)));
+      }
+      function obsClose() { if (obs.ws) { const ws = obs.ws; obs.ws = null; obs.ready = false; ws.close(); } obsUi(); }
+      function obsConnect(port, password) {
+        obsClose();
+        return new Promise((resolve, reject) => {
+          let ws;
+          try { ws = new WebSocket(`ws://127.0.0.1:${port}`, 'obswebsocket.json'); } catch (e) { reject(new Error('ポートが正しくありません')); return; }
+          obs.ws = ws;
+          ws.onmessage = async ev => {
+            const msg = JSON.parse(ev.data);
+            if (msg.op === 0) {
+              const identify = { rpcVersion: 1, eventSubscriptions: 0 };
+              const a = msg.d.authentication;
+              if (a) {
+                if (!password) { reject(new Error('パスワードが要ります')); ws.close(); return; }
+                identify.authentication = await obsAuth(password, a.salt, a.challenge);
+              }
+              ws.send(JSON.stringify({ op: 1, d: identify }));
+            } else if (msg.op === 2) { obs.ready = true; obsUi(); resolve(); }
+            else if (msg.op === 7) {
+              const pr = obs.pending.get(msg.d.requestId);
+              if (!pr) return;
+              obs.pending.delete(msg.d.requestId);
+              msg.d.requestStatus.result ? pr.resolve() : pr.reject(new Error(msg.d.requestStatus.comment || `エラー ${msg.d.requestStatus.code}`));
+            }
+          };
+          ws.onclose = ev => {
+            const was = obs.ready;
+            if (obs.ws === ws) { obs.ws = null; obs.ready = false; }
+            obs.pending.forEach(pr => pr.reject(new Error('切れました'))); obs.pending.clear();
+            obsUi();
+            if (ev.code === 4009) reject(new Error('パスワードが違います'));
+            else if (!was) reject(new Error('OBS につながりません（OBS が起動しているか、WebSocket サーバーが有効か確かめてください）'));
+            else obsMsg('OBS との接続が切れました');
+          };
+        });
+      }
+      function obsPush() {
+        if (!obs.ready) return;
+        const requestId = String(obs.id++);
+        obs.pending.set(requestId, { resolve() { }, reject(err) { obsMsg('送れませんでした：' + err.message); } });
+        obs.ws.send(JSON.stringify({ op: 6, d: { requestType: 'CallVendorRequest', requestId, requestData: {
+          vendorName: 'obs-browser', requestType: 'emit_event',
+          requestData: { event_name: 'donnmaBingoUpdate', event_data: S },
+        } } }));
+      }
+      function scheduleObsPush() { if (!obs.ready) return; clearTimeout(obs.timer); obs.timer = setTimeout(obsPush, 60); }
+      async function connectFromUi() {
+        const port = +$('obs-port').value || 4455, password = $('obs-pass').value;
+        $('obs-connect').disabled = true; obsMsg('つないでいます…');
+        try {
+          await obsConnect(port, password);
+          obsSaved = { port, password, auto: true }; obsStore();
+          obsPush();
+          obsMsg('つなぎました。引くたびに OBS の表示が変わります');
+        } catch (e) { obsMsg(e.message); }
+        $('obs-connect').disabled = false;
+      }
+      $('obs-port').value = obsSaved.port || 4455;
+      $('obs-pass').value = obsSaved.password || '';
+      $('obs-connect').addEventListener('click', connectFromUi);
+      $('obs-pass').addEventListener('keydown', e => { if (e.key === 'Enter') connectFromUi(); });
+      $('obs-disconnect').addEventListener('click', () => { obsSaved.auto = false; obsStore(); obsClose(); obsMsg(''); });
+      obsUi();
+      if (obsSaved.auto && !window.obsstudio) connectFromUi();
+
+      // 別の場所（ドックなど）で変わったら、こちらも読み直す
+      addEventListener('storage', e => {
+        if (e.key !== K.STORE_KEY) return;
+        S = K.load();
+        syncForm();
+        stage.update(S); fitStage(); paintDraw(); paintHand(); paintSummary(); paintCheck();
+        const key = JSON.stringify([S.seed, S.mode, S.size, S.max, S.free, S.words, S.title, S.count]);
+        if (key !== cardsKey) { cardsKey = key; paintCards(); }
+        paintObsUrl();
+        scheduleObsPush();
+      });
+
+      // ── はじめ ──
+      $('check-no').value = ui.checkNo;
+      syncForm();
+      paintObsUrl();
+      setDock(location.hash === '#dock');
+      changed();
+      document.fonts && document.fonts.ready.then(() => stage.fit());
+    })();
+  </script>
+
+</body>
+
+</html>

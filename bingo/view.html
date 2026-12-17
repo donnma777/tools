@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>ビンゴ（OBS 用）</title>
+  <!--
+    OBS のブラウザソースに入れるページ。#show=both（玉と表）・ball（玉だけ）・board（表だけ）。
+    中身は、同じ OBS の中で開いた作るページ（カスタムブラウザドック）が保存したもの（storage イベント）か、
+    Chrome の作るページから obs-websocket の emit_event（donnmaBingoUpdate）で届いたものを使う。
+  -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Shippori+Mincho+B1:wght@500;800&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="bingo.css?v=20261217a">
+  <style>
+    html,
+    body {
+      margin: 0;
+      height: 100%;
+      background: transparent;
+      overflow: hidden;
+    }
+
+    #host {
+      position: absolute;
+      inset: 0;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="host"></div>
+  <script src="bingo-core.js?v=20261217a"></script>
+  <script src="bingo-stage.js?v=20261217a"></script>
+  <script>
+    (() => {
+      'use strict';
+      const K = window.BingoCore;
+      const hp = new URLSearchParams(location.hash.slice(1));
+      const show = ['both', 'ball', 'board'].includes(hp.get('show')) ? hp.get('show') : '';
+      // OBS の外（ブラウザで開いたとき）は、まわりを暗くして見やすく
+      if (!window.obsstudio) document.body.style.background = '#2a2a30';
+      const stage = window.BingoStage.mount(document.getElementById('host'), {
+        show: () => show,
+        // 音は OBS の中（ブラウザソース）だけで鳴らす。ブラウザで開いたときは、押したあとだけ
+        audio: () => true,
+      });
+      let data = K.load();
+      stage.update(data);
+      const apply = d => { data = K.normalize(d); stage.update(data); };
+      addEventListener('storage', e => { if (e.key === K.STORE_KEY) apply(K.load()); });
+      // Chrome の作るページから（obs-websocket）
+      addEventListener('donnmaBingoUpdate', e => {
+        let d = e.detail;
+        if (typeof d === 'string') { try { d = JSON.parse(d); } catch (err) { return; } }
+        if (!d || typeof d !== 'object') return;
+        K.save(K.normalize(d));
+        apply(d);
+      });
+      document.fonts && document.fonts.ready.then(() => stage.fit());
+    })();
+  </script>
+</body>
+
+</html>

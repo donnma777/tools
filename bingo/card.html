@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>ビンゴカード | どんまうんど-Tools</title>
+  <link rel="icon" href="../favicon.ico">
+  <!--
+    参加者が開くビンゴカード。#d=設定（BingoCore.shareData）&n=カード番号。
+    n がなければ、番号を入れるか、ランダムにもらう。印はこの端末に覚えておく（サーバーには送らない）。
+  -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="bingo.css?v=20261217a">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #250e1c;
+      color: #f6e9ef;
+      font-family: 'Zen Maru Gothic', 'Hiragino Maru Gothic ProN', 'Meiryo', sans-serif;
+      font-weight: 500;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px 12px 40px;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .bc {
+      font-size: clamp(14px, 4.2vw, 20px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    .bc-cell {
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .bc-cell.free {
+      cursor: default;
+    }
+
+    .state {
+      text-align: center;
+      font-weight: 900;
+      font-size: 22px;
+      min-height: 34px;
+    }
+
+    .state.bingo {
+      font-family: 'Dela Gothic One', sans-serif;
+      font-weight: 400;
+      font-size: 40px;
+      color: #ffd166;
+      text-shadow: 0 0 16px rgba(255, 209, 102, 0.6);
+      animation: pop 0.5s cubic-bezier(.2, 1.6, .4, 1);
+    }
+
+    .state.reach {
+      color: #ff85a1;
+    }
+
+    @keyframes pop {
+      0% { transform: scale(0.5); }
+      100% { transform: scale(1); }
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    button,
+    input {
+      font: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      border-radius: 10px;
+      border: 1px solid #5e2340;
+      background: #2e1224;
+      color: #f6e9ef;
+      padding: 10px 16px;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    button.primary {
+      background: #ff85a1;
+      border-color: #ff85a1;
+      color: #2a1020;
+    }
+
+    input {
+      width: 140px;
+      text-align: center;
+    }
+
+    .note {
+      font-size: 13px;
+      color: #c4a2b3;
+      text-align: center;
+      line-height: 1.7;
+    }
+
+    .pick {
+      background: #2e1224;
+      border: 1px solid #46162e;
+      border-radius: 14px;
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      align-items: center;
+    }
+
+    h1 {
+      font-size: 20px;
+      margin: 0;
+      text-align: center;
+    }
+
+    a {
+      color: #ff85a1;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap" id="app"></div>
+  <script src="bingo-core.js?v=20261217a"></script>
+  <script>
+    (() => {
+      'use strict';
+      const K = window.BingoCore;
+      const app = document.getElementById('app');
+      const MARK_KEY = 'donnma-bingo-card';
+      const hp = new URLSearchParams(location.hash.slice(1));
+      const st = K.fromShare(hp.get('d') || '');
+      const esc = K.esc;
+      let all = {};
+      try { all = JSON.parse(localStorage.getItem(MARK_KEY) || '{}') || {}; } catch (e) { all = {}; }
+      const store = () => { try { localStorage.setItem(MARK_KEY, JSON.stringify(all)); } catch (e) { } };
+
+      if (!st || K.problem(st)) {
+        app.innerHTML = '<div class="pick"><h1>カードを開けませんでした</h1><p class="note">URL が途中で切れているかもしれません。もらった URL をそのまま開いてください。</p></div>';
+        return;
+      }
+      document.title = `${st.title || 'ビンゴ'}のカード`;
+      const code = K.code(st);
+      const mine = all[code] || (all[code] = {});
+      let no = +hp.get('n') || +mine.no || 0;
+
+      function choose() {
+        app.innerHTML = `<div class="pick"><h1>${esc(st.title || 'ビンゴ')}</h1>
+          <p class="note">カードの番号を入れてください。<br>決まっていなければ「ランダムにもらう」を押してください。</p>
+          <div class="row"><input type="number" id="no" min="1" max="9999" inputmode="numeric" placeholder="番号"><button class="primary" id="go">開く</button></div>
+          <button id="rand">🎲 ランダムにもらう</button></div>`;
+        const open = n => { n = Math.round(+n); if (!(n >= 1 && n <= 9999)) return; no = n; mine.no = n; store(); show(); };
+        document.getElementById('go').onclick = () => open(document.getElementById('no').value);
+        document.getElementById('no').onkeydown = e => { if (e.key === 'Enter') open(e.target.value); };
+        document.getElementById('rand').onclick = () => { const a = new Uint32Array(1); crypto.getRandomValues(a); open(100 + a[0] % 9900); };
+      }
+
+      function show() {
+        const cells = K.card(st, no);
+        const key = 'n' + no;
+        const marks = (mine[key] || []).slice(0, cells.length);
+        cells.forEach((v, i) => { if (v === null) marks[i] = true; });
+        const paint = () => {
+          // 自分で付けた印で、ビンゴ・リーチを数える（引いたものは知らないので、印をそのまま使う）
+          const drawn = cells.filter((v, i) => v !== null && marks[i]);
+          const r = K.check(st, cells, drawn);
+          app.querySelector('.card-box').innerHTML = K.cardHtml(st, no, { check: false, marks: r.marks });
+          app.querySelectorAll('.bc-cell').forEach(el => { if (r.hit.has(+el.dataset.i)) el.classList.add('line'); });
+          const s = app.querySelector('.state');
+          s.className = 'state' + (r.bingo ? ' bingo' : r.reach ? ' reach' : '');
+          s.textContent = r.bingo ? (r.bingo > 1 ? `BINGO ×${r.bingo}` : 'BINGO!') : r.reach ? `リーチ${r.reach > 1 ? ' ×' + r.reach : ''}` : '';
+        };
+        app.innerHTML = `<div class="state"></div><div class="card-box"></div>
+          <p class="note">出た${st.mode === 'word' ? '言葉' : '数字'}のマスを押すと、印が付きます（もう一度押すと外れます）。<br>ビンゴになったら、<b>カードの番号（No.${no}）</b>を伝えてください。</p>
+          <div class="row"><button id="clear">印を全部外す</button><button id="other">番号を変える</button></div>`;
+        app.querySelector('.card-box').addEventListener('click', e => {
+          const c = e.target.closest('.bc-cell');
+          if (!c || c.classList.contains('free')) return;
+          const i = +c.dataset.i;
+          marks[i] = !marks[i];
+          mine[key] = marks; store();
+          paint();
+        });
+        document.getElementById('clear').onclick = () => {
+          if (!document.getElementById('clear').dataset.sure) { document.getElementById('clear').dataset.sure = '1'; document.getElementById('clear').textContent = 'もう一度押すと外します'; return; }
+          cells.forEach((v, i) => { marks[i] = v === null; });
+          mine[key] = marks; store(); show();
+        };
+        document.getElementById('other').onclick = () => choose();
+        paint();
+      }
+      if (no >= 1 && no <= 9999) show(); else choose();
+    })();
+  </script>
+</body>
+
+</html>

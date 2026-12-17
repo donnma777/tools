@@ -1,0 +1,437 @@
+/* ビンゴ：抽選の画面（.bs）とカード（.bc）。作るページ・OBS の表示・参加者のカードで使う */
+
+/* ── 抽選の画面（中は 1920×1080 などの決まった大きさで作り、外で縮める） ── */
+.bs-host {
+  position: relative;
+  overflow: hidden;
+}
+
+.bs {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  display: flex;
+  gap: 48px;
+  padding: 48px;
+  box-sizing: border-box;
+  font-family: 'Zen Maru Gothic', 'Hiragino Maru Gothic ProN', 'Meiryo', sans-serif;
+  font-weight: 700;
+  --panel: rgba(255, 255, 255, 0.94);
+  --panel-line: rgba(0, 0, 0, 0.08);
+  --ink: #2a2230;
+  --sub: #8a7f90;
+  --off: #ece7ef;
+  --off-ink: #b5abba;
+  --on-ink: #fff;
+  --radius: 28px;
+  --shadow: 0 12px 40px rgba(0, 0, 0, 0.28);
+}
+
+.bs * {
+  box-sizing: border-box;
+}
+
+.bs-left {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  flex: none;
+}
+
+.bs-card {
+  background: var(--panel);
+  border: 2px solid var(--panel-line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.bs-title {
+  font-size: 44px;
+  color: var(--ink);
+  text-align: center;
+  line-height: 1.2;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 14px 32px;
+}
+
+.bs-ballbox {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.bs-ball {
+  --c: #ff85a1;
+  width: 440px;
+  height: 440px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  position: relative;
+  background:
+    radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.85) 0 8%, rgba(255, 255, 255, 0) 30%),
+    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--c) 82%, #fff) 0 52%, var(--c) 53% 70%, color-mix(in srgb, var(--c) 70%, #000) 100%);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35), inset -18px -24px 40px rgba(0, 0, 0, 0.22);
+}
+
+/* 玉の中の白い丸 */
+.bs-ball::before {
+  content: '';
+  position: absolute;
+  inset: 22%;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: inset 0 -6px 14px rgba(0, 0, 0, 0.12);
+}
+
+.bs-ball.empty {
+  --c: #b9aebf;
+}
+
+.bs-ball b {
+  position: relative;
+  color: #222;
+  font-family: 'Dela Gothic One', 'Zen Maru Gothic', sans-serif;
+  font-weight: 400;
+  font-size: 150px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-align: center;
+  max-width: 58%;
+  word-break: break-all;
+}
+
+.bs-ball:not(.word) b {
+  white-space: nowrap;
+}
+
+.bs-ball .lt {
+  position: absolute;
+  top: 28%;
+  font-size: 40px;
+  color: var(--c);
+  font-family: 'Dela Gothic One', sans-serif;
+  font-weight: 400;
+}
+
+.bs-ball.word b {
+  font-family: 'Zen Maru Gothic', sans-serif;
+  font-weight: 900;
+}
+
+.bs-ball.rolling {
+  animation: bs-shake 0.12s linear infinite;
+}
+
+.bs-ball.pop {
+  animation: bs-pop 0.6s cubic-bezier(.2, 1.6, .4, 1);
+}
+
+@keyframes bs-shake {
+  0% { transform: translate(0, 0) rotate(0); }
+  25% { transform: translate(-6px, 3px) rotate(-3deg); }
+  50% { transform: translate(5px, -4px) rotate(2deg); }
+  75% { transform: translate(-3px, -2px) rotate(-1deg); }
+}
+
+@keyframes bs-pop {
+  0% { transform: scale(0.6); }
+  60% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+
+.bs-count {
+  font-size: 34px;
+  color: var(--ink);
+  padding: 8px 30px;
+  border-radius: 999px;
+}
+
+.bs-count small {
+  font-size: 0.7em;
+  color: var(--sub);
+}
+
+.bs-hist {
+  display: flex;
+  gap: 14px;
+  min-height: 92px;
+  align-items: center;
+}
+
+.bs-mini {
+  --c: #ff85a1;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 50%, #fff 0 46%, var(--c) 48%);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3);
+  color: #222;
+  font-family: 'Dela Gothic One', sans-serif;
+  font-size: 30px;
+  font-weight: 400;
+  opacity: 0.92;
+}
+
+.bs-mini.word {
+  width: auto;
+  height: 64px;
+  padding: 0 22px;
+  border-radius: 999px;
+  background: var(--c);
+  color: #fff;
+  font-family: 'Zen Maru Gothic', sans-serif;
+  font-weight: 900;
+  font-size: 26px;
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: block;
+  line-height: 64px;
+}
+
+/* 表（引いたもの） */
+.bs-board {
+  flex: 1;
+  min-width: 0;
+  padding: 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  justify-content: center;
+}
+
+.bs-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex: 1;
+  min-height: 0;
+}
+
+.bs-row .hd {
+  flex: none;
+  width: 1.3em;
+  font-family: 'Dela Gothic One', sans-serif;
+  font-weight: 400;
+  color: var(--c);
+  text-align: center;
+}
+
+.bs-n {
+  flex: 1;
+  aspect-ratio: 1;
+  max-height: 100%;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--off);
+  color: var(--off-ink);
+  font-family: 'Dela Gothic One', sans-serif;
+  font-weight: 400;
+  transition: background 0.3s, color 0.3s, transform 0.3s;
+}
+
+.bs-n.on {
+  background: var(--c);
+  color: var(--on-ink);
+}
+
+.bs-n.last {
+  transform: scale(1.18);
+  box-shadow: 0 0 0 5px #fff, 0 0 0 9px var(--c);
+}
+
+.bs-words {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.bs-w {
+  border-radius: 999px;
+  padding: 8px 22px;
+  background: var(--off);
+  color: var(--off-ink);
+  font-weight: 900;
+  transition: background 0.3s, color 0.3s, transform 0.3s;
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bs-w.on {
+  background: var(--c);
+  color: var(--on-ink);
+}
+
+.bs-w.last {
+  transform: scale(1.1);
+  box-shadow: 0 0 0 4px #fff, 0 0 0 7px var(--c);
+}
+
+/* ── テーマ ── */
+.bs.th-neon {
+  --panel: rgba(10, 6, 24, 0.78);
+  --panel-line: color-mix(in srgb, var(--accent) 70%, transparent);
+  --ink: #fff;
+  --sub: #b9a9d8;
+  --off: rgba(255, 255, 255, 0.07);
+  --off-ink: rgba(255, 255, 255, 0.28);
+  --shadow: 0 0 24px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+.bs.th-neon .bs-title {
+  text-shadow: 0 0 12px var(--accent);
+}
+
+.bs.th-neon .bs-n.on,
+.bs.th-neon .bs-w.on {
+  box-shadow: 0 0 16px var(--c);
+}
+
+.bs.th-simple {
+  --panel: rgba(20, 20, 26, 0.82);
+  --panel-line: rgba(255, 255, 255, 0.1);
+  --ink: #fff;
+  --sub: #a9a9b6;
+  --off: rgba(255, 255, 255, 0.08);
+  --off-ink: rgba(255, 255, 255, 0.3);
+  --radius: 16px;
+}
+
+.bs.th-wa {
+  --panel: #f5eedc;
+  --panel-line: #b0412e;
+  --ink: #3a2a1e;
+  --sub: #8a7560;
+  --off: #e6dcc4;
+  --off-ink: #b3a284;
+  --radius: 10px;
+  font-family: 'Shippori Mincho B1', serif;
+}
+
+.bs.th-wa .bs-card {
+  border-width: 4px;
+  border-style: double;
+}
+
+/* ── カード ── */
+.bc {
+  --ink: #2a2230;
+  --line: #2a2230;
+  --on: #ff85a1;
+  background: #fff;
+  color: var(--ink);
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  padding: 12px;
+  font-family: 'Zen Maru Gothic', 'Hiragino Maru Gothic ProN', 'Meiryo', sans-serif;
+  font-weight: 700;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.bc * {
+  box-sizing: border-box;
+}
+
+.bc-title {
+  text-align: center;
+  font-size: 1.15em;
+  font-weight: 900;
+  margin-bottom: 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bc-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+  border-top: 2px solid var(--line);
+  border-left: 2px solid var(--line);
+}
+
+.bc-hd {
+  background: var(--c);
+  color: #fff;
+  text-align: center;
+  font-family: 'Dela Gothic One', sans-serif;
+  font-weight: 400;
+  font-size: 1.4em;
+  line-height: 1.6;
+  border-right: 2px solid var(--line);
+  border-bottom: 2px solid var(--line);
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.bc-cell {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-right: 2px solid var(--line);
+  border-bottom: 2px solid var(--line);
+  position: relative;
+  text-align: center;
+  padding: 3px;
+  overflow: hidden;
+  container-type: inline-size;
+}
+
+.bc-cell span {
+  font-size: calc(30cqi * var(--fs, 1));
+  line-height: 1.15;
+  word-break: break-all;
+  position: relative;
+}
+
+.bc-5 .bc-cell span {
+  font-size: calc(34cqi * var(--fs, 1));
+}
+
+.bc-cell.free span {
+  font-size: 22cqi;
+  color: #c0446a;
+}
+
+/* 印（丸） */
+.bc-cell.on::before {
+  content: '';
+  position: absolute;
+  inset: 9%;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--on) 40%, transparent);
+  border: 3px solid var(--on);
+}
+
+.bc-cell.line::before {
+  background: color-mix(in srgb, var(--on) 75%, transparent);
+}
+
+.bc-foot {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  font-size: 0.85em;
+  color: #6b6070;
+}
+
+.bc-foot span:first-child {
+  font-weight: 900;
+  color: var(--ink);
+}
