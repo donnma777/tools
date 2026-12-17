@@ -7,7 +7,7 @@
   <title>GIFアニメメーカー | どんまうんど-Tools</title>
   <link rel="icon" href="../favicon.ico">
   <meta name="description"
-    content="画像を並べてGIFアニメを作れる無料ツール。表情差分やコマ絵から、Discord の絵文字（128×128・256KB）や Twitch のエモート（112×112・1MB）の大きさと容量に合わせて自動で軽くします。GIF のコマ分け・並べ替え・コマごとの時間・行って戻る・色の数も。画像はどこにも送りません。">
+    content="画像を並べたり動画から切り出したりしてGIFアニメを作れる無料ツール。表情差分・コマ絵・配信の切り抜き動画から、Discord の絵文字（128×128・256KB）や Twitch のエモート（112×112・1MB）の大きさと容量に合わせて自動で軽くします。GIF のコマ分け・並べ替え・コマごとの時間・行って戻る・色の数も。画像はどこにも送りません。">
   <link rel="canonical" href="https://donnma.com/tool/gif/">
   <meta property="og:title" content="GIFアニメメーカー | どんまうんど-Tools">
   <meta property="og:description" content="画像を並べてGIFアニメに。Discord 絵文字・Twitch エモートの容量に自動で合わせます。画像はどこにも送りません。">
@@ -1739,6 +1739,85 @@
       transition: width 0.15s;
     }
 
+    /* 動画から切り出す */
+    .gf-video {
+      border-bottom: 1px solid var(--border);
+      padding: 10px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .gf-video h3 {
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .gf-video h3 .sp {
+      flex: 1;
+    }
+
+    .vd-stage {
+      position: relative;
+      align-self: center;
+      max-width: 100%;
+      background: #000;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .vd-stage video {
+      display: block;
+      max-width: 100%;
+      max-height: 46vh;
+    }
+
+    .vd-stage canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .vd-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 13px;
+    }
+
+    .vd-row input[type=range] {
+      flex: 1;
+      min-width: 160px;
+    }
+
+    .vd-row input[type=number] {
+      width: 84px;
+    }
+
+    .vd-row .t {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+      min-width: 9em;
+      text-align: right;
+    }
+
+    .vd-note {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .vd-note .ng {
+      color: var(--warn);
+    }
+
     /* コマが増えると縦に長くなるので、張りつかせない */
     .workspace.gf .main {
       position: static;
@@ -1842,7 +1921,7 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M7 7h3v3H7zM10 10h3v3h-3zM7 13h3v3H7z" /><path d="M15 14l4 4M19 14l-4 4" /></svg>
               <span><b>かんたん画像編集</b><small>モザイク・切り抜き・文字入れ</small></span>
             </a>
-            <a class="toolmenu-item on" href="../gif/" data-q="GIFアニメメーカー Discord 絵文字・Twitch エモート 画像づくり 画像を並べてGIFアニメを作れます。表情差分やコマ絵から、Discord の絵文字や Twitch のエモートの大きさ・容量に合わせて自動で軽くします。GIF のコマ分け・並べ替え・コマごとの時間・行って戻るにも対応。画像はどこにも送信しません。" aria-current="page">
+            <a class="toolmenu-item on" href="../gif/" data-q="GIFアニメメーカー Discord 絵文字・Twitch エモート 画像づくり 画像を並べたり動画から切り出したりして、GIFアニメを作れます。表情差分・コマ絵・切り抜き動画から、Discord の絵文字や Twitch のエモートの大きさ・容量に合わせて自動で軽くします。GIF のコマ分け・並べ替え・コマごとの時間・行って戻るにも対応。画像はどこにも送信しません。" aria-current="page">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2" /><path d="M2 9h20M2 15h20M7 5v4M12 5v4M17 5v4M7 15v4M12 15v4M17 15v4" /><path d="M10.5 10.5v3l2.5-1.5z" /></svg>
               <span><b>GIFアニメメーカー</b><small>Discord 絵文字・Twitch エモート</small></span>
             </a>
@@ -2026,7 +2105,7 @@
   <header class="app-title">
     <div class="app-title-text">
       <h1>GIFアニメメーカー</h1>
-      <p title="画像を並べてGIFアニメを作れます。Discord の絵文字・Twitch のエモートの大きさと容量に合わせて自動で軽くします。画像はどこにも送りません。">画像を並べてGIFアニメを作れます。Discord の絵文字・Twitch のエモートの大きさと容量に合わせて自動で軽くします。画像はどこにも送りません。</p>
+      <p title="画像を並べたり動画から切り出したりして、GIFアニメを作れます。Discord の絵文字・Twitch のエモートの大きさと容量に合わせて自動で軽くします。画像・動画はどこにも送りません。">画像を並べたり動画から切り出したりして、GIFアニメを作れます。Discord の絵文字・Twitch のエモートの大きさと容量に合わせて自動で軽くします。画像・動画はどこにも送りません。</p>
     </div>
   </header>
 
@@ -2145,16 +2224,54 @@
           <div class="gf-result-info" id="res-info"></div>
         </div>
       </div>
+      <div class="gf-video" id="vd" hidden>
+        <h3>🎬 動画から切り出す<span class="sp"></span><span class="vd-note" id="vd-name"></span><button class="icon-btn" type="button" id="vd-close" style="width:auto;padding:0 8px">閉じる</button></h3>
+        <div class="vd-stage" id="vd-stage"><video id="vd-video" muted playsinline preload="auto"></video><canvas id="vd-ov"></canvas></div>
+        <div class="vd-row">
+          <button class="icon-btn" type="button" id="vd-play" style="width:auto;padding:0 8px">▶ 再生</button>
+          <input type="range" id="vd-seek" min="0" max="1" step="0.01" value="0" aria-label="見る位置">
+          <span class="t" id="vd-time"></span>
+        </div>
+        <div class="vd-row">
+          <label for="vd-a">始め</label><input type="number" id="vd-a" min="0" step="0.1"> 秒
+          <button class="icon-btn" type="button" id="vd-a-now" style="width:auto;padding:0 8px">今の位置</button>
+          <span style="width:12px"></span>
+          <label for="vd-b">終わり</label><input type="number" id="vd-b" min="0" step="0.1"> 秒
+          <button class="icon-btn" type="button" id="vd-b-now" style="width:auto;padding:0 8px">今の位置</button>
+        </div>
+        <div class="vd-row">
+          <span>1 秒あたり</span>
+          <div class="seg" id="vd-fps">
+            <button type="button" data-v="5">5</button>
+            <button type="button" data-v="10">10</button>
+            <button type="button" data-v="15">15</button>
+            <button type="button" data-v="20">20</button>
+            <button type="button" data-v="25">25</button>
+            <button type="button" data-v="30">30</button>
+          </div>
+          <span>コマ</span>
+        </div>
+        <div class="vd-row">
+          <label class="toggle" style="padding:0"><input type="checkbox" id="vd-lock"><span class="sw"></span>囲みを GIF の縦横の比に合わせる</label>
+          <button class="icon-btn" type="button" id="vd-uncrop" style="width:auto;padding:0 8px" disabled>囲みを消す</button>
+        </div>
+        <p class="vd-note" id="vd-info"></p>
+        <div class="btn-row">
+          <button class="btn btn-primary" type="button" id="vd-go">🎞 コマにする</button>
+        </div>
+      </div>
       <div class="gf-frames-head">
         <span>🎞 コマ（<span id="count">0</span>）</span>
         <span class="sp"></span>
         <button class="icon-btn" type="button" id="add" style="width:auto;padding:0 8px">＋ 画像を足す</button>
+        <button class="icon-btn" type="button" id="add-video" style="width:auto;padding:0 8px">🎬 動画から</button>
         <button class="icon-btn" type="button" id="sort" style="width:auto;padding:0 8px" title="ファイル名の順に並べ直す" disabled>名前順</button>
         <button class="icon-btn" type="button" id="rev" style="width:auto;padding:0 8px" disabled>逆順</button>
         <button class="icon-btn" type="button" id="clear" style="width:auto;padding:0 8px" disabled>全部消す</button>
       </div>
       <div class="gf-frames" id="frames"></div>
-      <input type="file" id="file" accept="image/*" multiple hidden>
+      <input type="file" id="file" accept="image/*,video/*" multiple hidden>
+      <input type="file" id="vfile" accept="video/*" hidden>
     </div>
   </div>
 
@@ -2165,6 +2282,7 @@
       <div class="panel-body">
         <ol class="steps">
           <li>「<b>＋ 画像を足す</b>」で、コマにする画像をまとめて選びます（落とす・Ctrl+V の貼り付けでも足せます）。GIF やアニメーションする WebP は、コマに分けて読み込みます。</li>
+          <li>動画（MP4・WebM）からは「<b>🎬 動画から</b>」。始めと終わり・1 秒あたりのコマの数を決めて「🎞 コマにする」を押します。動画の上をドラッグすると、残すところを囲めます（「囲みを GIF の縦横の比に合わせる」がオンなら、絵文字用の正方形などで囲めます）。何度でも、続けて足せます。</li>
           <li>コマはドラッグで並べ替えられます。コマごとの時間を変えたいときは、そのコマの「ms」に入れます（空なら全体と同じ）。</li>
           <li>「<b>使い道</b>」を選ぶと、大きさと容量の上限が決まります。</li>
           <li>「<b>🎞 GIF を作る</b>」を押して、右の「できあがった GIF」で確かめてから「<b>⬇ GIF を保存</b>」。</li>
@@ -2179,7 +2297,8 @@
           <li>GIF は 256 色までで、半分だけ透けるところは作れません。ふちがギザギザになるときは「後ろを色で塗る」で、貼る場所の背景の色にすると、きれいに見えます。</li>
           <li>容量を小さくしたいときは、色を減らす・ディザを切る・コマを減らす・小さくする、が効きます。前のコマと同じところは、自動で書かないようにしています。</li>
           <li>表情差分などは「PSD レイヤー書き出し」でまとめて PNG にしてから足すと早いです。</li>
-          <li>画像はこのブラウザの中だけで使い、どこにも送りません。</li>
+          <li>OBS の録画でよく使う MKV は、ブラウザで読めないことがあります。OBS の「録画の再多重化」で MP4 にしてから使ってください。動画から切り出すコマは、長い辺 720px までにします。</li>
+          <li>画像・動画はこのブラウザの中だけで使い、どこにも送りません。</li>
         </ul>
       </div>
     </details>
@@ -2241,7 +2360,7 @@
         slack: { w: 128, h: 128, limit: 128, note: 'Slack のカスタム絵文字：<b>128×128・128KB まで</b>' },
         sns: { long: 480, limit: 10240, note: 'X・Discord などに貼る GIF：<b>長い辺 480px・10MB まで</b>' },
       };
-      const DEF = { goal: 'free', w: 320, h: 320, keep: true, fit: 'contain', bgOn: false, bg: '#ffffff', delay: 100, loop: 0, pingpong: false, colors: 256, dither: false, limit: 0, auto: true, name: '' };
+      const DEF = { goal: 'free', w: 320, h: 320, keep: true, fit: 'contain', bgOn: false, bg: '#ffffff', delay: 100, loop: 0, pingpong: false, colors: 256, dither: false, limit: 0, auto: true, name: '', vfps: 10, vlock: true };
       let O = { ...DEF };
       try { O = { ...DEF, ...JSON.parse(localStorage.getItem(OPT_KEY) || '{}') }; } catch (e) { }
       if (!GOALS[O.goal]) O.goal = 'free';
@@ -2287,8 +2406,11 @@
         return [{ c, d: null }];
       }
       async function addFiles(list) {
-        const files = [...list].filter(f => f && /^image\//.test(f.type));
-        if (!files.length) { toast('画像のファイルを選んでください'); return; }
+        const all = [...list].filter(Boolean);
+        const video = all.find(f => /^video\//.test(f.type) || /\.(mp4|webm|mov|mkv|m4v|ogv)$/i.test(f.name || ''));
+        if (video) openVideo(video);
+        const files = all.filter(f => /^image\//.test(f.type));
+        if (!files.length) { if (!video) toast('画像か動画のファイルを選んでください'); return; }
         files.sort((a, b) => (a.name || '').localeCompare(b.name || '', 'ja', { numeric: true }));
         const first = !F.length;
         let added = 0, bad = 0, full = false;
@@ -2305,6 +2427,9 @@
         if (bad) toast(`${bad} 個のファイルを読み込めませんでした`);
         if (full) toast(`コマは ${MAX_FRAMES} までです`);
         if (!added) return;
+        afterAdd(first, added);
+      }
+      function afterAdd(first, added) {
         if (first) {
           if (!$('name').value) $('name').value = (F[0].name.replace(/\.[^.]+$/, '') || 'anime');
           if (O.goal === 'free') {
@@ -2316,6 +2441,204 @@
         changed();
         if (!first) toast(`${added} コマ足しました`);
       }
+
+      // ── 動画から切り出す（見る位置を動かしては描き写す。動画はどこにも送らない） ──
+      const VID_SIDE = 720;
+      const vd = $('vd-video'), vov = $('vd-ov');
+      const V = { file: null, url: '', dur: 0, crop: null, drag: null, busy: false };
+      const fmt = t => (Math.round(t * 100) / 100).toFixed(2);
+      const VW = () => vd.videoWidth || 1, VH = () => vd.videoHeight || 1;
+      async function openVideo(f) {
+        if (V.busy) return;
+        closeVideo();
+        V.file = f; V.url = URL.createObjectURL(f); V.crop = null;
+        const loaded = new Promise(r => { vd.onloadeddata = () => r(true); vd.onerror = () => r(false); setTimeout(() => r(vd.readyState >= 2), 15000); });
+        vd.src = V.url;
+        if (!await loaded || !vd.videoWidth) {
+          toast('この動画は読み込めませんでした。MP4 か WebM にして試してください（OBS の録画の MKV は読めないことがあります）');
+          closeVideo(); return;
+        }
+        // 長さがわからない動画（ブラウザで録画した WebM など）は、いちど最後まで飛ばして調べる
+        if (!isFinite(vd.duration)) {
+          await new Promise(r => {
+            const d = () => { if (isFinite(vd.duration)) { vd.removeEventListener('durationchange', d); r(); } };
+            vd.addEventListener('durationchange', d); setTimeout(r, 4000); vd.currentTime = 1e9;
+          });
+        }
+        V.dur = isFinite(vd.duration) ? vd.duration : 0;
+        await seekTo(0);
+        $('vd').hidden = false;
+        $('vd-name').textContent = `${f.name}・${vd.videoWidth}×${vd.videoHeight}・${fmt(V.dur)} 秒`;
+        $('vd-seek').max = V.dur || 1;
+        $('vd-a').value = 0; $('vd-b').value = fmt(Math.min(V.dur, 3));
+        $('vd-a').max = $('vd-b').max = fmt(V.dur);
+        if (!$('name').value) $('name').value = (f.name || '').replace(/\.[^.]+$/, '') || 'anime';
+        vov.width = VW(); vov.height = VH();
+        paintV(); drawVov(); showTime();
+        $('vd').scrollIntoView({ block: 'nearest' });
+      }
+      function closeVideo() {
+        vd.pause();
+        vd.removeAttribute('src'); vd.load();
+        if (V.url) URL.revokeObjectURL(V.url);
+        V.url = ''; V.file = null; V.crop = null;
+        $('vd').hidden = true;
+      }
+      function seekTo(t) {
+        return new Promise(r => {
+          const done = () => { clearTimeout(to); vd.removeEventListener('seeked', done); r(); };
+          const to = setTimeout(done, 5000);
+          vd.addEventListener('seeked', done);
+          vd.currentTime = clamp(t, 0, Math.max(0, V.dur - 0.001));
+        });
+      }
+      function showTime() {
+        $('vd-time').textContent = `${fmt(vd.currentTime)} / ${fmt(V.dur)} 秒`;
+        if (document.activeElement !== $('vd-seek')) $('vd-seek').value = vd.currentTime;
+      }
+      vd.addEventListener('timeupdate', showTime);
+      vd.addEventListener('seeked', showTime);
+      vd.addEventListener('play', () => { $('vd-play').textContent = '⏸ 止める'; });
+      vd.addEventListener('pause', () => { $('vd-play').textContent = '▶ 再生'; });
+      // 終わりまで来たら、始めに戻ってくり返す（選んだところだけ）
+      vd.addEventListener('timeupdate', () => {
+        const a = +$('vd-a').value || 0, b = +$('vd-b').value || V.dur;
+        if (!vd.paused && b > a && vd.currentTime >= b) vd.currentTime = a;
+      });
+      $('vd-play').addEventListener('click', () => {
+        if (vd.paused) {
+          const a = +$('vd-a').value || 0, b = +$('vd-b').value || V.dur;
+          if (vd.currentTime < a || vd.currentTime >= b) vd.currentTime = a;
+          vd.play().catch(() => { });
+        } else vd.pause();
+      });
+      $('vd-seek').addEventListener('input', () => { vd.pause(); vd.currentTime = +$('vd-seek').value; });
+      $('vd-a-now').addEventListener('click', () => { $('vd-a').value = fmt(vd.currentTime); if (+$('vd-b').value <= vd.currentTime) $('vd-b').value = fmt(Math.min(V.dur, vd.currentTime + 1)); vInfo(); });
+      $('vd-b-now').addEventListener('click', () => { $('vd-b').value = fmt(vd.currentTime); vInfo(); });
+      ['vd-a', 'vd-b'].forEach(id => $(id).addEventListener('change', () => { $(id).value = fmt(clamp(+$(id).value || 0, 0, V.dur)); vInfo(); }));
+      $('vd-fps').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; O.vfps = +b.dataset.v; saveOpt(); paintV(); });
+      $('vd-lock').addEventListener('change', () => { O.vlock = $('vd-lock').checked; saveOpt(); if (V.crop && O.vlock) V.crop = fitRatio(V.crop); drawVov(); vInfo(); });
+      $('vd-uncrop').addEventListener('click', () => { V.crop = null; drawVov(); vInfo(); });
+      $('vd-close').addEventListener('click', closeVideo);
+      $('add-video').addEventListener('click', () => $('vfile').click());
+      $('vfile').addEventListener('change', () => { const f = $('vfile').files[0]; $('vfile').value = ''; if (f) openVideo(f); });
+      function paintV() {
+        segPaint('vd-fps', O.vfps);
+        $('vd-lock').checked = O.vlock;
+        vInfo();
+      }
+      function vInfo() {
+        if ($('vd').hidden && !V.file) return;
+        const a = +$('vd-a').value || 0, b = +$('vd-b').value || 0;
+        const n = b > a ? Math.max(1, Math.floor((b - a) * O.vfps + 1e-6)) : 0;
+        const room = MAX_FRAMES - F.length;
+        const [, , cw, ch] = V.crop || [0, 0, VW(), VH()];
+        let t = n ? `<b>${n} コマ</b>になります（${fmt(b - a)} 秒・1 コマ ${Math.round(1000 / O.vfps)}ms）。` : '<span class="ng">終わりを始めより後にしてください。</span>';
+        t += V.crop ? `囲んだところ（${Math.round(cw)}×${Math.round(ch)}）を切り出します。` : '動画の上をドラッグすると、残すところを囲めます（囲まないと全体）。';
+        if (n > room) t += `<br><span class="ng">コマは ${MAX_FRAMES} までなので、はじめの ${Math.max(0, room)} コマだけ足します。短くするか、1 秒あたりのコマを減らしてください。</span>`;
+        $('vd-info').innerHTML = t;
+        $('vd-go').disabled = !n || room <= 0 || V.busy;
+        $('vd-uncrop').disabled = !V.crop;
+      }
+      // 囲み（動画の画素の座標）
+      const ratioLock = () => O.vlock ? clamp(Math.round(O.w) || 1, 1, MAX_SIDE) / clamp(Math.round(O.h) || 1, 1, MAX_SIDE) : 0;
+      function fitRatio(r) {
+        const k = ratioLock();
+        if (!k) return r;
+        let [x, y, w, h] = r;
+        const cx = x + w / 2, cy = y + h / 2;
+        if (w / h > k) w = h * k; else h = w / k;
+        w = Math.min(w, VW()); h = Math.min(h, VH());
+        if (w / h > k) w = h * k; else h = w / k;
+        return [clamp(cx - w / 2, 0, VW() - w), clamp(cy - h / 2, 0, VH() - h), w, h];
+      }
+      function vPos(e) {
+        const r = vov.getBoundingClientRect();
+        return [clamp((e.clientX - r.left) / r.width * VW(), 0, VW()), clamp((e.clientY - r.top) / r.height * VH(), 0, VH())];
+      }
+      function dragRect(a, b) {
+        let w = Math.abs(b[0] - a[0]), h = Math.abs(b[1] - a[1]);
+        const k = ratioLock();
+        if (k) { if (w / k > h) h = w / k; else w = h * k; }
+        const sx = b[0] >= a[0] ? 1 : -1, sy = b[1] >= a[1] ? 1 : -1;
+        const maxW = sx > 0 ? VW() - a[0] : a[0], maxH = sy > 0 ? VH() - a[1] : a[1];
+        const m = Math.min(1, maxW / Math.max(1e-6, w), maxH / Math.max(1e-6, h));
+        w *= m; h *= m;
+        return [sx > 0 ? a[0] : a[0] - w, sy > 0 ? a[1] : a[1] - h, w, h];
+      }
+      vov.addEventListener('pointerdown', e => {
+        if (e.button > 0) return;
+        vov.setPointerCapture(e.pointerId);
+        const p = vPos(e), c = V.crop;
+        if (c && p[0] >= c[0] && p[1] >= c[1] && p[0] <= c[0] + c[2] && p[1] <= c[1] + c[3]) V.drag = { move: true, from: p, r0: c.slice() };
+        else V.drag = { a: p };
+      });
+      vov.addEventListener('pointermove', e => {
+        const d = V.drag;
+        if (!d) return;
+        const p = vPos(e);
+        if (d.move) { const r = d.r0; V.crop = [clamp(r[0] + p[0] - d.from[0], 0, VW() - r[2]), clamp(r[1] + p[1] - d.from[1], 0, VH() - r[3]), r[2], r[3]]; }
+        else V.crop = dragRect(d.a, p);
+        drawVov();
+      });
+      const vEnd = () => {
+        if (!V.drag) return;
+        const moved = V.drag.move;
+        V.drag = null;
+        // 押しただけ（小さすぎる囲み）は、囲みを消して再生・停止
+        if (!moved && V.crop && (V.crop[2] < 8 || V.crop[3] < 8)) { V.crop = null; $('vd-play').click(); }
+        drawVov(); vInfo();
+      };
+      vov.addEventListener('pointerup', vEnd);
+      vov.addEventListener('pointercancel', vEnd);
+      function drawVov() {
+        const g = vov.getContext('2d');
+        g.clearRect(0, 0, vov.width, vov.height);
+        const c = V.crop;
+        if (!c) return;
+        const lw = Math.max(1, vov.width / Math.max(1, vov.getBoundingClientRect().width)) * 1.5;
+        g.fillStyle = 'rgba(0,0,0,0.55)';
+        g.beginPath(); g.rect(0, 0, vov.width, vov.height); g.rect(c[0], c[1], c[2], c[3]); g.fill('evenodd');
+        g.lineWidth = lw; g.strokeStyle = '#fff'; g.strokeRect(c[0], c[1], c[2], c[3]);
+      }
+      async function extract() {
+        if (V.busy || !V.file) return;
+        const a = +$('vd-a').value || 0, b = +$('vd-b').value || 0, fps = O.vfps;
+        if (!(b > a)) { toast('終わりを始めより後にしてください'); return; }
+        const room = MAX_FRAMES - F.length;
+        if (room <= 0) { toast(`コマは ${MAX_FRAMES} までです`); return; }
+        const n = Math.min(room, Math.max(1, Math.floor((b - a) * fps + 1e-6)));
+        const [cx, cy, cw, ch] = V.crop || [0, 0, VW(), VH()];
+        const s = Math.min(1, VID_SIDE / Math.max(cw, ch));
+        const w = Math.max(1, Math.round(cw * s)), h = Math.max(1, Math.round(ch * s));
+        V.busy = true; vd.pause();
+        const go = $('vd-go'); go.disabled = true;
+        const first = !F.length, base = (V.file.name || 'video').replace(/\.[^.]+$/, '');
+        const r10 = v => Math.round(v / 10) * 10;
+        let added = 0;
+        try {
+          for (let i = 0; i < n; i++) {
+            go.textContent = `切り出しています… ${i + 1} / ${n}`;
+            await seekTo(a + i / fps);
+            const c = document.createElement('canvas');
+            c.width = w; c.height = h;
+            const g = c.getContext('2d');
+            g.imageSmoothingQuality = 'high';
+            g.drawImage(vd, cx, cy, cw, ch, 0, 0, w, h);
+            // 1/100 秒に丸めても全体の長さがずれないように、コマごとに時間を分ける
+            const d = Math.max(20, r10((i + 1) * 1000 / fps) - r10(i * 1000 / fps));
+            F.push({ id: ++seqId, name: `${base}_${String(i + 1).padStart(3, '0')}`, src: c, delay: d, th: null });
+            added++;
+          }
+        } catch (e) {
+          toast('切り出せませんでした：' + e.message);
+        }
+        V.busy = false;
+        go.textContent = '🎞 コマにする';
+        vInfo();
+        if (added) { afterAdd(first, added); if (first) toast(`${added} コマにしました`); }
+      }
+      $('vd-go').addEventListener('click', extract);
 
       // ── 1 コマを、決めた大きさに描く ──
       function render(f, w, h) {
@@ -2409,7 +2732,7 @@
         if (!F.length) {
           const d = document.createElement('div');
           d.className = 'gf-drop'; d.id = 'drop'; d.tabIndex = 0; d.setAttribute('role', 'button');
-          d.innerHTML = '<div><b>画像を足す</b>ここに落とす・貼り付ける（Ctrl+V）・押して選ぶ<br><span style="font-size:12px">何枚でもまとめて選べます。GIF・アニメーションする WebP はコマに分けます</span></div>';
+          d.innerHTML = '<div><b>画像・動画を足す</b>ここに落とす・貼り付ける（Ctrl+V）・押して選ぶ<br><span style="font-size:12px">画像は何枚でもまとめて選べます。GIF・アニメーションする WebP はコマに分けます。動画（MP4・WebM）は、切り出すところを選べます</span></div>';
           box.appendChild(d);
           return;
         }
@@ -2502,7 +2825,7 @@
       addEventListener('paste', e => {
         const a = document.activeElement;
         if (a && a.matches('input[type=text], input[type=number], textarea')) return;
-        const fs = [...(e.clipboardData && e.clipboardData.files || [])].filter(f => /^image\//.test(f.type));
+        const fs = [...(e.clipboardData && e.clipboardData.files || [])].filter(f => /^(image|video)\//.test(f.type));
         if (fs.length) { e.preventDefault(); addFiles(fs); }
       });
       $('sort').addEventListener('click', () => { F.sort((a, b) => a.name.localeCompare(b.name, 'ja', { numeric: true }) || a.id - b.id); changed(); });
@@ -2534,6 +2857,8 @@
         $('delay').value = O.delay; $('delay-v').textContent = `${O.delay}ms`;
         $('pingpong').checked = O.pingpong; $('dither').checked = O.dither;
         $('limit').value = O.limit; $('auto').checked = O.auto;
+        if (V.file && O.vlock && V.crop) { V.crop = fitRatio(V.crop); drawVov(); }
+        if (V.file) vInfo();
       }
       const set = (patch, rerender = true) => { Object.assign(O, patch); saveOpt(); paint(); if (rerender) cache.clear(); changed(false); };
       $('goal').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; applyGoal(b.dataset.v); set({}); });
