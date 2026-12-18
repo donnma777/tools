@@ -144,11 +144,12 @@ function ogp_fetch_once(string $url, array $t, string $ua, int $max, bool $wantB
 	$body = ''; $over = false; $headers = [];
 	$ch = curl_init($url);
 	$ip = strpos($t['ip'], ':') !== false ? '[' . $t['ip'] . ']' : $t['ip'];
+	// 名前の書き方が PHP と curl で違って読まれても（大文字・末尾の . など）、確かめた IP 以外にはつながないように、
+	// どのホスト名でも確かめた IP・ポートにつなぐ（CONNECT_TO の頭が空＝すべてのホストに当てはまる）。
+	// Web の PHP にはこの定数がないことがある（2026-12 の Xserver）。そのときは下の「つないだ先の IP」の確かめで守る
+	if (defined('CURLOPT_CONNECT_TO')) curl_setopt($ch, CURLOPT_CONNECT_TO, ['::' . $ip . ':' . $t['port']]);
 	curl_setopt_array($ch, [
 		CURLOPT_RESOLVE        => [$t['host'] . ':' . $t['port'] . ':' . $ip],
-		// 名前の書き方が PHP と curl で違って読まれても（大文字・末尾の . など）、確かめた IP 以外にはつながないように、
-		// どのホスト名でも確かめた IP・ポートにつなぐ（CONNECT_TO の頭が空＝すべてのホストに当てはまる）
-		CURLOPT_CONNECT_TO     => ['::' . $ip . ':' . $t['port']],
 		CURLOPT_FOLLOWLOCATION => false,
 		CURLOPT_PROTOCOLS      => CURLPROTO_HTTP | CURLPROTO_HTTPS,
 		CURLOPT_CONNECTTIMEOUT => 5,
