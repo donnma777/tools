@@ -1073,6 +1073,14 @@
   </div>
   <script>
     (() => {
+      // ファイルを落とす場所でないところに落としても、ブラウザがそのファイルを開いて作業が消えないように。
+      // ツールの落とし場所が先に受け取れるよう、読み込みが終わってから（ツールの後に）つける。受け取られなかったときだけ「落とせない」にする
+      const hasFiles = e => [...((e.dataTransfer && e.dataTransfer.types) || [])].includes('Files');
+      const free = e => hasFiles(e) && !e.defaultPrevented && !(e.target && e.target.closest && e.target.closest('input[type=file]'));
+      addEventListener('load', () => {
+        addEventListener('dragover', e => { if (free(e)) { e.preventDefault(); e.dataTransfer.dropEffect = 'none'; } });
+        addEventListener('drop', e => { if (free(e)) e.preventDefault(); });
+      });
       const m = document.getElementById('toolmenu');
       const btns = () => document.querySelectorAll('.topnav-menu, [data-toolmenu]');
       if (!m) return;
