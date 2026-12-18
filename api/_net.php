@@ -91,6 +91,22 @@ function ogp_rate_limit(): void
 
 // ---- 安全に取りに行く
 
+// インターネットに出ているふつうの IP か。プライベート・予約済み（PHP の GLOBAL_RANGE：100.64/10・198.18/15 なども）に加えて、
+// マルチキャストと、別の IPv4 を包む IPv6（NAT64 の 64:ff9b::・6to4 の 2002::・Teredo の 2001::）も断る
+function ogp_public_ip(string $ip): bool
+{
+	if (! filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) return false;
+	if (defined('FILTER_FLAG_GLOBAL_RANGE') && ! filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_GLOBAL_RANGE)) return false;
+	$bin = @inet_pton($ip);
+	if ($bin === false) return false;
+	if (strlen($bin) === 4) return (ord($bin[0]) & 0xF0) !== 0xE0; // 224.0.0.0/4
+	$hex = bin2hex($bin);
+	if (str_starts_with($hex, 'ff')) return false;                         // ff00::/8 マルチキャスト
+	if (str_starts_with($hex, '0064ff9b')) return false;                   // 64:ff9b::/96・64:ff9b:1::/48
+	if (str_starts_with($hex, '2002') || str_starts_with($hex, '20010000')) return false; // 6to4・Teredo
+	return true;
+}
+
 // URL を確かめて、つなぐ先の IP を決める。だめなら理由を返す
 function ogp_check_url(string $url, ?array &$target, ?string &$why): bool
 {
@@ -116,9 +132,7 @@ function ogp_check_url(string $url, ?array &$target, ?string &$why): bool
 		if (! $ips) { $why = 'このドメインが見つかりません（' . $host . '）'; return false; }
 	}
 	foreach ($ips as $ip) {
-		if (! filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
-			$why = 'このアドレスは調べられません'; return false;
-		}
+		if (! ogp_public_ip($ip)) { $why = 'このアドレスは調べられません'; return false; }
 	}
 	$target = ['host' => $host, 'port' => $port, 'ip' => $ips[0], 'scheme' => $scheme];
 	return true;
@@ -132,6 +146,9 @@ function ogp_fetch_once(string $url, array $t, string $ua, int $max, bool $wantB
 	$ip = strpos($t['ip'], ':') !== false ? '[' . $t['ip'] . ']' : $t['ip'];
 	curl_setopt_array($ch, [
 		CURLOPT_RESOLVE        => [$t['host'] . ':' . $t['port'] . ':' . $ip],
+		// 名前の書き方が PHP と curl で違って読まれても（大文字・末尾の . など）、確かめた IP 以外にはつながないように、
+		// どのホスト名でも確かめた IP・ポートにつなぐ（CONNECT_TO の頭が空＝すべてのホストに当てはまる）
+		CURLOPT_CONNECT_TO     => ['::' . $ip . ':' . $t['port']],
 		CURLOPT_FOLLOWLOCATION => false,
 		CURLOPT_PROTOCOLS      => CURLPROTO_HTTP | CURLPROTO_HTTPS,
 		CURLOPT_CONNECTTIMEOUT => 5,
@@ -162,6 +179,10 @@ function ogp_fetch_once(string $url, array $t, string $ua, int $max, bool $wantB
 	$info = curl_getinfo($ch);
 	$errMsg = curl_error($ch);
 	curl_close($ch);
+	// 念のため：実際につないだ先が、確かめた IP でなければ使わない
+	if (! empty($info['primary_ip']) && @inet_pton($info['primary_ip']) !== @inet_pton($t['ip'])) {
+		return ['error' => 'このアドレスは調べられません'];
+	}
 	// 読む量を超えて止めたとき・画像の大きさだけ見たくて止めたときは、失敗あつかいにしない
 	if ($err && ! $over && ! (! $wantBody && $err === CURLE_WRITE_ERROR)) {
 		return ['error' => $err === CURLE_OPERATION_TIMEDOUT ? '時間内に返事がありませんでした（' . OGP_TIMEOUT . '秒）' : 'つながりませんでした（' . $errMsg . '）'];

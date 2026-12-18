@@ -2174,11 +2174,22 @@
         emo: { sets: ['twitch'], fit: 'contain', pad: 0, custom: '' },
       };
       let O = JSON.parse(JSON.stringify(DEF));
+      // 保存した設定を読む。初めの値と同じ型のものだけ使う（色は #rrggbb だけ）。値は HTML の属性にも入るので、形を確かめる
+      const sameType = (d, v) => {
+        if (Array.isArray(d)) return Array.isArray(v) && v.every(x => typeof x === 'string');
+        if (typeof d === 'number') return typeof v === 'number' && isFinite(v);
+        if (typeof d === 'string' && /^#[0-9a-f]{6}$/i.test(d)) return typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
+        return typeof v === typeof d;
+      };
       try {
-        const s = JSON.parse(localStorage.getItem(OPT_KEY) || '{}');
+        const s = JSON.parse(localStorage.getItem(OPT_KEY) || '{}') || {};
         for (const k of Object.keys(DEF)) {
-          if (s[k] == null) continue;
-          O[k] = typeof DEF[k] === 'object' ? { ...DEF[k], ...s[k] } : s[k];
+          const d = DEF[k], v = s[k];
+          if (v == null) continue;
+          if (d && typeof d === 'object' && !Array.isArray(d)) {
+            if (typeof v !== 'object') continue;
+            for (const kk of Object.keys(d)) if (sameType(d[kk], v[kk])) O[k][kk] = v[kk];
+          } else if (sameType(d, v)) O[k] = v;
         }
       } catch (e) { }
       if (!DEF[O.tool]) O.tool = 'mosaic';

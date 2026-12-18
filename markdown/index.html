@@ -2357,7 +2357,8 @@ console.log('コードもそのまま出ます');
           return n ? `${s}-${n}` : s;
         };
       };
-      const plainOf = html => { const d = document.createElement('div'); d.innerHTML = html; return d.textContent; };
+      // 文字だけ取り出す。<template> の中身は動かない（画像の読み込みや onerror も起きない）ので、生の HTML を入れても安全
+      const plainOf = html => { const d = document.createElement('template'); d.innerHTML = html; return d.content.textContent; };
 
       const newMarked = () => {
         const slug = slugger();
