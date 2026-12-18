@@ -2829,6 +2829,9 @@
       // 見本のところに落としても足す
       document.querySelector('.gf-views').addEventListener('dragover', e => { if (hasFiles(e)) e.preventDefault(); });
       document.querySelector('.gf-views').addEventListener('drop', e => { if (!hasFiles(e)) return; e.preventDefault(); addFiles(e.dataTransfer.files); });
+      // ページのほかのところ（設定の欄など）に落としても足す。止めないと、ブラウザがそのファイルを開いて作業が消える
+      addEventListener('dragover', e => { if (hasFiles(e)) e.preventDefault(); });
+      addEventListener('drop', e => { if (!hasFiles(e) || e.defaultPrevented) return; e.preventDefault(); addFiles(e.dataTransfer.files); });
       $('add').addEventListener('click', () => $('file').click());
       $('file').addEventListener('change', () => { addFiles($('file').files); $('file').value = ''; });
       addEventListener('paste', e => {
@@ -2856,6 +2859,7 @@
           if (r >= 1) { O.w = G.long; O.h = Math.max(1, Math.round(G.long / r)); } else { O.h = G.long; O.w = Math.max(1, Math.round(G.long * r)); }
         }
         if (G.limit != null) { O.limit = G.limit; O.auto = true; }
+        else if (g === 'free') O.limit = 0; // 自由に戻したら、前の使い道の容量の上限も外す
       }
       const segPaint = (id, v) => $(id).querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === String(v))));
       function paint() {
