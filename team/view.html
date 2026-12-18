@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>チーム分け</title>
+  <!-- OBS のブラウザソースで表示するページ（おすすめは幅 1920・高さ 1080）。中身はウィンドウに合わせて拡大・縮小する。
+       内容は編集ページがこのブラウザに保存したものを読む（OBS 接続なら OBS へ送られてくる）。
+       tab=1 は普通のブラウザのタブ向けに背景を暗くする -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet">
+  <style>
+    html, body { margin: 0; width: 100%; height: 100%; background: transparent; overflow: hidden; }
+    body.tab { background: #1a0a14; }
+    #root { position: absolute; left: 0; top: 0; width: 1600px; transform-origin: 0 0; }
+  </style>
+  <style id="core-css"></style>
+</head>
+
+<body>
+  <div id="root"></div>
+  <script src="team-core.js?v=20261218"></script>
+  <script>
+    (() => {
+      'use strict';
+      const K = window.TeamCore;
+      const root = document.getElementById('root');
+      document.getElementById('core-css').textContent = K.CSS;
+      const hash = new URLSearchParams(location.hash.slice(1));
+      if (hash.get('tab') === '1') document.body.classList.add('tab');
+      let D = K.load(), lastAt = D.result ? D.result.at : 0;
+      // ウィンドウに合わせる（幅 1600 を基準に、はみ出さない大きさに）
+      function fit() {
+        const s = Math.min(innerWidth / 1600, innerHeight / Math.max(1, root.scrollHeight));
+        root.style.transform = `scale(${s})`;
+        root.style.left = Math.max(0, (innerWidth - 1600 * s) / 2) + 'px';
+        root.style.top = Math.max(0, (innerHeight - root.scrollHeight * s) / 2) + 'px';
+      }
+      function show(anim) { K.render(root, D, anim); fit(); }
+      function apply(next) {
+        D = K.sanitize(next);
+        const at = D.result ? D.result.at : 0;
+        // 新しく分けたときだけ演出をつける（名前の入れ替えなどは、そのまま描き直す）
+        show(at !== lastAt);
+        lastAt = at;
+      }
+      addEventListener('storage', e => { if (e.key === K.STORE_KEY) apply(K.load()); });
+      // OBS 接続：Chrome の編集ページから obs-websocket 経由で届く（届いた内容はこのブラウザにも保存しておく）
+      addEventListener('donnmaTeamUpdate', e => {
+        const d = e.detail;
+        if (!d || !d.D) return;
+        K.save(K.sanitize(d.D));
+        apply(d.D);
+      });
+      let t;
+      addEventListener('resize', () => { clearTimeout(t); t = setTimeout(fit, 60); });
+      show(false);
+      if (document.fonts) document.fonts.ready.then(fit);
+    })();
+  </script>
+</body>
+
+</html>

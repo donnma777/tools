@@ -18,5 +18,6 @@
 - 大きさの設定は画像の長い辺に対する割合で持つ（どの画像でもちょうどよい大きさ）。設定は localStorage（`donnma-image-edit`）
 - 長い辺 8000px より大きい画像は開くときに縮める
 - 保存：PNG・JPEG（透明は白）・WebP、画質。📋 コピーは PNG を `ClipboardItem` で
+- 🧩 エモート・スタンプ：Twitch エモート 112/56/28・サブスクバッジ 72/36/18・Discord 絵文字 128・Discord スタンプ 320・YouTube メンバー絵文字 480・Slack 128・好きな大きさ。正方形の PNG（全部入れる＝余白は透明／はみ出しを切る、まわりの余白 0〜20%）、半分ずつ縮める。2 つ以上は `common/zip.js` で ZIP
 - 「🎨 色」の「背景透過ツールで背景を消す →」で、今の絵を新しいタブの `../bg-remove/` に渡す。受け取りもある（`common/handoff.js`）
 - キー：M・B・F・C・T・S・P・K・R で道具、Ctrl+Z／Ctrl+Y、Ctrl+S で保存、Enter で決める、Esc でやめる。Ctrl＋ホイールで拡大

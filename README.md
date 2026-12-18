@@ -33,16 +33,18 @@
 | スコアアタック集計 | [ranking/](ranking/README.md) | 予選の点数・タイムから順位を出す（合計・曲ごとの順位の合計・理論値比、本戦ライン）。OBS では点数を入れるたびに変わる順位表 |
 | ルーレット | [roulette/](roulette/README.md) | OBSのドックやChromeから回せるルーレット |
 | あみだくじ | [amida/](amida/README.md) | 横線を足したり1人ずつ開けたりできるあみだくじ。OBSにも出せる |
+| チーム分けメーカー | [team/](team/README.md) | 名前を貼るだけでランダムにチーム分け。★で散らす・= で同じチーム。OBSにも出せる |
 | ビンゴカードメーカー | [bingo/](bingo/README.md) | 数字・言葉のビンゴカードを作り、印刷・スマホの URL で配る。抽選は OBS・大きく表示にも出せて、当たりはカードの番号で確かめる |
 | サムネイルメーカー | [thumbnail/](thumbnail/README.md) | アイキャッチ・サムネイル・SNS共有画像を作る |
 | 背景透過ツール | [bg-remove/](bg-remove/README.md) | 画像の背景を色で抜いて透明にする |
-| かんたん画像編集 | [image-edit/](image-edit/README.md) | モザイク・ぼかし・塗りつぶし・切り抜き・回転・大きさ・文字・図形・ペン（送信しない） |
+| かんたん画像編集 | [image-edit/](image-edit/README.md) | モザイク・ぼかし・塗りつぶし・切り抜き・回転・大きさ・文字・図形・ペン・背景の色・シルエット、エモート・スタンプの大きさで書き出し（送信しない） |
 | GIFアニメメーカー | [gif/](gif/README.md) | 画像を並べたり動画から切り出したりして GIF アニメを作る。Discord 絵文字・Twitch エモートなどの大きさ・容量に自動で合わせる（自前の GIF 書き出し `gif/gif-enc.js`。送信しない） |
 | QRコードメーカー | [qr/](qr/README.md) | URL・Wi-Fi・連絡先などのQRコードを、形・色・ロゴを変えて作る（期限なし）。画像からの読み取りも |
 | 名刺メーカー | [meishi/](meishi/README.md) | 名前・SNS・QRコードの名刺を作り、A4・10面 PDF や印刷所向けの PDF・PNG で保存（`qr/qr-core.js` を使う） |
 | PSD レイヤー書き出し | [psd/](psd/README.md) | PSD を開いて、レイヤーの表示を切り替えたり、レイヤー・フォルダを PNG／ZIP で書き出したりする（ag-psd を使う） |
 | 画像の圧縮・変換 | [image-compress/](image-compress/README.md) | 画像を軽く・JPEG/PNG/WebP に変換する（まとめて・○KB 以下・見比べ・ZIP。送信しない） |
 | カラーパレットメーカー | [palette/](palette/README.md) | 画像から色を取り出す・配色を作る・濃淡・コントラスト・色の見え方・CSS／PNG／共有 URL で書き出す |
+| ファビコンメーカー | [favicon/](favicon/README.md) | 画像・文字・絵文字から favicon.ico・スマホのアイコン・site.webmanifest・head のコードをまとめて作る（送信しない） |
 | OGPチェッカー | [ogp-checker/](ogp-checker/README.md) | URL を入れて、SNS に貼ったときの見え方と OGP の問題を調べる（調べ役は `api/ogp.php`） |
 | robots.txt チェッカー | [robots-checker/](robots-checker/README.md) | Google・AI・X・AdSense などがページを読めるかを robots.txt から判定（調べ役は `api/robots.php`） |
 | マークダウンメーカー | [markdown/](markdown/README.md) | Markdown を書きながら見た目を確かめる。ボタンで入力・表づくり・貼り付けて変換・.md／HTML で保存（marked・DOMPurify・Turndown を使う） |

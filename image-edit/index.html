@@ -7,7 +7,7 @@
   <title>かんたん画像編集 | どんまうんど-Tools</title>
   <link rel="icon" href="../favicon.ico">
   <meta name="description"
-    content="画像にモザイク・ぼかし・黒塗りをかけたり、切り抜き・回転・大きさの変更・文字入れ・矢印を書き込んだり、背景の色を変えたりシルエットにしたりできる無料ツール。インストール不要、画像はどこにも送らずブラウザの中だけで編集します。保存すると位置情報（Exif）も消えます。">
+    content="画像にモザイク・ぼかし・黒塗りをかけたり、切り抜き・回転・大きさの変更・文字入れ・矢印を書き込んだり、背景の色を変えたりシルエットにしたりできる無料ツール。Twitch エモート・Discord 絵文字・YouTube メンバー絵文字の大きさでのまとめ書き出しも。インストール不要、画像はどこにも送らずブラウザの中だけで編集します。保存すると位置情報（Exif）も消えます。">
   <link rel="canonical" href="https://donnma.com/tool/image-edit/">
   <meta property="og:title" content="かんたん画像編集 | どんまうんど-Tools">
   <meta property="og:description" content="モザイク・ぼかし・黒塗り・切り抜き・回転・文字入れ・矢印を、ブラウザだけで。画像はどこにも送りません。">
@@ -1630,6 +1630,54 @@
       text-decoration: line-through;
     }
 
+    /* エモート・スタンプの書き出し */
+    details.emo {
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+
+    details.emo summary {
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    details.emo .opt {
+      margin-top: 10px;
+    }
+
+    .emo-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .emo-list label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .emo-list label small {
+      color: var(--muted);
+      font-size: 11.5px;
+    }
+
+    .emo-list input[type=checkbox] {
+      accent-color: var(--accent);
+      width: 16px;
+      height: 16px;
+    }
+
+    .emo-list input[type=text] {
+      flex: 1;
+      min-width: 0;
+      padding: 4px 8px;
+      font-size: 13px;
+    }
+
     .save-note {
       font-size: 12px;
       color: var(--muted);
@@ -1712,6 +1760,10 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3v18M12 3v18M19 3v18" /><path d="M5 7h7M12 11h7M5 15h7M12 18h7" /></svg>
               <span><b>あみだくじ</b><small>順番決め・チーム分け・罰ゲーム</small></span>
             </a>
+            <a class="toolmenu-item" href="../team/" data-q="チーム分けメーカー ランダムでチーム分け 抽選・ゲーム 名前を貼るだけでランダムにチームを分けます。チームの数・1チームの人数を選べて、★の人（リーダー）を各チームに散らす・「A = B」で同じチームにする、もできます。文字でコピー・画像で保存、OBSの配信画面にも出せます。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="3" /><circle cx="16" cy="8" r="3" /><path d="M3 20c0-3 2.2-5 5-5s5 2 5 5M11 20c0-3 2.2-5 5-5s5 2 5 5" /></svg>
+              <span><b>チーム分けメーカー</b><small>ランダムでチーム分け</small></span>
+            </a>
             <a class="toolmenu-item" href="../bingo/" data-q="ビンゴカードメーカー 数字・言葉・オフ会・配信企画 抽選・ゲーム 数字や言葉のビンゴカードを作って、印刷・スマホの URL で配れます。抽選は玉が回る演出つきで、OBS の配信画面や会場のモニターにも出せます。当たりはカードの番号で確かめられ、配信あるあるビンゴのような言葉のビンゴも作れます。">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M9 3v18M15 3v18M3 9h18M3 15h18" /><circle cx="12" cy="12" r="1.6" /></svg>
               <span><b>ビンゴカードメーカー</b><small>数字・言葉・オフ会・配信企画</small></span>
@@ -1729,9 +1781,9 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3" /><circle cx="6" cy="18" r="3" /><line x1="20" y1="4" x2="8.12" y2="15.88" /><line x1="14.47" y1="14.48" x2="20" y2="20" /><line x1="8.12" y1="8.12" x2="12" y2="12" /></svg>
               <span><b>背景透過ツール</b><small>イラスト・写真・商品画像</small></span>
             </a>
-            <a class="toolmenu-item on" href="../image-edit/" data-q="かんたん画像編集 モザイク・切り抜き・文字入れ 画像づくり スクリーンショットや写真に、モザイク・ぼかし・塗りつぶしをかけたり、切り抜き・回転・大きさの変更・文字・矢印を入れたりできます。貼り付けてすぐ編集、そのままコピーして X や Discord に貼れます。画像はどこにも送信しません。" aria-current="page">
+            <a class="toolmenu-item on" href="../image-edit/" data-q="かんたん画像編集 モザイク・切り抜き・エモート 画像づくり スクリーンショットや写真に、モザイク・ぼかし・塗りつぶしをかけたり、切り抜き・回転・大きさの変更・文字・矢印を入れたりできます。Twitch エモート・Discord 絵文字などの大きさでまとめて書き出すことも。貼り付けてすぐ編集、そのままコピーして X や Discord に貼れます。画像はどこにも送信しません。" aria-current="page">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M7 7h3v3H7zM10 10h3v3h-3zM7 13h3v3H7z" /><path d="M15 14l4 4M19 14l-4 4" /></svg>
-              <span><b>かんたん画像編集</b><small>モザイク・切り抜き・文字入れ</small></span>
+              <span><b>かんたん画像編集</b><small>モザイク・切り抜き・エモート</small></span>
             </a>
             <a class="toolmenu-item" href="../gif/" data-q="GIFアニメメーカー Discord 絵文字・Twitch エモート 画像づくり 画像を並べたり動画から切り出したりして、GIFアニメを作れます。表情差分・コマ絵・切り抜き動画から、Discord の絵文字や Twitch のエモートの大きさ・容量に合わせて自動で軽くします。GIF のコマ分け・並べ替え・コマごとの時間・行って戻るにも対応。画像はどこにも送信しません。">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2" /><path d="M2 9h20M2 15h20M7 5v4M12 5v4M17 5v4M7 15v4M12 15v4M17 15v4" /><path d="M10.5 10.5v3l2.5-1.5z" /></svg>
@@ -1762,7 +1814,7 @@
         <section class="toolmenu-sec">
           <h2>便利ツール</h2>
           <div class="toolmenu-grid">
-            <a class="toolmenu-item" href="../markdown/" data-q="マークダウンメーカー GitHub・ブログ・メモ 便利ツール Markdown を書きながら、すぐ見た目を確かめられます。ボタンで見出し・太字・リスト・表を入れられて、表は Excel から貼っても作れます。Web ページや Word の文章を貼ると Markdown に変換。.md・HTML で保存できます。">
+            <a class="toolmenu-item" href="../markdown/" data-q="マークダウンメーカー GitHub・ブログ・メモ 便利ツール Markdown を書きながら、すぐ見た目を確かめられます。ボタンで見出し・太字・リスト・表を入れられて、表は Excel から貼っても作れます。Web ページや Word の文章を貼ると Markdown に変換。.md・HTML で保存できます。文字数（X・原稿用紙換算も）も数えられます。">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2" /><path d="M6 15V9l2.5 3L11 9v6" /><path d="M16 9v6M13.5 12.5L16 15l2.5-2.5" /></svg>
               <span><b>マークダウンメーカー</b><small>GitHub・ブログ・メモ</small></span>
             </a>
@@ -1787,6 +1839,10 @@
         <section class="toolmenu-sec">
           <h2>サイトづくり</h2>
           <div class="toolmenu-grid">
+            <a class="toolmenu-item" href="../favicon/" data-q="ファビコンメーカー favicon.ico・スマホのアイコン サイトづくり 画像・文字・絵文字から、favicon.ico・iPhone / Android のホーム画面用アイコン・site.webmanifest をまとめて作って ZIP で保存。HTML に貼るコードつきで、ブラウザのタブやホーム画面での見え方も確かめられます。画像はどこにも送りません。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 9h18" /><rect x="6" y="12" width="4" height="4" rx="1" /></svg>
+              <span><b>ファビコンメーカー</b><small>favicon.ico・スマホのアイコン</small></span>
+            </a>
             <a class="toolmenu-item" href="../ogp-checker/" data-q="OGPチェッカー X・Discord・LINE・Facebook サイトづくり URL を入れるだけで、OGP の画像やページの情報を調べられます。X・LINE・Discord など、いろいろなサービスに貼ったときの見え方も確かめられて、問題があれば直し方も案内します。">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2" /><path d="M3 13l4-4 4 4 3-3 4 4" /><circle cx="17" cy="17" r="3.2" fill="var(--surface, #2e1224)" /><line x1="19.3" y1="19.3" x2="22" y2="22" /></svg>
               <span><b>OGPチェッカー</b><small>X・Discord・LINE・Facebook</small></span>
@@ -1917,7 +1973,7 @@
   <header class="app-title">
     <div class="app-title-text">
       <h1>かんたん画像編集</h1>
-      <p title="モザイク・ぼかし・黒塗り・切り抜き・回転・大きさの変更・文字入れ・矢印・背景の色変更・シルエットを、ブラウザだけでできます。画像はどこにも送りません。保存すると位置情報（Exif）も消えます。">モザイク・ぼかし・黒塗り・切り抜き・回転・大きさの変更・文字入れ・矢印・背景の色変更・シルエットを、ブラウザだけでできます。画像はどこにも送りません。保存すると位置情報（Exif）も消えます。</p>
+      <p title="モザイク・ぼかし・黒塗り・切り抜き・回転・大きさの変更・文字入れ・矢印・背景の色変更・シルエット・エモートの書き出しを、ブラウザだけでできます。画像はどこにも送りません。保存すると位置情報（Exif）も消えます。">モザイク・ぼかし・黒塗り・切り抜き・回転・大きさの変更・文字入れ・矢印・背景の色変更・シルエット・エモートの書き出しを、ブラウザだけでできます。画像はどこにも送りません。保存すると位置情報（Exif）も消えます。</p>
     </div>
   </header>
 
@@ -1967,6 +2023,23 @@
               <button class="btn" type="button" id="copy-img" disabled>📋 コピー</button>
             </div>
             <p class="save-note" id="save-note">保存した画像には、写真の位置情報・撮った日時（Exif）は入りません。</p>
+            <details class="emo" id="emo">
+              <summary>🧩 エモート・スタンプの大きさで書き出す</summary>
+              <div class="opt">
+                <div class="emo-list" id="emo-list"></div>
+                <div class="seg" id="emo-fit">
+                  <button type="button" data-v="contain">全部入れる（余白は透明）</button>
+                  <button type="button" data-v="cover">はみ出しを切る</button>
+                </div>
+                <div class="opt-row">
+                  <label class="field-label" for="emo-pad">まわりの余白</label>
+                  <input type="range" id="emo-pad" min="0" max="20">
+                  <span class="v" id="emo-pad-v"></span>
+                </div>
+                <button class="btn btn-primary" type="button" id="emo-go" disabled>📦 書き出す</button>
+                <p class="save-note" id="emo-note">正方形の PNG で書き出します。いくつも選ぶと ZIP にまとめます。大きさの決まりは変わることがあるので、上げるときの案内も見てください。</p>
+              </div>
+            </details>
           </div>
         </div>
       </div>
@@ -2026,6 +2099,7 @@
           <li>名前・住所・顔などを隠すときは、<b>モザイクを細かくしすぎない</b>か、<b>塗りつぶし</b>を使うと安心です。細かいモザイクや弱いぼかしは、文字が読めてしまうことがあります。</li>
           <li>図形は Shift を押しながらだと、正方形・正円・45° ずつの線になります。</li>
           <li>「<b>🎨 色</b>」で、背景を押すと背景の色を変えたり透明にしたりできます。「シルエット」では、背景を押すと、それ以外（人やキャラなど）が 1 色になります。背景が透明な画像は、ボタン 1 つでシルエットにできます。写真のように背景が入り組んでいるときは、先に「背景透過ツール」で透明にしてからがきれいです。「✂ 背景透過ツールで背景を消す →」を押すと、今の画像を新しいタブの背景透過ツールで開けます。透明にしたら、背景透過ツールの「🎨 かんたん画像編集で続ける →」で戻ってこられます。</li>
+          <li>保存の欄の「<b>🧩 エモート・スタンプの大きさで書き出す</b>」で、Twitch エモート（112・56・28px）・サブスクバッジ（72・36・18px）・Discord 絵文字（128px）・Discord スタンプ（320px）・YouTube メンバー絵文字（480px）・Slack 絵文字（128px）・好きな大きさを、正方形の PNG でまとめて書き出せます。いくつも選ぶと ZIP になります。</li>
           <li>キーボード：M モザイク・B ぼかし・F 塗りつぶし・C 切り抜き・T 文字・S 図形・P ペン・K 色・R 回転・大きさ。Enter で切り抜き・文字を決める、Esc でやめる。</li>
           <li>とても大きな画像（長い辺 8000px より大きい）は、開くときに 8000px まで小さくします。</li>
           <li>アニメーションする GIF は、1 枚目だけを編集します。</li>
@@ -2072,6 +2146,7 @@
 
   <script src="../common/ask.js?v=20260929a"></script>
   <script src="../common/handoff.js?v=20261217"></script>
+  <script src="../common/zip.js?v=20261218"></script>
   <script>
     (() => {
       'use strict';
@@ -2096,6 +2171,7 @@
         color: { mode: 'bg', bg: '#ffffff', sil: '#000000', clear: false, tol: 15 },
         turn: { keep: true },
         fmt: 'png', q: 92,
+        emo: { sets: ['twitch'], fit: 'contain', pad: 0, custom: '' },
       };
       let O = JSON.parse(JSON.stringify(DEF));
       try {
@@ -2461,7 +2537,7 @@
           E.orig = c; E.cur = copyCanvas(c); E.ops = []; E.redo = []; E.pend = null; E.fit = true;
           E.name = (file.name || 'image').replace(/\.[^.]+$/, '') || 'image';
           $('drop').hidden = true; $('stage').hidden = false;
-          ['save', 'copy-img', 'z-out', 'z-fit', 'z-100', 'z-in'].forEach(id => { $(id).disabled = false; });
+          ['save', 'copy-img', 'emo-go', 'z-out', 'z-fit', 'z-100', 'z-in'].forEach(id => { $(id).disabled = false; });
           afterChange(); layout(); buildOpt();
           if (s < 1) toast(`大きな画像なので、${w} × ${h} に縮めて開きました`);
         };
@@ -2947,6 +3023,86 @@
           toast('画像をコピーしました。X や Discord にそのまま貼れます');
         } catch (e) { toast('コピーできませんでした。保存してください'); }
       });
+
+      // ── エモート・スタンプの大きさで書き出す ──
+      const EMO = [
+        { k: 'twitch', name: 'Twitch エモート', sizes: [112, 56, 28] },
+        { k: 'twbadge', name: 'Twitch サブスクバッジ', sizes: [72, 36, 18] },
+        { k: 'discord', name: 'Discord 絵文字', sizes: [128] },
+        { k: 'sticker', name: 'Discord スタンプ', sizes: [320] },
+        { k: 'youtube', name: 'YouTube メンバー絵文字', sizes: [480], note: '48〜480px' },
+        { k: 'slack', name: 'Slack 絵文字', sizes: [128] },
+        { k: 'custom', name: '好きな大きさ', sizes: [] },
+      ];
+      const customSizes = () => [...new Set(String(O.emo.custom).split(/[^0-9]+/).map(Number).filter(n => n >= 8 && n <= 2048))];
+      function paintEmo() {
+        $('emo-list').innerHTML = EMO.map(e => `<label><input type="checkbox" data-emo="${e.k}" ${O.emo.sets.includes(e.k) ? 'checked' : ''}>${e.name}` +
+          (e.k === 'custom' ? `<input type="text" id="emo-custom" value="${esc(O.emo.custom)}" placeholder="例：64, 256" aria-label="好きな大きさ（px、カンマで区切る）">` : ` <small>${e.note || e.sizes.join('・') + 'px'}</small>`) + '</label>').join('');
+        $('emo-fit').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === O.emo.fit)));
+        $('emo-pad').value = O.emo.pad; $('emo-pad-v').textContent = O.emo.pad + '%';
+      }
+      $('emo-list').addEventListener('change', e => {
+        const k = e.target.dataset.emo;
+        if (!k) return;
+        O.emo.sets = EMO.map(x => x.k).filter(x => x === k ? e.target.checked : O.emo.sets.includes(x));
+        saveOpt();
+      });
+      $('emo-list').addEventListener('input', e => {
+        if (e.target.id !== 'emo-custom') return;
+        O.emo.custom = e.target.value;
+        if (O.emo.custom.trim() && !O.emo.sets.includes('custom')) { O.emo.sets.push('custom'); const c = $('emo-list').querySelector('[data-emo=custom]'); if (c) c.checked = true; }
+        saveOpt();
+      });
+      $('emo-fit').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; O.emo.fit = b.dataset.v; saveOpt(); paintEmo(); });
+      $('emo-pad').addEventListener('input', () => { O.emo.pad = +$('emo-pad').value; $('emo-pad-v').textContent = O.emo.pad + '%'; saveOpt(); });
+      // 小さくするときは半分ずつ縮めて、細い線がつぶれないように
+      function emoCanvas(src, size) {
+        const pad = size * O.emo.pad / 100, box = size - pad * 2;
+        const sw = src.width, sh = src.height;
+        const k = O.emo.fit === 'cover' ? Math.max(box / sw, box / sh) : Math.min(box / sw, box / sh);
+        const dw = sw * k, dh = sh * k;
+        let s = src, cw = sw, ch = sh;
+        while (cw / 2 >= dw && ch / 2 >= dh) {
+          cw = Math.round(cw / 2); ch = Math.round(ch / 2);
+          const t = newCanvas(cw, ch), tg = t.getContext('2d');
+          tg.imageSmoothingQuality = 'high'; tg.drawImage(s, 0, 0, cw, ch); s = t;
+        }
+        const c = newCanvas(size, size), g = c.getContext('2d');
+        g.imageSmoothingQuality = 'high';
+        g.save(); g.beginPath(); g.rect(pad, pad, box, box); g.clip();
+        g.drawImage(s, (size - dw) / 2, (size - dh) / 2, dw, dh);
+        g.restore();
+        return c;
+      }
+      $('emo-go').addEventListener('click', async () => {
+        if (!E.cur) return;
+        if (E.pend) await commitPend();
+        const jobs = [];
+        for (const e of EMO) {
+          if (!O.emo.sets.includes(e.k)) continue;
+          const sizes = e.k === 'custom' ? customSizes() : e.sizes;
+          sizes.forEach(sz => jobs.push({ k: e.k, sz }));
+        }
+        if (!jobs.length) { toast(O.emo.sets.includes('custom') ? '好きな大きさに、8〜2048 の数を入れてください' : '書き出す大きさを選んでください'); return; }
+        const files = [];
+        for (const j of jobs) {
+          const blob = await new Promise(r => emoCanvas(E.cur, j.sz).toBlob(r, 'image/png'));
+          files.push({ name: `${E.name}_${j.k}_${j.sz}.png`, blob });
+        }
+        const big = Math.max(...jobs.map(j => j.sz));
+        const a = document.createElement('a');
+        if (files.length === 1) {
+          a.href = URL.createObjectURL(files[0].blob); a.download = files[0].name;
+        } else {
+          const data = await Promise.all(files.map(async f => ({ name: f.name, data: new Uint8Array(await f.blob.arrayBuffer()) })));
+          a.href = URL.createObjectURL(DonnmaZip.make(data)); a.download = `${E.name}_emotes.zip`;
+        }
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+        toast(files.length === 1 ? `${jobs[0].sz}px で書き出しました` : `${files.length} 枚を ZIP にまとめて書き出しました`);
+        if (Math.max(W(), H()) < big) setTimeout(() => toast(`元の画像（${W()}×${H()}）より大きく引き伸ばしたので、ぼやけることがあります`), 2600);
+      });
+      paintEmo();
 
       $('undo').addEventListener('click', undo);
       $('redo').addEventListener('click', redo);

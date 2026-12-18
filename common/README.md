@@ -24,3 +24,13 @@ DonnmaHandoff.receive().then(f => f && openFile(f))           // #handoff= が�
 
 使っているツール：かんたん画像編集 ⇄ 背景透過ツール
 
+## zip.js
+
+ZIP を作ります（圧縮しないで入れるだけ。名前は UTF-8）。
+
+```js
+DonnmaZip.make([{ name: 'a.png', data: Uint8Array }])  // → Blob（application/zip）
+```
+
+使っているツール：かんたん画像編集（エモートの書き出し）・ファビコンメーカー
+
