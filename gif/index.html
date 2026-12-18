@@ -2167,6 +2167,7 @@
               <input type="range" id="delay" min="20" max="1000" step="10">
               <span class="v" id="delay-v"></span>
             </div>
+            <p class="field-note">全部のコマに当てはめます。1 コマだけ長くしたいときは、下のコマの「ms」の欄で変えてください。</p>
             <div class="seg" id="loop">
               <button type="button" data-v="0">ずっとくり返す</button>
               <button type="button" data-v="1">1 回だけ</button>
@@ -2878,7 +2879,14 @@
       $('keep').addEventListener('change', () => { const keep = $('keep').checked; set(keep ? { keep, h: Math.max(1, Math.round(O.w / ratio())) } : { keep }); });
       $('bg-on').addEventListener('change', () => set({ bgOn: $('bg-on').checked }));
       $('bg').addEventListener('input', () => set({ bg: $('bg').value }));
-      $('delay').addEventListener('input', () => set({ delay: +$('delay').value }, false));
+      // 「1 コマの時間」は全部のコマに当てはめる（動画・GIF から入れたコマが持っている時間も、ここで変えたら消す）
+      $('delay').addEventListener('input', () => {
+        const own = F.some(f => f.delay);
+        F.forEach(f => { f.delay = null; });
+        set({ delay: +$('delay').value }, false);
+        if (own) drawFrames();
+        else $('frames').querySelectorAll('[data-delay]').forEach(el => { el.placeholder = O.delay; });
+      });
       $('pingpong').addEventListener('change', () => set({ pingpong: $('pingpong').checked }, false));
       $('dither').addEventListener('change', () => set({ dither: $('dither').checked }, false));
       $('limit').addEventListener('change', () => set({ limit: clamp(Math.round(+$('limit').value) || 0, 0, 51200) }, false));
