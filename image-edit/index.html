@@ -2110,7 +2110,7 @@
           <li>図形は Shift を押しながらだと、正方形・正円・45° ずつの線になります。</li>
           <li>「<b>🎨 色</b>」で、背景を押すと背景の色を変えたり透明にしたりできます。「シルエット」では、背景を押すと、それ以外（人やキャラなど）が 1 色になります。背景が透明な画像は、ボタン 1 つでシルエットにできます。写真のように背景が入り組んでいるときは、先に「背景透過ツール」で透明にしてからがきれいです。「✂ 背景透過ツールで背景を消す →」を押すと、今の画像を新しいタブの背景透過ツールで開けます。透明にしたら、背景透過ツールの「🎨 かんたん画像編集で続ける →」で戻ってこられます。</li>
           <li>保存の欄の「<b>🧩 エモート・スタンプの大きさで書き出す</b>」で、Twitch エモート（112・56・28px）・サブスクバッジ（72・36・18px）・Discord 絵文字（128px）・Discord スタンプ（320px）・YouTube メンバー絵文字（480px）・Slack 絵文字（128px）・好きな大きさを、正方形の PNG でまとめて書き出せます。いくつも選ぶと ZIP になります。</li>
-          <li>「<b>🖼 画像を重ねる</b>」で、ロゴ・透かし・アイコン・切り抜いたキャラなどを上に重ねられます。「重ねる画像を選ぶ」か、この道具のまま画像を落とす・貼り付ける（Ctrl+V）と入ります。中をドラッグで動かし、四隅で大きさ、上の丸で回します（Shift で 15° ずつ）。濃さを下げると透かしに。Enter で決めます。</li>
+          <li>「<b>🖼 画像を重ねる</b>」で、ロゴ・透かし・アイコン・切り抜いたキャラなどを上に重ねられます。「重ねる画像を選ぶ」か、この道具のまま画像を落とす・貼り付ける（Ctrl+V）と入ります。中をドラッグで動かし、四隅で大きさ、上の丸で回します（Shift で 15° ずつ）。濃さを下げると透かしに。Enter で決めます。決めたすぐあとなら、もう一度つかんで動かせます。ほかの道具のときに画像を落とす・貼り付けると、「上に重ねる」か「新しく開く」かを選べます。</li>
           <li>キーボード：M モザイク・B ぼかし・F 塗りつぶし・C 切り抜き・T 文字・S 図形・P ペン・K 色・R 回転・大きさ・L 画像を重ねる。Enter で切り抜き・文字・重ねる画像を決める、Esc でやめる。</li>
           <li>とても大きな画像（長い辺 8000px より大きい）は、開くときに 8000px まで小さくします。</li>
           <li>アニメーションする GIF は、1 枚目だけを編集します。</li>
@@ -2163,6 +2163,7 @@
       'use strict';
       const $ = id => document.getElementById(id);
       const ask = (msg, yes) => window.DonnmaAsk.ask(msg, { yes }).then(r => r === true);
+      const ask3 = (msg, yes, no) => window.DonnmaAsk.ask(msg, { yes, no });
       const toast = msg => { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2400); };
       const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
       const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -2411,14 +2412,32 @@
       }
       // 押したところとつながった、似た色のところ（0〜255 の重み。ふちは色の近さで少しずつ）
       // 重ねる画像（x・y はまん中、rot は度、flip は左右反転、a は濃さ）
+      // 大きく縮めるときは、半分ずつ縮めたものを使う（一度に縮めると、ぼやけたりギザギザになったりする）。最後の 1 つだけ覚えておく
+      function layerSource(img, tw, th) {
+        if (img.width / 2 < tw || img.height / 2 < th) return img;
+        const key = Math.round(tw) + 'x' + Math.round(th);
+        if (img._sc && img._sc.key === key) return img._sc.c;
+        let src = img, w = img.width, h = img.height;
+        while (w / 2 >= tw && h / 2 >= th) {
+          w = Math.round(w / 2); h = Math.round(h / 2);
+          const c = newCanvas(w, h), cg = c.getContext('2d');
+          cg.imageSmoothingQuality = 'high'; cg.drawImage(src, 0, 0, w, h); src = c;
+        }
+        img._sc = { key, c: src };
+        return src;
+      }
       function drawLayer(g, op) {
+        // 描く先での 1 画素あたりの大きさ（見本は画面の倍率、決めるときは 1）
+        const t = g.getTransform(), k = Math.hypot(t.a, t.b) || 1;
+        const src = layerSource(op.img, op.w * k, op.h * k);
         g.save();
         g.globalAlpha = op.a;
         g.translate(op.x, op.y);
         g.rotate(op.rot * Math.PI / 180);
         if (op.flip) g.scale(-1, 1);
+        g.imageSmoothingEnabled = true;
         g.imageSmoothingQuality = 'high';
-        g.drawImage(op.img, -op.w / 2, -op.h / 2, op.w, op.h);
+        g.drawImage(src, -op.w / 2, -op.h / 2, op.w, op.h);
         g.restore();
       }
       function regionMask(c, seed, tol) {
@@ -2581,6 +2600,9 @@
         if (!E.cur) { openFile(file); return; }
         const img = await loadCanvas(file);
         if (!img) { toast('画像を読み込めませんでした'); return; }
+        // 置いている途中の画像があれば、先に重ねておく
+        if (E.pend && E.pend.t === 'layer') { const { regrab, ...op } = E.pend; E.pend = null; push(op); }
+        else if (E.pend) E.pend = null;
         if (O.tool !== 'layer') { O.tool = 'layer'; saveOpt(); }
         // 下の画像の半分くらいに収めて、まん中に
         const k = Math.min(W() * 0.5 / img.width, H() * 0.5 / img.height, 1);
@@ -2620,8 +2642,20 @@
       ['dragenter', 'dragover'].forEach(t => view.addEventListener(t, e => { if (![...(e.dataTransfer && e.dataTransfer.types || [])].includes('Files')) return; e.preventDefault(); view.classList.add('over'); $('drop').classList.add('over'); }));
       ['dragleave', 'drop'].forEach(t => view.addEventListener(t, () => { view.classList.remove('over'); $('drop').classList.remove('over'); }));
       // 「画像を重ねる」のときは、落とした・貼った画像を上に重ねる
-      const takeImage = f => (O.tool === 'layer' && E.cur ? addLayer(f) : openFile(f));
+      // ほかの道具のときは、上に重ねるか新しく開くかを聞く
+      async function takeImage(f) {
+        if (!E.cur) return openFile(f);
+        if (O.tool === 'layer') return addLayer(f);
+        if (!f || !/^image\//.test(f.type)) { toast('画像のファイルを選んでください'); return; }
+        const r = await ask3('この画像をどうしますか？', '🖼 上に重ねる', '📂 新しく開く');
+        if (r === true) addLayer(f);
+        else if (r === false) openFile(f);
+      }
       view.addEventListener('drop', e => { if (!e.dataTransfer.files.length) return; e.preventDefault(); takeImage(e.dataTransfer.files[0]); });
+      // 左の欄に落としても受け取る（画像を開いているときは、上に重ねるか聞く）
+      const side = document.querySelector('.ie > .settings');
+      side.addEventListener('dragover', e => { if (![...(e.dataTransfer && e.dataTransfer.types || [])].includes('Files')) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; });
+      side.addEventListener('drop', e => { if (!e.dataTransfer.files.length) return; e.preventDefault(); takeImage(e.dataTransfer.files[0]); });
       addEventListener('paste', e => {
         const a = document.activeElement;
         if (a && a.matches('input, textarea')) return;
@@ -2806,7 +2840,13 @@
         } else if (tool === 'pen') {
           E.drag = { kind: 'pen', op: { t: 'pen', pts: [p], color: o.color, w: Math.max(1, px(o.w)), hl: o.hl, a: o.alpha / 100 } };
         } else if (tool === 'layer') {
-          const l = E.pend && E.pend.t === 'layer' ? E.pend : null;
+          let l = E.pend && E.pend.t === 'layer' ? E.pend : null;
+          // 決めたすぐあとの重ねた画像は、押すともう一度つかめる（戻してから置き直す）
+          const last = E.ops[E.ops.length - 1];
+          if (!l && last && last.t === 'layer' && layerHit(p, last)) {
+            E.ops.pop(); E.redo = []; rebuild(); afterChange();
+            l = E.pend = { ...last, regrab: last }; O.layer.alpha = Math.round(l.a * 100); O.layer.rot = Math.round(l.rot); buildOpt();
+          }
           if (!l) { toast('左の「重ねる画像を選ぶ」か、画像を落とす・貼り付ける（Ctrl+V）で、重ねる画像を入れてください'); return; }
           const hit = layerHit(p, l);
           if (!hit) return;
@@ -2824,7 +2864,10 @@
         if (!E.cur) return;
         const p = toImg(e), d = E.drag;
         hover = p;
-        if (O.tool === 'layer') ov.style.cursor = LAYER_CURSOR[d ? d.kind.slice(6) : (E.pend && E.pend.t === 'layer' ? layerHit(p, E.pend) : '')] || '';
+        if (O.tool === 'layer') {
+          const last = E.ops[E.ops.length - 1], l = E.pend && E.pend.t === 'layer' ? E.pend : (last && last.t === 'layer' ? last : null);
+          ov.style.cursor = LAYER_CURSOR[d ? d.kind.slice(6) : (l ? layerHit(p, l) : '')] || '';
+        }
         else ov.style.cursor = '';
         if (!d) { drawOv(); return; }
         if (d.kind === 'rect') d.b = p;
@@ -2878,7 +2921,7 @@
           if (E.pend.r[2] < 4 || E.pend.r[3] < 4) E.pend = null;
           buildOpt(); drawOv();
         } else if (d.kind === 'move-crop' || d.kind === 'move-text') drawOv();
-        else if (d.kind.startsWith('layer-')) { if (d.kind === 'layer-rot') { saveOpt(); buildOpt(); } drawOv(); }
+        else if (d.kind.startsWith('layer-')) { if (d.kind === 'layer-rot') saveOpt(); if (d.kind !== 'layer-move') buildOpt(); drawOv(); }
         else if (d.kind === 'shape') {
           const op = d.op;
           if (Math.hypot(op.b[0] - op.a[0], op.b[1] - op.a[1]) < 3) { drawOv(); return; }
@@ -2912,11 +2955,19 @@
           buildOpt();
         } else if (p.t === 'layer') {
           E.pend = null;
-          push({ ...p });
+          const { regrab, ...op } = p;
+          push(op);
           buildOpt();
         }
       }
-      function cancelPend() { if (!E.pend) return; E.pend = null; drawOv(); buildOpt(); }
+      function cancelPend() {
+        if (!E.pend) return;
+        const p = E.pend;
+        E.pend = null;
+        // つかみ直した画像は、やめたら元の場所に戻す
+        if (p.t === 'layer' && p.regrab) { const op = p.regrab; E.ops.push(op); E.cur = applyOp(E.cur, op); afterChange(); }
+        drawOv(); buildOpt();
+      }
 
       // ── 道具の設定 ──
       const SW = ['#000000', '#ffffff', '#ff3b5c', '#ff9f1c', '#ffd60a', '#2ec4b6', '#3a86ff', '#8338ec'];
@@ -2934,7 +2985,7 @@
         pen: 'なぞって描きます。',
         color: '',
         turn: '左の「回転・反転」「大きさを変える」を使います。',
-        layer: '中をドラッグで動かす・四隅で大きさ・上の丸で回す（Shift で 15° ずつ）。Enter で決めます。',
+        layer: '中をドラッグで動かす・四隅で大きさ・上の丸で回す（Shift で 15° ずつ）。Enter で決めます。決めたすぐあとなら、もう一度つかんで動かせます。',
       };
       function buildOpt() {
         const t = O.tool, o = O[t];
@@ -2995,6 +3046,10 @@
           const has = E.pend && E.pend.t === 'layer';
           h += `<button class="btn" type="button" data-act="layer-pick" ${E.cur ? '' : 'disabled'}>📂 重ねる画像を選ぶ</button>`;
           h += `<p class="field-note">${has ? '' : '画像を落とす・貼り付ける（Ctrl+V）でも重ねられます。'}ロゴ・透かし・アイコンなどに。背景が透明な PNG がきれいです。</p>`;
+          if (has) {
+            const l = E.pend, up = l.w / l.img.width;
+            h += `<p class="field-note">重ねる画像：${l.img.width} × ${l.img.height}（今 ${Math.round(up * 100)}%）${up > 1.05 ? '<br><b>元の画像より大きくしているので、ぼやけます。</b>大きく使うときは、大きな画像を選んでください。' : ''}</p>`;
+          }
           h += range('alpha', '濃さ', 5, 100);
           h += range('rot', '傾き', -180, 180);
           h += `<div class="btn-row"><button class="btn btn-sm" type="button" data-act="layer-flip" ${has ? '' : 'disabled'}>⇆ 左右反転</button><button class="btn btn-sm" type="button" data-act="layer-center" ${has ? '' : 'disabled'}>まん中へ</button><button class="btn btn-sm" type="button" data-act="layer-fit" ${has ? '' : 'disabled'}>全体に合わせる</button><button class="btn btn-sm" type="button" data-act="layer-orig" ${has ? '' : 'disabled'}>元の大きさ</button></div>`;
@@ -3085,7 +3140,7 @@
           if (act === 'layer-flip') l.flip = !l.flip;
           else if (act === 'layer-center') { l.x = W() / 2; l.y = H() / 2; }
           else if (act === 'layer-fit') { const k = Math.min(W() / l.img.width, H() / l.img.height); l.w = l.img.width * k; l.h = l.img.height * k; l.x = W() / 2; l.y = H() / 2; l.rot = 0; O.layer.rot = 0; buildOpt(); }
-          else if (act === 'layer-orig') { l.w = l.img.width; l.h = l.img.height; }
+          else if (act === 'layer-orig') { l.w = l.img.width; l.h = l.img.height; buildOpt(); }
           drawOv();
         }
         else if (act === 'cancel') cancelPend();
@@ -3120,6 +3175,8 @@
       });
       function setTool(t) {
         if (O.tool === t) return;
+        // 置いた画像は、道具を変えたら重ねたことにする（消えないように）
+        if (E.pend && E.pend.t === 'layer') { const { regrab, ...op } = E.pend; E.pend = null; push(op); }
         if (E.pend) { E.pend = null; }
         O.tool = t; saveOpt(); buildOpt(); drawOv();
       }
