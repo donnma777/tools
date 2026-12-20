@@ -8,7 +8,13 @@ URL を入れると、そのページの OGP・X のカードのタグを読ん�
 |----------|------|
 | `index.html` | 画面（入力・チェック・見え方・画像・ページの情報・タグの一覧） |
 | `../api/ogp.php` | 調べ役。ページと og:image / twitter:image を取りに行き、JSON で返す。調べた URL・結果は保存しない |
+| `../api/redirects.php` | 「転送を調べる」の調べ役。http・https × www あり・なしの 4 とおりを開いて、転送の流れ（中身は読まない）を返す。2 回分に数える |
 | `../api/_net.php` | 安全に取りに行く共通の部品（行き先の確かめ・上限・回数の制限・CORS）。robots.txt チェッカーと共通 |
+
+## タグを作る・転送とヘッダー
+
+- 「タグを作る」（`#maker`）：入力から `<title>`・description・canonical・OGP・X のカード・theme-color・JSON-LD（website → `WebSite`、article → `BlogPosting`）を作る。属性は `attr()` で逃がし、JSON-LD の `</` は `<\/` にする。「調べた結果から入れる」は最後の結果（`lastResult`）から欄を埋める。入力は localStorage `donnma-ogp-maker`
+- 「転送と安全のためのヘッダー」：`ogp.php` の `headers`（HSTS・CSP・X-Content-Type-Options・X-Frame-Options・Referrer-Policy・Permissions-Policy・Cache-Control・Server・X-Powered-By のうち、あるもの）を判定。「転送を調べる」で `redirects.php` を呼び、行き先が 1 つにまとまっているか・http のまま開けるか・302・2 回以上の転送・エラーを出す |
 
 ## 公開のしかた
 

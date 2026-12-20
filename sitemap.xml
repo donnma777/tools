@@ -116,6 +116,11 @@
     <priority>0.9</priority>
   </url>
   <url>
+    <loc>https://donnma.com/tool/htaccess/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
     <loc>https://donnma.com/tool/ogp-checker/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>

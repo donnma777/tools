@@ -7,7 +7,7 @@
   <title>robots.txt チェッカー | どんまうんど-Tools</title>
   <link rel="icon" href="../favicon.ico">
   <meta name="description"
-    content="URL を入れるだけで、Google・Bing・AI（ChatGPT・Claude など）・X・AdSense などのクローラーがそのページを読めるかを調べる無料ツール。どの行で止められているか、noindex、サイトマップ、書き方の間違いも確かめられます。robots.txt を書き換えて、公開前に試すこともできます。">
+    content="URL を入れるだけで、Google・Bing・AI（ChatGPT・Claude など）・X・AdSense などのクローラーがそのページを読めるかを調べる無料ツール。どの行で止められているか、noindex、サイトマップ、書き方の間違いも確かめられます。robots.txt を書き換えて、公開前に試すこともできます。サイトマップ（sitemap.xml）の確認と作成つき。">
   <link rel="canonical" href="https://donnma.com/tool/robots-checker/">
   <meta property="og:title" content="robots.txt チェッカー | どんまうんど-Tools">
   <meta property="og:description" content="Google・AI・X・AdSense などのクローラーがページを読めるかを、URL を入れるだけで調べる無料ツール。">
@@ -1011,6 +1011,88 @@
       color: #8d6a7b;
     }
 
+    /* サイトマップ */
+    details.maker>summary {
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 15px;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    details.maker>summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.maker>summary::after {
+      content: '▾';
+      margin-left: auto;
+      color: var(--muted);
+      transition: transform 0.2s;
+    }
+
+    details.maker[open]>summary::after {
+      transform: rotate(180deg);
+    }
+
+    .sm-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin: 12px 0 8px;
+    }
+
+    .sm-bar input,
+    .sm-bar select {
+      font: inherit;
+      font-size: 14px;
+      color: var(--text);
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 8px 11px;
+      min-width: 0;
+    }
+
+    .sm-bar input[type=text] {
+      flex: 1 1 280px;
+    }
+
+    .sm-bar input:focus,
+    .sm-bar select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .sm-bar label {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .sm-code {
+      margin: 0;
+      background: var(--surface-2);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      line-height: 1.6;
+      overflow: auto;
+      white-space: pre;
+      max-height: 360px;
+    }
+
+    #sm-urls {
+      min-height: 140px;
+    }
+
+    .sm-list td {
+      word-break: break-all;
+    }
+
     #edit-area {
       font-family: ui-monospace, Consolas, monospace;
       font-size: 12.5px;
@@ -1371,11 +1453,15 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="9" cy="9" r="2" /><path d="M21 15l-5-5L5 21" /><path d="M15 3v4M15 7l-2-2M15 7l2-2" /></svg>
               <span><b>画像の圧縮・変換</b><small>JPEG・PNG・WebP</small></span>
             </a>
-            <a class="toolmenu-item" href="../ogp-checker/" data-q="OGPチェッカー X・Discord・LINE・Facebook サイトづくり URL を入れるだけで、OGP の画像やページの情報を調べられます。X・LINE・Discord など、いろいろなサービスに貼ったときの見え方も確かめられて、問題があれば直し方も案内します。">
+            <a class="toolmenu-item" href="../htaccess/" data-q=".htaccess メーカー https・www・リダイレクト・キャッシュ サイトづくり Apache（Xserver など）の .htaccess を、チェックを入れるだけで作れます。https への統一、www のあり・なし、ページやドメインの引っ越し、キャッシュ・圧縮、見られたくないファイルを守る・IP で制限・パスワードも。URL を入れて、どう転送されるかを試せます。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5" /><path d="M9 13h6M9 17h4" /></svg>
+              <span><b>.htaccess メーカー</b><small>https・www・リダイレクト・キャッシュ</small></span>
+            </a>
+            <a class="toolmenu-item" href="../ogp-checker/" data-q="OGPチェッカー X・Discord・LINE・Facebook サイトづくり URL を入れるだけで、OGP の画像やページの情報を調べられます。X・LINE・Discord などに貼ったときの見え方と直し方、http・www の転送やセキュリティのヘッダーも確認。貼る OGP・meta タグも作れます。">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2" /><path d="M3 13l4-4 4 4 3-3 4 4" /><circle cx="17" cy="17" r="3.2" fill="var(--surface, #2e1224)" /><line x1="19.3" y1="19.3" x2="22" y2="22" /></svg>
               <span><b>OGPチェッカー</b><small>X・Discord・LINE・Facebook</small></span>
             </a>
-            <a class="toolmenu-item on" href="../robots-checker/" data-q="robots.txt チェッカー Google・AI・X・AdSense サイトづくり URL を入れるだけで、Google・AI（ChatGPT・Claude など）・X・AdSense などのクローラーがそのページを読めるかを調べます。どの行で止められているか、noindex やサイトマップも確かめられ、robots.txt を書き換えて公開前に試せます。" aria-current="page">
+            <a class="toolmenu-item on" href="../robots-checker/" data-q="robots.txt チェッカー Google・AI・X・AdSense サイトづくり URL を入れるだけで、Google・AI（ChatGPT・Claude など）・X・AdSense などのクローラーがそのページを読めるかを調べます。どの行で止められているか、noindex、サイトマップの中身も確かめられ、sitemap.xml を作ることもできます。" aria-current="page">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="16" height="12" rx="2" /><path d="M12 3v4M9 12h.01M15 12h.01M9 16h6" /><path d="M2 12v3M22 12v3" /></svg>
               <span><b>robots.txt チェッカー</b><small>Google・AI・X・AdSense</small></span>
             </a>
@@ -1509,7 +1595,7 @@
   <header class="hero">
     <div class="hero-inner">
       <h1>robots.txt チェッカー</h1>
-      <p>URL を入れるだけで、Google・AI・X・AdSense などのクローラーがそのページを読めるかを調べます。どの行で止められているか、noindex やサイトマップも確かめられます。</p>
+      <p>URL を入れるだけで、Google・AI・X・AdSense などのクローラーがそのページを読めるかを調べます。どの行で止められているか、noindex やサイトマップも確かめられます。sitemap.xml を作ることもできます。</p>
     </div>
   </header>
 
@@ -1521,6 +1607,32 @@
       </div>
       <p class="field-note" style="margin-top:8px">サイトの中のページの URL を入れると、そのサイトの robots.txt を読んで、そのページを各クローラーが読めるかを調べます。</p>
     </form>
+
+    <details class="panel panel-body maker" id="sm-maker" style="margin-top:16px">
+      <summary><span class="sec-icon">🛠️</span>sitemap.xml を作る</summary>
+      <p class="field-note" style="margin-top:10px">ページの URL を 1 行に 1 つずつ貼ると、sitemap.xml を作ります。同じ URL は 1 つにまとめます。作ったファイルはサイトのいちばん上（<code>https://example.com/sitemap.xml</code>）に置いて、robots.txt に <code>Sitemap:</code> の行を足すか、Google Search Console から送ってください。</p>
+      <textarea id="sm-urls" spellcheck="false" placeholder="https://example.com/
+https://example.com/about/
+https://example.com/blog/first-post/" aria-label="ページの URL（1行に1つ）"></textarea>
+      <div class="sm-bar">
+        <label for="sm-lastmod">最終更新日（lastmod）</label>
+        <select id="sm-lastmod">
+          <option value="">入れない</option>
+          <option value="today">今日の日付</option>
+          <option value="date">日付を選ぶ</option>
+        </select>
+        <input type="date" id="sm-date" hidden aria-label="最終更新日">
+        <label class="check-line" style="font-weight:500"><input type="checkbox" id="sm-sort"> URL の順に並べる</label>
+      </div>
+      <p class="field-note" id="sm-note"></p>
+      <div class="sm-bar">
+        <button class="btn btn-primary btn-sm" type="button" id="sm-dl">⬇ sitemap.xml を保存</button>
+        <button class="btn btn-sm" type="button" id="sm-copy">📋 コピー</button>
+        <button class="btn btn-sm" type="button" id="sm-robots">📋 robots.txt に書く行をコピー</button>
+      </div>
+      <pre class="sm-code" id="sm-out"></pre>
+      <p class="field-note" style="margin-top:8px">lastmod は、ページの中身を本当に変えた日だけを入れてください（毎回「今日」にすると、Google は当てにしなくなります）。changefreq・priority は Google が使わないので入れていません。WordPress は標準で <code>/wp-sitemap.xml</code> を作るので、そちらを使えば作らなくて大丈夫です。</p>
+    </details>
 
     <p class="status-line" id="status" hidden></p>
 
@@ -1567,6 +1679,28 @@
       <section class="panel panel-body" style="margin-top:16px">
         <div class="panel-title"><span class="sec-icon">📋</span>くわしい情報</div>
         <div class="facts" id="facts"></div>
+      </section>
+
+      <section class="panel panel-body" style="margin-top:16px">
+        <div class="panel-title"><span class="sec-icon">🗺️</span>サイトマップを確かめる</div>
+        <p class="field-note" style="margin:-4px 0 0">サイトマップの書き方・URL の数、robots.txt で止められている URL がないか、頭の 10 個のページに届くかを確かめます。</p>
+        <div class="sm-bar">
+          <input type="text" id="sm-url" spellcheck="false" aria-label="サイトマップの URL" list="sm-list">
+          <datalist id="sm-list"></datalist>
+          <button class="btn btn-sm" type="button" id="sm-go">🗺️ 読んで確かめる</button>
+        </div>
+        <p class="status-line" id="sm-status" hidden></p>
+        <div id="sm-result" hidden>
+          <ul class="checks" id="sm-checks"></ul>
+          <div class="facts" id="sm-facts" style="margin-top:12px"></div>
+          <div class="table-scroll" style="margin-top:12px">
+            <table class="bots sm-list">
+              <thead><tr><th id="sm-col">URL</th><th>最終更新日</th><th>結果</th></tr></thead>
+              <tbody id="sm-rows"></tbody>
+            </table>
+          </div>
+          <p class="field-note" id="sm-more" style="margin-top:8px"></p>
+        </div>
       </section>
     </div>
   </main>
@@ -1650,6 +1784,7 @@
       'use strict';
       const $ = id => document.getElementById(id);
       // 調べ役（PHP）は donnma.com にだけある。tools.donnma.com（GitHub Pages）からも、そちらを呼ぶ
+      const API_SM = location.hostname === 'tools.donnma.com' ? 'https://donnma.com/tool/api/sitemap.php' : '../api/sitemap.php';
       const API = location.hostname === 'tools.donnma.com' ? 'https://donnma.com/tool/api/robots.php' : '../api/robots.php';
 
       const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1806,6 +1941,11 @@
         renderChecks();
         renderSrc();
         renderFacts();
+        // サイトマップ：robots.txt に書かれたもの（なければ /sitemap.xml）
+        const sms = P.sitemaps.map(x => x.url);
+        $('sm-list').innerHTML = sms.map(u => `<option value="${esc(u)}">`).join('');
+        $('sm-url').value = sms[0] || D.origin + '/sitemap.xml';
+        $('sm-result').hidden = true; $('sm-status').hidden = true;
         $('result').hidden = false;
         $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
@@ -1996,6 +2136,216 @@
         clearTimeout(editTimer);
         editTimer = setTimeout(() => { P = parse($('edit-area').value); renderSrc(); renderChecks(); }, 150);
       });
+
+      // ---- サイトマップを確かめる
+      const SM_NS = 'http://www.sitemaps.org/schemas/sitemap/0.9';
+      const W3C_DATE = /^\d{4}(-\d{2}(-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2}))?)?)?$/;
+      let smBusy = false;
+      async function checkSitemap(url) {
+        if (smBusy || !url) return;
+        smBusy = true; $('sm-go').disabled = true;
+        const st = $('sm-status'); st.hidden = false; st.className = 'status-line';
+        st.innerHTML = '<span class="spin"></span>サイトマップを読んでいます…';
+        $('sm-result').hidden = true;
+        try {
+          const res = await fetch(API_SM + '?' + new URLSearchParams({ url }), { cache: 'no-store' });
+          let d;
+          try { d = await res.json(); } catch (e) { throw new Error('調べ役から正しい返事がありませんでした（' + res.status + '）'); }
+          if (!d.ok) throw new Error(d.error || '調べられませんでした');
+          st.hidden = true;
+          showSitemap(d);
+        } catch (e) {
+          st.className = 'status-line err';
+          st.textContent = '⚠ ' + (e.message === 'Failed to fetch' ? '調べ役（donnma.com）につながりませんでした' : e.message);
+        } finally { smBusy = false; $('sm-go').disabled = false; }
+      }
+      function showSitemap(d) {
+        const out = [];
+        const add = (level, title, how = '') => out.push({ level, title, how });
+        const f = [];
+        const fact = (k, v) => f.push(`<div class="fact"><b>${k}</b><span>${v}</span></div>`);
+        fact('URL', esc(d.finalUrl) + (d.chain.length > 1 ? `（${esc(d.input)} から転送）` : ''));
+        fact('返事', esc(d.status) + (d.type ? '・' + esc(d.type) : ''));
+        fact('大きさ', kb(d.bytes) + (d.gzip ? '（gzip をほどいて読みました）' : '') + (d.over ? '（5 MB で読むのをやめました）' : ''));
+        let rows = [], more = '', isIndex = false;
+        if (d.status !== 200) add('ng', `サイトマップの返事が ${d.status} です`, 'URL が正しいか、ファイルを置いた場所を確かめてください。');
+        else {
+          if (d.chain.length > 1) add('info', 'サイトマップの URL が転送されています', `robots.txt や Search Console には、転送のあとの URL（${code(d.finalUrl)}）を書くのが確実です。`);
+          if (!/xml|text\/plain|gzip/i.test(d.type || '')) add('warn', `ファイルの種類が XML ではありません（${esc(d.type || '不明')}）`, 'HTML のページ（404 ページなど）が返っているかもしれません。');
+          let doc = null;
+          const txt = d.body || '';
+          const plain = !/^\s*</.test(txt);
+          if (plain) {
+            // テキストのサイトマップ（1 行に 1 URL）
+            const urls = txt.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+            add('info', 'テキスト形式（1 行に 1 URL）のサイトマップです', 'Google はこの形も読めます。lastmod などは書けません。');
+            rows = urls.map(u => ({ loc: u, lastmod: '' }));
+          } else {
+            doc = new DOMParser().parseFromString(txt, 'application/xml');
+            if (doc.querySelector('parsererror')) {
+              add('ng', 'XML として読めません', d.over ? '5 MB より大きいので、途中までしか読めませんでした。' : 'タグの閉じ忘れや、&amp; を &amp;amp; と書いていない場所がないか確かめてください。');
+              doc = null;
+            }
+          }
+          if (doc) {
+            const root = doc.documentElement;
+            isIndex = root.localName === 'sitemapindex';
+            if (root.localName !== 'urlset' && !isIndex) add('ng', `いちばん外のタグが &lt;${esc(root.localName)}&gt; です`, '&lt;urlset&gt;（ページの一覧）か &lt;sitemapindex&gt;（サイトマップの一覧）にしてください。');
+            if (root.namespaceURI !== SM_NS) add('warn', 'xmlns（名前空間）が違います', `${code('xmlns="' + SM_NS + '"')} にしてください。`);
+            const items = [...root.children].filter(e => e.localName === (isIndex ? 'sitemap' : 'url'));
+            rows = items.map(e => {
+              const get = n => { const c = [...e.children].find(x => x.localName === n); return c ? c.textContent.trim() : ''; };
+              return { loc: get('loc'), lastmod: get('lastmod') };
+            });
+            if (isIndex) add('info', `サイトマップの一覧（sitemapindex）です。中に ${rows.length} 個のサイトマップがあります`, '下の一覧の「確かめる」で、それぞれを読めます。');
+          }
+          const n = rows.length;
+          fact(isIndex ? 'サイトマップの数' : 'URL の数', n.toLocaleString());
+          if (!isIndex && n > 50000) add('ng', `URL が ${n.toLocaleString()} 個あります（1 つのサイトマップは 50,000 個まで）`, 'いくつかのサイトマップに分けて、sitemapindex でまとめてください。');
+          if (d.bytes > 50 * 1024 * 1024) add('ng', '50 MB より大きいサイトマップです', 'いくつかに分けてください。');
+          if (n === 0 && (doc || plain)) add('warn', '中に URL がありません');
+          let host = ''; try { host = new URL(d.finalUrl).host; } catch (e) { /* なし */ }
+          const proto = /^https:/i.test(d.finalUrl) ? 'https:' : 'http:';
+          const bad = [], other = [], mixed = [], badDate = [], future = [], seen = new Set(), dup = [];
+          const soon = Date.now() + 86400000;
+          for (const r of rows) {
+            let u = null;
+            try { u = new URL(r.loc); } catch (e) { /* だめ */ }
+            if (!u || !/^https?:$/.test(u.protocol)) { bad.push(r.loc); continue; }
+            if (u.host !== host) other.push(r.loc);
+            else if (u.protocol !== proto) mixed.push(r.loc);
+            if (seen.has(r.loc)) dup.push(r.loc); seen.add(r.loc);
+            if (r.lastmod && !W3C_DATE.test(r.lastmod)) badDate.push(r.lastmod);
+            else if (r.lastmod && Date.parse(r.lastmod) > soon) future.push(r.lastmod);
+          }
+          const few = (list, k = 3) => list.slice(0, k).map(code).join('<br>') + (list.length > k ? `<br>ほか ${list.length - k} 個` : '');
+          if (bad.length) add('ng', `http(s):// から始まらない URL が ${bad.length} 個あります`, few(bad) + '<br>サイトマップの URL は、https:// から始まる完全な形で書きます。');
+          if (other.length) add('warn', `サイトマップと違うホストの URL が ${other.length} 個あります`, few(other) + '<br>ふつう、サイトマップには同じホスト（' + esc(host) + '）のページだけを入れます。');
+          if (mixed.length) add('warn', `http と https がまざっています（${mixed.length} 個）`, few(mixed) + '<br>今のサイトで使っているほう（ふつうは https）にそろえてください。');
+          if (dup.length) add('info', `同じ URL が ${dup.length} 個重なっています`, few(dup));
+          if (badDate.length) add('warn', `lastmod の書き方がおかしいものが ${badDate.length} 個あります`, few(badDate) + `<br>${code('2026-12-21')} や ${code('2026-12-21T09:00:00+09:00')} の形にしてください。`);
+          if (future.length) add('warn', `lastmod が未来の日付のものが ${future.length} 個あります`, few(future));
+          // robots.txt（Google）で止められているもの
+          const g = BOTS.find(b => b.token === 'googlebot');
+          const state = robotsState();
+          const blocked = [];
+          if (g && state === 'ok' && !isIndex) for (const r of rows) {
+            let u = null; try { u = new URL(r.loc); } catch (e) { continue; }
+            if (u.host !== host) continue;
+            const j = judge(P, g, u.pathname + u.search);
+            if (!j.allowed) { r.blocked = true; blocked.push(r.loc); }
+          }
+          if (blocked.length) add('warn', `robots.txt で Google に止められている URL が ${blocked.length} 個あります`, few(blocked) + '<br>サイトマップには、検索に出したいページだけを入れます。どちらかを直してください。');
+          else if (!isIndex && n && state === 'ok') add('ok', 'robots.txt で止められている URL はありません');
+          // 頭の数個に届くか
+          const pr = new Map((d.probes || []).map(x => [x.url, x]));
+          for (const r of rows) if (pr.has(r.loc)) r.probe = pr.get(r.loc);
+          const probes = d.probes || [];
+          const pNg = probes.filter(x => x.error || x.finalStatus >= 400);
+          const pRedir = probes.filter(x => !x.error && x.status >= 300 && x.status < 400);
+          const pNoindex = probes.filter(x => /noindex/i.test(x.xRobots || ''));
+          if (pNg.length) add('ng', `開けない URL があります（頭の ${probes.length} 個のうち ${pNg.length} 個）`, pNg.map(x => `${code(x.url)}：${esc(x.error || x.finalStatus)}`).join('<br>'));
+          if (pRedir.length) add('warn', `転送される URL が入っています（頭の ${probes.length} 個のうち ${pRedir.length} 個）`, pRedir.map(x => `${code(x.url)} → ${code(x.final)}`).join('<br>') + '<br>サイトマップには、転送のあとの URL を入れてください。');
+          if (pNoindex.length) add('warn', 'X-Robots-Tag で noindex になっている URL が入っています', pNoindex.map(x => code(x.url)).join('<br>'));
+          if (probes.length && !pNg.length && !pRedir.length) add('ok', `頭の ${probes.length} 個のページに届きました（200）`);
+          if (!out.some(c => c.level === 'ng' || c.level === 'warn') && n) add('ok', isIndex ? 'サイトマップの一覧として読めました' : 'サイトマップとして読めました');
+        }
+        const order = { ng: 0, warn: 1, info: 2, ok: 3 };
+        const mark = { ng: '❌', warn: '⚠️', info: 'ℹ️', ok: '✅' };
+        out.sort((a, b) => order[a.level] - order[b.level]);
+        $('sm-checks').innerHTML = out.map(c => `<li class="check ${c.level}"><span class="check-mark">${mark[c.level]}</span><span class="check-title">${c.title}</span>${c.how ? `<span class="check-how">${c.how}</span>` : ''}</li>`).join('');
+        $('sm-facts').innerHTML = f.join('');
+        const SHOW = 200;
+        $('sm-col').textContent = isIndex ? 'サイトマップ' : 'URL';
+        $('sm-rows').innerHTML = rows.slice(0, SHOW).map(r => {
+          let res = '';
+          if (isIndex) res = `<button class="btn btn-sm" type="button" data-sm="${esc(r.loc)}">確かめる</button>`;
+          else if (r.probe) res = r.probe.error ? '❌ ' + esc(r.probe.error) : r.probe.status >= 300 && r.probe.status < 400 ? `⚠️ ${esc(r.probe.status)} 転送` : r.probe.finalStatus >= 400 ? `❌ ${esc(r.probe.finalStatus)}` : `✅ ${esc(r.probe.finalStatus)}`;
+          if (r.blocked) res += (res ? '<br>' : '') + '⚠️ robots.txt で止められている';
+          return `<tr><td>${esc(r.loc)}</td><td>${esc(r.lastmod || '—')}</td><td>${res || '—'}</td></tr>`;
+        }).join('');
+        $('sm-more').textContent = rows.length > SHOW ? `一覧は頭の ${SHOW} 個だけ出しています（全部で ${rows.length.toLocaleString()} 個）。チェックは全部の URL でしています。` : '';
+        $('sm-result').hidden = false;
+      }
+      $('sm-go').addEventListener('click', () => checkSitemap($('sm-url').value.trim()));
+      $('sm-url').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); checkSitemap($('sm-url').value.trim()); } });
+      $('sm-rows').addEventListener('click', e => {
+        const b = e.target.closest('[data-sm]');
+        if (!b) return;
+        $('sm-url').value = b.dataset.sm;
+        checkSitemap(b.dataset.sm);
+      });
+
+      // ---- sitemap.xml を作る
+      const SM_KEY = 'donnma-robots-sitemap';
+      const xmlEsc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+      const pad = n => String(n).padStart(2, '0');
+      const todayStr = () => { const t = new Date(); return `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}`; };
+      function buildSitemap() {
+        const lines = $('sm-urls').value.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+        const ok = [], bad = [], seen = new Set();
+        const hosts = new Set();
+        for (const l of lines) {
+          let u = null;
+          try { u = new URL(l); } catch (e) { /* だめ */ }
+          if (!u || !/^https?:$/.test(u.protocol)) { bad.push(l); continue; }
+          // 日本語などは % の形に（URL がしてくれる）
+          const h = u.href;
+          if (seen.has(h)) continue;
+          seen.add(h); ok.push(h); hosts.add(u.host);
+        }
+        if ($('sm-sort').checked) ok.sort();
+        const mode = $('sm-lastmod').value;
+        const lm = mode === 'today' ? todayStr() : mode === 'date' ? $('sm-date').value : '';
+        const xml = ['<?xml version="1.0" encoding="UTF-8"?>', `<urlset xmlns="${SM_NS}">`];
+        for (const h of ok) xml.push(`  <url>\n    <loc>${xmlEsc(h)}</loc>${lm ? `\n    <lastmod>${lm}</lastmod>` : ''}\n  </url>`);
+        xml.push('</urlset>', '');
+        return { xml: xml.join('\n'), ok, bad, dupCount: lines.length - bad.length - ok.length, hosts };
+      }
+      function renderMaker() {
+        $('sm-date').hidden = $('sm-lastmod').value !== 'date';
+        const r = buildSitemap();
+        $('sm-out').textContent = r.ok.length ? r.xml : '（上に URL を貼ると、ここに sitemap.xml が出ます）';
+        const note = [];
+        if (r.ok.length) note.push(`${r.ok.length} 個の URL`);
+        if (r.dupCount) note.push(`重なり ${r.dupCount} 個をまとめました`);
+        if (r.bad.length) note.push(`⚠ http(s):// から始まらない ${r.bad.length} 行は入れていません（${esc(r.bad.slice(0, 2).join('、'))}${r.bad.length > 2 ? ' など' : ''}）`);
+        if (r.hosts.size > 1) note.push(`⚠ ホストが ${r.hosts.size} つまざっています（${esc([...r.hosts].join('・'))}）。ふつうは 1 つにそろえます`);
+        if (r.ok.length > 50000) note.push('⚠ 50,000 個を超えています。分けてください');
+        $('sm-note').innerHTML = note.join('・');
+        try { localStorage.setItem(SM_KEY, JSON.stringify({ urls: $('sm-urls').value, lastmod: $('sm-lastmod').value, date: $('sm-date').value, sort: $('sm-sort').checked })); } catch (e) { /* なくてもよい */ }
+      }
+      try {
+        const s = JSON.parse(localStorage.getItem(SM_KEY) || '{}');
+        if (typeof s.urls === 'string') $('sm-urls').value = s.urls;
+        if (['', 'today', 'date'].includes(s.lastmod)) $('sm-lastmod').value = s.lastmod;
+        if (typeof s.date === 'string') $('sm-date').value = s.date;
+        $('sm-sort').checked = !!s.sort;
+      } catch (e) { /* はじめて */ }
+      ['sm-urls', 'sm-date'].forEach(id => $(id).addEventListener('input', renderMaker));
+      ['sm-lastmod', 'sm-sort'].forEach(id => $(id).addEventListener('change', renderMaker));
+      $('sm-copy').addEventListener('click', async () => {
+        const r = buildSitemap();
+        if (!r.ok.length) { toast('先に URL を貼ってください'); return; }
+        try { await navigator.clipboard.writeText(r.xml); toast('sitemap.xml をコピーしました'); } catch (e) { toast('コピーできませんでした'); }
+      });
+      $('sm-dl').addEventListener('click', () => {
+        const r = buildSitemap();
+        if (!r.ok.length) { toast('先に URL を貼ってください'); return; }
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([r.xml], { type: 'application/xml' }));
+        a.download = 'sitemap.xml';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      });
+      $('sm-robots').addEventListener('click', async () => {
+        const r = buildSitemap();
+        let origin = 'https://example.com';
+        try { origin = new URL(r.ok[0]).origin; } catch (e) { if (D) origin = D.origin; }
+        const line = `Sitemap: ${origin}/sitemap.xml`;
+        try { await navigator.clipboard.writeText(line); toast(line + ' をコピーしました'); } catch (e) { toast('コピーできませんでした'); }
+      });
+      renderMaker();
 
       // URL に ?url= が付いていたら、すぐ調べる
       const q = new URLSearchParams(location.search);

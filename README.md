@@ -44,8 +44,9 @@
 | カラーパレットメーカー | [palette/](palette/README.md) | 画像から色を取り出す・配色を作る・濃淡・コントラスト・色の見え方・CSS／PNG／共有 URL で書き出す |
 | ファビコンメーカー | [favicon/](favicon/README.md) | 画像・文字・絵文字から favicon.ico・スマホのアイコン・site.webmanifest・head のコードをまとめて作る（送信しない） |
 | 画像の圧縮・変換 | [image-compress/](image-compress/README.md) | 画像を軽く・JPEG/PNG/WebP に変換する（まとめて・○KB 以下・見比べ・ZIP。送信しない） |
-| OGPチェッカー | [ogp-checker/](ogp-checker/README.md) | URL を入れて、SNS に貼ったときの見え方と OGP の問題を調べる（調べ役は `api/ogp.php`） |
-| robots.txt チェッカー | [robots-checker/](robots-checker/README.md) | Google・AI・X・AdSense などがページを読めるかを robots.txt から判定（調べ役は `api/robots.php`） |
+| .htaccess メーカー | [htaccess/](htaccess/README.md) | https・www の統一、リダイレクト、キャッシュ・圧縮、ファイルを守る・IP 制限・Basic 認証の .htaccess を作る。転送の試し（計算） |
+| OGPチェッカー | [ogp-checker/](ogp-checker/README.md) | URL を入れて、SNS に貼ったときの見え方と OGP の問題を調べる。タグを作る・転送とヘッダーの確認（調べ役は `api/ogp.php`・`api/redirects.php`） |
+| robots.txt チェッカー | [robots-checker/](robots-checker/README.md) | Google・AI・X・AdSense などがページを読めるかを robots.txt から判定。サイトマップの確認・sitemap.xml を作る（調べ役は `api/robots.php`・`api/sitemap.php`） |
 | マークダウンメーカー | [markdown/](markdown/README.md) | Markdown を書きながら見た目を確かめる。ボタンで入力・表づくり・貼り付けて変換・.md／HTML で保存（marked・DOMPurify・Turndown を使う） |
 | テキスト比較（diff） | [diff/](diff/README.md) | 2つの文章の違いを行と文字で色分け（並べて・まとめて、空白・全角半角・大文字小文字・空の行を無視、差分のコピー） |
 | フォルダツリーメーカー | [tree/](tree/README.md) | 字下げの一覧やフォルダから `├──` のツリーを作る（線の形8種・並べ方・コメントそろえ・.gitignore に従う読み込み・Markdown 用コピー・PNG） |

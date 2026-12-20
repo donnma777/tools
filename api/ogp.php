@@ -155,6 +155,9 @@ ogp_out([
 	'type'      => $ctype,
 	'encoding'  => $page['headers']['content-encoding'] ?? null,
 	'robots'    => $page['headers']['x-robots-tag'] ?? null,
+	// 安全のためのヘッダーなど（あるものだけ）
+	'headers'   => array_intersect_key($page['headers'], array_flip(['strict-transport-security', 'content-security-policy', 'content-security-policy-report-only',
+		'x-content-type-options', 'x-frame-options', 'referrer-policy', 'permissions-policy', 'cache-control', 'server', 'x-powered-by'])),
 	'robotsBlocked' => ogp_robots_blocked($page['url']),
 	'headEnd'   => $headEnd === false ? null : $headEnd,
 	'title'     => $title,

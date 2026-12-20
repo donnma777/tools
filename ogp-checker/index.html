@@ -7,7 +7,7 @@
   <title>OGPチェッカー | どんまうんど-Tools</title>
   <link rel="icon" href="../favicon.ico">
   <meta name="description"
-    content="URL を入れるだけで、OGP の画像・タイトル・説明や、ページの情報を調べられる無料ツール。X・LINE・Discord・Bluesky・はてなブックマークなど 19 のサービスに貼ったときの見え方も確かめられて、問題があれば直し方も案内します。">
+    content="URL を入れるだけで、OGP の画像・タイトル・説明や、ページの情報を調べられる無料ツール。X・LINE・Discord・Bluesky・はてなブックマークなど 19 のサービスに貼ったときの見え方も確かめられて、問題があれば直し方も案内します。OGP・X・meta タグと構造化データ（JSON-LD）を作る機能、http・https と www の転送やセキュリティのヘッダーの確認つき。">
   <link rel="canonical" href="https://donnma.com/tool/ogp-checker/">
   <meta property="og:title" content="OGPチェッカー | どんまうんど-Tools">
   <meta property="og:description" content="URL を入れるだけで、OGP の画像やページの情報を調べられる無料ツール。X・LINE・Discord などに貼ったときの見え方も確かめられます。">
@@ -1713,6 +1713,194 @@
       padding-left: 18px;
     }
 
+    /* タグを作る */
+    details.maker>summary {
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 15px;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    details.maker>summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.maker>summary::after {
+      content: '▾';
+      margin-left: auto;
+      color: var(--muted);
+      transition: transform 0.2s;
+    }
+
+    details.maker[open]>summary::after {
+      transform: rotate(180deg);
+    }
+
+    .mk-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+      gap: 12px 16px;
+      margin-top: 14px;
+    }
+
+    .mk-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .mk-field.wide {
+      grid-column: 1 / -1;
+    }
+
+    .mk-label {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .mk-label .len {
+      font-weight: 500;
+    }
+
+    .mk-label .len.over {
+      color: #f0a94a;
+    }
+
+    .mk-field input,
+    .mk-field select,
+    .mk-field textarea {
+      font: inherit;
+      font-size: 14px;
+      color: var(--text);
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 8px 11px;
+      min-width: 0;
+      width: 100%;
+      color-scheme: dark;
+    }
+
+    .mk-field textarea {
+      resize: vertical;
+      min-height: 64px;
+    }
+
+    .mk-field input:focus,
+    .mk-field select:focus,
+    .mk-field textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .mk-two {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .mk-check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+
+    .mk-field .mk-check input {
+      width: auto;
+      flex: none;
+      accent-color: var(--accent);
+    }
+
+    .mk-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin: 16px 0 8px;
+    }
+
+    .mk-out {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .mk-out {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .mk-code {
+      margin: 0;
+      background: var(--surface-2);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      line-height: 1.6;
+      overflow-x: auto;
+      white-space: pre;
+      max-height: 460px;
+    }
+
+    .mk-prev {
+      display: grid;
+      gap: 14px;
+    }
+
+    /* 転送の確認 */
+    .redir {
+      display: grid;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .redir-row {
+      background: var(--surface-2);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 13px;
+      word-break: break-all;
+      line-height: 1.7;
+    }
+
+    .redir-row b {
+      color: var(--accent);
+    }
+
+    .redir-row .st {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 700;
+      border-radius: 6px;
+      padding: 0 6px;
+      margin: 0 4px;
+      background: var(--surface);
+    }
+
+    .fact.ok b::before {
+      content: '✅ ';
+    }
+
+    .fact.warn b::before {
+      content: '⚠️ ';
+    }
+
+    .fact.info b::before {
+      content: 'ℹ️ ';
+    }
+
     .toast {
       position: fixed;
       left: 50%;
@@ -1921,11 +2109,15 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="9" cy="9" r="2" /><path d="M21 15l-5-5L5 21" /><path d="M15 3v4M15 7l-2-2M15 7l2-2" /></svg>
               <span><b>画像の圧縮・変換</b><small>JPEG・PNG・WebP</small></span>
             </a>
-            <a class="toolmenu-item on" href="../ogp-checker/" data-q="OGPチェッカー X・Discord・LINE・Facebook サイトづくり URL を入れるだけで、OGP の画像やページの情報を調べられます。X・LINE・Discord など、いろいろなサービスに貼ったときの見え方も確かめられて、問題があれば直し方も案内します。" aria-current="page">
+            <a class="toolmenu-item" href="../htaccess/" data-q=".htaccess メーカー https・www・リダイレクト・キャッシュ サイトづくり Apache（Xserver など）の .htaccess を、チェックを入れるだけで作れます。https への統一、www のあり・なし、ページやドメインの引っ越し、キャッシュ・圧縮、見られたくないファイルを守る・IP で制限・パスワードも。URL を入れて、どう転送されるかを試せます。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5" /><path d="M9 13h6M9 17h4" /></svg>
+              <span><b>.htaccess メーカー</b><small>https・www・リダイレクト・キャッシュ</small></span>
+            </a>
+            <a class="toolmenu-item on" href="../ogp-checker/" data-q="OGPチェッカー X・Discord・LINE・Facebook サイトづくり URL を入れるだけで、OGP の画像やページの情報を調べられます。X・LINE・Discord などに貼ったときの見え方と直し方、http・www の転送やセキュリティのヘッダーも確認。貼る OGP・meta タグも作れます。" aria-current="page">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2" /><path d="M3 13l4-4 4 4 3-3 4 4" /><circle cx="17" cy="17" r="3.2" fill="var(--surface, #2e1224)" /><line x1="19.3" y1="19.3" x2="22" y2="22" /></svg>
               <span><b>OGPチェッカー</b><small>X・Discord・LINE・Facebook</small></span>
             </a>
-            <a class="toolmenu-item" href="../robots-checker/" data-q="robots.txt チェッカー Google・AI・X・AdSense サイトづくり URL を入れるだけで、Google・AI（ChatGPT・Claude など）・X・AdSense などのクローラーがそのページを読めるかを調べます。どの行で止められているか、noindex やサイトマップも確かめられ、robots.txt を書き換えて公開前に試せます。">
+            <a class="toolmenu-item" href="../robots-checker/" data-q="robots.txt チェッカー Google・AI・X・AdSense サイトづくり URL を入れるだけで、Google・AI（ChatGPT・Claude など）・X・AdSense などのクローラーがそのページを読めるかを調べます。どの行で止められているか、noindex、サイトマップの中身も確かめられ、sitemap.xml を作ることもできます。">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="16" height="12" rx="2" /><path d="M12 3v4M9 12h.01M15 12h.01M9 16h6" /><path d="M2 12v3M22 12v3" /></svg>
               <span><b>robots.txt チェッカー</b><small>Google・AI・X・AdSense</small></span>
             </a>
@@ -2059,7 +2251,7 @@
   <header class="hero">
     <div class="hero-inner">
       <h1>OGPチェッカー</h1>
-      <p>URL を入れるだけで、OGP の画像やページの情報を調べられます。X・LINE・Discord など、いろいろなサービスに貼ったときの見え方も確かめられて、問題があれば直し方も案内します。</p>
+      <p>URL を入れるだけで、OGP の画像やページの情報を調べられます。X・LINE・Discord など、いろいろなサービスに貼ったときの見え方も確かめられて、問題があれば直し方も案内します。貼るタグを作ることも、転送やヘッダーを確かめることもできます。</p>
     </div>
   </header>
 
@@ -2089,6 +2281,40 @@
       </div>
       <p class="field-note ask-note">サイトによっては、見に来た相手（Discord・X など）によって返すページを変えています。うまく出ないサービスがあるときは、そのサービスとして調べてみてください。</p>
     </form>
+
+    <details class="panel panel-body maker" id="maker" style="margin-top:16px">
+      <summary><span class="sec-icon">🛠️</span>タグを作る（OGP・X・meta・構造化データ）</summary>
+      <p class="field-note" style="margin-top:10px">入れた内容から、&lt;head&gt; に貼るタグを作ります。調べたあとなら「調べた結果から入れる」で、今のタグを読み込んで直せます。入れた内容はこのブラウザに覚えておくだけで、どこにも送りません。</p>
+      <div class="mk-grid">
+        <label class="mk-field wide"><span class="mk-label"><span>ページの URL</span></span><input type="url" id="mk-url" data-mk placeholder="https://example.com/page/" spellcheck="false"></label>
+        <label class="mk-field wide"><span class="mk-label"><span>タイトル</span><span class="len" id="mk-title-len"></span></span><input type="text" id="mk-title" data-mk placeholder="ページのタイトル"></label>
+        <label class="mk-field wide"><span class="mk-label"><span>説明</span><span class="len" id="mk-desc-len"></span></span><textarea id="mk-desc" data-mk rows="2" placeholder="どんなページかを 1〜2 文で"></textarea></label>
+        <label class="mk-field wide"><span class="mk-label"><span>画像の URL（1200 × 630 px がおすすめ）</span></span><input type="url" id="mk-img" data-mk placeholder="https://example.com/ogp.jpg" spellcheck="false"></label>
+        <label class="mk-field"><span class="mk-label"><span>画像の説明（alt）</span></span><input type="text" id="mk-alt" data-mk placeholder="例：〇〇のロゴと見出し"></label>
+        <div class="mk-field"><span class="mk-label"><span>画像の大きさ（px）</span></span><div class="mk-two"><input type="number" id="mk-w" data-mk min="1" placeholder="横 1200" aria-label="画像の横"><input type="number" id="mk-h" data-mk min="1" placeholder="縦 630" aria-label="画像の縦"></div></div>
+        <label class="mk-field"><span class="mk-label"><span>サイト名</span></span><input type="text" id="mk-site" data-mk placeholder="例：どんまうんど"></label>
+        <label class="mk-field"><span class="mk-label"><span>ページの種類</span></span><select id="mk-type" data-mk><option value="website">website（トップ・一覧・ツールなど）</option><option value="article">article（記事・ブログ）</option></select></label>
+        <label class="mk-field"><span class="mk-label"><span>X のカード</span></span><select id="mk-card" data-mk><option value="summary_large_image">大きい画像（summary_large_image）</option><option value="summary">小さい画像（summary）</option></select></label>
+        <label class="mk-field"><span class="mk-label"><span>X のアカウント（なくてもよい）</span></span><input type="text" id="mk-xsite" data-mk placeholder="@account" spellcheck="false"></label>
+        <label class="mk-field"><span class="mk-label"><span>テーマの色（Discord の線など）</span></span><input type="text" id="mk-color" data-mk placeholder="#ff7aa2（なくてもよい）" spellcheck="false"></label>
+        <label class="mk-field" data-art><span class="mk-label"><span>書いた人（記事）</span></span><input type="text" id="mk-author" data-mk placeholder="名前"></label>
+        <label class="mk-field" data-art><span class="mk-label"><span>公開日（記事）</span></span><input type="date" id="mk-date" data-mk></label>
+        <div class="mk-field wide" style="gap:8px">
+          <label class="mk-check"><input type="checkbox" id="mk-basic" data-mk checked>&lt;title&gt;・description・canonical も入れる</label>
+          <label class="mk-check"><input type="checkbox" id="mk-ld" data-mk checked>構造化データ（JSON-LD）も入れる（Google の検索結果で使われます）</label>
+        </div>
+      </div>
+      <div class="mk-bar">
+        <button class="btn btn-primary btn-sm" type="button" id="mk-copy">📋 タグをコピー</button>
+        <button class="btn btn-sm" type="button" id="mk-from" disabled title="先に URL を調べてください">🔍 調べた結果から入れる</button>
+        <button class="btn btn-sm" type="button" id="mk-clear">消す</button>
+      </div>
+      <div class="mk-out">
+        <pre class="mk-code" id="mk-code"></pre>
+        <div class="mk-prev" id="mk-prev"></div>
+      </div>
+      <p class="field-note" style="margin-top:10px">WordPress では、テーマや SEO プラグインが同じタグを出していることがあります。二重にならないように、どちらか片方にしてください。貼ったあとは、上の「調べる」で確かめられます。</p>
+    </details>
 
     <p class="status-line" id="status" hidden></p>
 
@@ -2120,6 +2346,18 @@
       <section class="panel panel-body" style="margin-top:16px">
         <div class="panel-title"><span class="sec-icon">📄</span>ページの情報</div>
         <div class="facts" id="facts"></div>
+      </section>
+
+      <section class="panel panel-body" style="margin-top:16px">
+        <div class="panel-title"><span class="sec-icon">🔀</span>転送と安全のためのヘッダー</div>
+        <div class="facts" id="heads"></div>
+        <div class="mk-bar">
+          <button class="btn btn-sm" type="button" id="redir-go">🔀 http・https と www あり・なしの転送を調べる</button>
+        </div>
+        <p class="status-line" id="redir-status" hidden></p>
+        <ul class="checks" id="redir-checks" hidden></ul>
+        <div class="redir" id="redir"></div>
+        <p class="field-note" style="margin-top:8px">https への統一や www のあり・なし、ヘッダーの足し方は、Apache のサーバー（Xserver など）なら <a href="../htaccess/">.htaccess メーカー</a>で作れます。</p>
       </section>
 
       <section class="panel panel-body" style="margin-top:16px">
@@ -2219,6 +2457,7 @@
       const $ = id => document.getElementById(id);
       // 調べ役（PHP）は donnma.com にだけある。tools.donnma.com（GitHub Pages）からも、そちらを呼ぶ
       const API = location.hostname === 'tools.donnma.com' ? 'https://donnma.com/tool/api/ogp.php' : '../api/ogp.php';
+      const API_REDIR = API.replace('ogp.php', 'redirects.php');
 
       // 「◯◯として」で選んだときに見せるサービス（見え方の名前）
       const SVC = {
@@ -2396,6 +2635,26 @@
         fact('見に行った名乗り', esc(uaName(d.ua)));
         $('facts').innerHTML = f.join('');
 
+        // 安全のためのヘッダー
+        const H = d.headers || {}, https = /^https:/i.test(d.url);
+        const hf = [];
+        const hfact = (lv, k, val) => hf.push(`<div class="fact ${lv}"><b>${k}</b><span>${val}</span></div>`);
+        const csp = H['content-security-policy'] || '';
+        if (https) hfact(H['strict-transport-security'] ? 'ok' : 'warn', 'Strict-Transport-Security（HSTS）', H['strict-transport-security'] ? esc(H['strict-transport-security']) : 'なし：一度来た人のブラウザに「いつも https で開く」と覚えさせるヘッダーです');
+        else hfact('warn', 'https', 'このページは http:// で開かれています。https に転送するのがおすすめです');
+        hfact(/nosniff/i.test(H['x-content-type-options'] || '') ? 'ok' : 'warn', 'X-Content-Type-Options', H['x-content-type-options'] ? esc(H['x-content-type-options']) : 'なし：nosniff を入れると、ファイルの種類の取り違えを防げます');
+        hfact(H['x-frame-options'] || /frame-ancestors/i.test(csp) ? 'ok' : 'info', 'X-Frame-Options', H['x-frame-options'] ? esc(H['x-frame-options']) : /frame-ancestors/i.test(csp) ? 'CSP の frame-ancestors で指定あり' : 'なし：よそのサイトに枠（iframe）で埋め込まれるのを防げます。埋め込んでもらう使い方なら、なしのままで大丈夫です');
+        hfact(H['referrer-policy'] ? 'ok' : 'info', 'Referrer-Policy', H['referrer-policy'] ? esc(H['referrer-policy']) : 'なし（ブラウザの標準 strict-origin-when-cross-origin になります）');
+        hfact(csp ? 'ok' : 'info', 'Content-Security-Policy', csp ? esc(csp.length > 160 ? csp.slice(0, 160) + '…' : csp) : 'なし：入れると強く守れますが、広告や外の部品が動かなくなりやすいので、無理に入れなくても大丈夫です');
+        if (H['permissions-policy']) hfact('ok', 'Permissions-Policy', esc(H['permissions-policy']));
+        if (H['x-powered-by']) hfact('warn', 'X-Powered-By', esc(H['x-powered-by']) + '：PHP などの種類やバージョンが外から見えています。出さない設定にするのがおすすめです');
+        if (H['server']) hfact(/\d/.test(H['server']) ? 'warn' : 'info', 'Server', esc(H['server']) + (/\d/.test(H['server']) ? '：バージョンまで見えています' : ''));
+        if (H['cache-control']) hfact('info', 'Cache-Control', esc(H['cache-control']));
+        $('heads').innerHTML = hf.join('');
+        $('redir').innerHTML = ''; $('redir-checks').hidden = true; $('redir-status').hidden = true;
+        lastResult = d;
+        $('mk-from').disabled = false; $('mk-from').title = '';
+
         // タグ：大事なものは決まった順に、ないものも「なし」で出す。そのあとに、そのほかに見つかったもの
         // [名前, 値, 位置, ないときの重さ（ng / warn / info / opt）, ないとどうなるか]
         const first = k => tag[k] || null;
@@ -2523,6 +2782,153 @@
         if (ogImg && (!v('og:image:width') || !v('og:image:height'))) add('info', 'og:image:width・og:image:height がありません', 'なくても出ますが、あると Facebook などで、初めてシェアしたときから画像が出やすくなります。');
         return out;
       }
+
+      // ---- http・https と www あり・なしの転送
+      let lastResult = null;
+      $('redir-go').addEventListener('click', async () => {
+        if (!lastResult) return;
+        const btn = $('redir-go'), st = $('redir-status');
+        btn.disabled = true; st.hidden = false; st.className = 'status-line';
+        st.innerHTML = '<span class="spin"></span>4 とおりの URL を開いています…';
+        $('redir').innerHTML = ''; $('redir-checks').hidden = true;
+        try {
+          const res = await fetch(API_REDIR + '?' + new URLSearchParams({ url: lastResult.url }), { cache: 'no-store' });
+          let d;
+          try { d = await res.json(); } catch { throw new Error('調べ役から正しい返事がありませんでした（' + res.status + '）'); }
+          if (!d.ok) throw new Error(d.error || '調べられませんでした');
+          st.hidden = true;
+          showRedirects(d);
+        } catch (e) {
+          st.className = 'status-line err';
+          st.textContent = '⚠ ' + (e.message === 'Failed to fetch' ? '調べ役（donnma.com）につながりませんでした' : e.message);
+        } finally { btn.disabled = false; }
+      });
+      function showRedirects(d) {
+        const code = s => `<code>${esc(s)}</code>`;
+        const rows = d.variants.map(v => {
+          const steps = v.steps.map((s, i) => (i ? ' → ' : '') + `<span class="st">${esc(s.status)}</span>${i ? esc(s.url) : ''}`).join('');
+          return `<div class="redir-row"><b>${esc(v.start)}</b><br>${v.error && !v.steps.length ? '❌ ' + esc(v.error) : steps + (v.error ? ' → ❌ ' + esc(v.error) : '')}</div>`;
+        });
+        $('redir').innerHTML = rows.join('');
+        const out = [];
+        const add = (level, title, how = '') => out.push({ level, title, how });
+        const ok = d.variants.filter(v => !v.error && v.steps.length);
+        const last = v => v.steps[v.steps.length - 1];
+        const finals = [...new Set(ok.filter(v => last(v).status < 300).map(v => last(v).url))];
+        const missing = d.variants.filter(v => v.error && !v.steps.length);
+        if (missing.length) add('info', `開けなかった URL があります（${missing.map(v => esc(v.start)).join('・')}）`, 'www. の付いた名前を用意していないなら、そのままで大丈夫です。ただ、www 付きで来た人は開けません。');
+        if (finals.length === 1 && ok.length === d.variants.length - missing.length) add('ok', `どれも ${code(finals[0])} にまとまっています`);
+        else if (finals.length > 1) add('warn', `行き先が ${finals.length} つに分かれています`, `${finals.map(code).join('<br>')}<br>検索エンジンに同じページが別々に数えられることがあります。どれか 1 つに 301 で転送するのがおすすめです。`);
+        const notHttps = ok.filter(v => v.start.startsWith('http:') && last(v).url.startsWith('http:') && last(v).status < 300);
+        if (notHttps.length) add('warn', 'http:// のまま開けるページがあります', `${notHttps.map(v => code(v.start)).join('<br>')}<br>https:// へ 301 で転送するのがおすすめです。`);
+        const temp = ok.filter(v => v.steps.slice(0, -1).some(s => s.status === 302 || s.status === 307));
+        if (temp.length) add('warn', '一時的な転送（302・307）が使われています', 'ずっと変わらない転送なら 301（または 308）にすると、検索エンジンが新しい URL のほうを覚えます。');
+        const many = ok.filter(v => v.steps.length > 2);
+        if (many.length) add('info', '2 回以上転送される URL があります', `${many.map(v => code(v.start)).join('<br>')}<br>1 回で行き先に届くようにすると、少し速くなります（例：http://www. から、いきなり https:// の正しい名前へ）。`);
+        const bad = ok.filter(v => last(v).status >= 400);
+        if (bad.length) add('ng', 'エラーになる URL があります', bad.map(v => `${code(v.start)}：${esc(last(v).status)}`).join('<br>'));
+        const mark = { ng: '❌', warn: '⚠️', info: 'ℹ️', ok: '✅' };
+        $('redir-checks').innerHTML = out.map(c => `<li class="check ${c.level}"><span class="check-mark">${mark[c.level]}</span><span class="check-title">${c.title}</span>${c.how ? `<span class="check-how">${c.how}</span>` : ''}</li>`).join('');
+        $('redir-checks').hidden = !out.length;
+      }
+
+      // ---- タグを作る
+      const MK_KEY = 'donnma-ogp-maker';
+      const mkEls = [...document.querySelectorAll('[data-mk]')];
+      const mkVal = id => { const el = $(id); return el.type === 'checkbox' ? el.checked : el.value.trim(); };
+      try {
+        const saved = JSON.parse(localStorage.getItem(MK_KEY) || '{}');
+        for (const el of mkEls) if (el.id in saved) { if (el.type === 'checkbox') el.checked = !!saved[el.id]; else el.value = String(saved[el.id] ?? ''); }
+      } catch { /* はじめて */ }
+      const attr = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      function makeTags() {
+        const g = {};
+        for (const el of mkEls) g[el.id.slice(3)] = mkVal(el.id);
+        const L = [];
+        const meta = (k, v, name) => { if (v) L.push(`<meta ${name ? 'name' : 'property'}="${k}" content="${attr(v)}">`); };
+        if (g.basic) {
+          if (g.title) L.push(`<title>${attr(g.title)}</title>`);
+          meta('description', g.desc, true);
+          if (g.url) L.push(`<link rel="canonical" href="${attr(g.url)}">`);
+        }
+        meta('og:title', g.title); meta('og:description', g.desc); meta('og:type', g.type); meta('og:url', g.url);
+        meta('og:site_name', g.site); meta('og:locale', 'ja_JP');
+        meta('og:image', g.img);
+        if (g.img) { meta('og:image:width', g.w); meta('og:image:height', g.h); meta('og:image:alt', g.alt); }
+        meta('twitter:card', g.card, true);
+        if (g.xsite) meta('twitter:site', g.xsite.startsWith('@') ? g.xsite : '@' + g.xsite, true);
+        if (g.img && g.alt) meta('twitter:image:alt', g.alt, true);
+        if (/^#[0-9a-f]{3,8}$/i.test(g.color)) meta('theme-color', g.color, true);
+        if (g.ld && (g.title || g.url)) {
+          const ld = g.type === 'article'
+            ? { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: g.title || undefined, description: g.desc || undefined, image: g.img ? [g.img] : undefined,
+                datePublished: g.date || undefined, author: g.author ? { '@type': 'Person', name: g.author } : undefined,
+                publisher: g.site ? { '@type': 'Organization', name: g.site } : undefined, mainEntityOfPage: g.url || undefined }
+            : { '@context': 'https://schema.org', '@type': 'WebSite', name: g.site || g.title || undefined, url: g.url || undefined, description: g.desc || undefined };
+          L.push('<script type="application/ld+json">\n' + JSON.stringify(ld, null, 2).replace(/<\//g, '<\\/') + '\n</' + 'script>');
+        }
+        return { g, code: L.join('\n') };
+      }
+      const lenOf = s => [...s].reduce((n, c) => n + (/[\x20-\x7e]/.test(c) ? 0.5 : 1), 0);
+      function renderMaker() {
+        const { g, code } = makeTags();
+        $('mk-code').textContent = code || '（上の欄に入れると、ここにタグが出ます）';
+        document.querySelectorAll('[data-art]').forEach(el => { el.hidden = g.type !== 'article'; });
+        const tl = Math.ceil(lenOf(g.title)), dl = Math.ceil(lenOf(g.desc));
+        $('mk-title-len').textContent = g.title ? `全角 ${tl} 字くらい（目安 30 字まで）` : '';
+        $('mk-title-len').classList.toggle('over', tl > 32);
+        $('mk-desc-len').textContent = g.desc ? `全角 ${dl} 字くらい（目安 50〜120 字）` : '';
+        $('mk-desc-len').classList.toggle('over', dl > 120);
+        const dom = domainOf(g.url || '') || 'example.com';
+        const im = g.img ? `<img src="${esc(g.img)}" alt="" referrerpolicy="no-referrer">` : '<div class="sns-noimg">画像なし</div>';
+        const x = g.card === 'summary' || !g.img
+          ? `<div class="sns-xs"><div class="sns-pic" style="aspect-ratio:1/1">${im}</div><div class="sns-xs-body"><div class="sns-small">${esc(dom)}</div><div class="t clamp2">${esc(g.title)}</div></div></div>`
+          : `<div class="sns-x"><div class="sns-pic" style="aspect-ratio:1.91/1">${im}</div><span class="sns-x-dom">${esc(g.title)}</span></div><div class="sns-small">${esc(dom)} から</div>`;
+        const dc = `<div class="sns-dc" style="border-left-color:${esc(/^#[0-9a-f]{3,8}$/i.test(g.color) ? g.color : '#1e1f22')}"><div class="sns-dc-site">${esc(g.site)}</div><div class="sns-dc-title">${esc(g.title)}</div>${g.desc ? `<div class="sns-dc-desc clamp2" style="-webkit-line-clamp:3">${esc(g.desc)}</div>` : ''}${g.img ? `<img class="sns-dc-img" src="${esc(g.img)}" alt="" referrerpolicy="no-referrer">` : ''}</div>`;
+        $('mk-prev').innerHTML = `<section><div class="sns-label"><b>X</b><span>見え方の目安</span></div><div class="sns-tile sns-light">${x}</div></section>`
+          + `<section><div class="sns-label"><b>Discord</b><span>見え方の目安</span></div><div class="sns-tile sns-discord">${dc}</div></section>`;
+        const save = {};
+        for (const el of mkEls) save[el.id] = mkVal(el.id);
+        try { localStorage.setItem(MK_KEY, JSON.stringify(save)); } catch { /* 入らなくてもよい */ }
+      }
+      mkEls.forEach(el => el.addEventListener(el.type === 'checkbox' || el.tagName === 'SELECT' ? 'change' : 'input', renderMaker));
+      $('mk-copy').addEventListener('click', async () => {
+        const { code } = makeTags();
+        if (!code) { toast('先に欄に入れてください'); return; }
+        try { await navigator.clipboard.writeText(code); toast('タグをコピーしました'); } catch { toast('コピーできませんでした'); }
+      });
+      $('mk-clear').addEventListener('click', () => {
+        for (const el of mkEls) { if (el.type === 'checkbox') el.checked = true; else if (el.tagName === 'SELECT') el.selectedIndex = 0; else el.value = ''; }
+        renderMaker();
+      });
+      $('mk-from').addEventListener('click', () => {
+        const d = lastResult;
+        if (!d) return;
+        const tag = {};
+        for (const m of d.metas) if (!(m.key in tag)) tag[m.key] = m.value;
+        const img = tag['og:image'] || tag['twitter:image'] || '';
+        const info = d.images.find(i => i.raw === img) || {};
+        const set = (id, v) => { $(id).value = v == null ? '' : String(v); };
+        set('mk-url', tag['og:url'] || d.canonical || d.url);
+        set('mk-title', tag['og:title'] || d.title || '');
+        set('mk-desc', tag['og:description'] || tag['description'] || '');
+        set('mk-img', info.url || img);
+        set('mk-alt', tag['og:image:alt'] || tag['twitter:image:alt'] || '');
+        set('mk-w', tag['og:image:width'] || info.width || '');
+        set('mk-h', tag['og:image:height'] || info.height || '');
+        set('mk-site', tag['og:site_name'] || '');
+        $('mk-type').value = tag['og:type'] === 'article' ? 'article' : 'website';
+        $('mk-card').value = (tag['twitter:card'] || '').toLowerCase() === 'summary' ? 'summary' : 'summary_large_image';
+        set('mk-xsite', tag['twitter:site'] || '');
+        set('mk-color', tag['theme-color'] || '');
+        set('mk-author', tag['author'] || tag['article:author'] || '');
+        set('mk-date', String(tag['article:published_time'] || '').slice(0, 10));
+        $('maker').open = true;
+        renderMaker();
+        $('maker').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        toast('調べた結果を入れました');
+      });
+      renderMaker();
 
       // URL に ?url= が付いていたら、すぐ調べる
       const q = new URLSearchParams(location.search);
