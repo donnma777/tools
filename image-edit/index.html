@@ -1693,6 +1693,30 @@
       gap: 2px;
     }
 
+    .hist-list span {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hist-list .hist-del {
+      margin-left: auto;
+      padding: 0 6px;
+      font: inherit;
+      font-size: 11px;
+      line-height: 18px;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .hist-list .hist-del:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
     .hist-list span.undone {
       opacity: 0.4;
       text-decoration: line-through;
@@ -2180,7 +2204,7 @@
           <li>「<b>🎨 色</b>」で、背景を押すと背景の色を変えたり透明にしたりできます。「シルエット」では、背景を押すと、それ以外（人やキャラなど）が 1 色になります。背景が透明な画像は、ボタン 1 つでシルエットにできます。写真のように背景が入り組んでいるときは、先に「背景透過ツール」で透明にしてからがきれいです。「✂ 背景透過ツールで背景を消す →」を押すと、今の画像を新しいタブの背景透過ツールで開けます。透明にしたら、背景透過ツールの「🎨 かんたん画像編集で続ける →」で戻ってこられます。</li>
           <li>保存の欄の「<b>🧩 エモート・スタンプの大きさで書き出す</b>」で、Twitch エモート（112・56・28px）・サブスクバッジ（72・36・18px）・Discord 絵文字（128px）・Discord スタンプ（320px）・YouTube メンバー絵文字（480px）・Slack 絵文字（128px）・好きな大きさを、正方形の PNG でまとめて書き出せます。いくつも選ぶと ZIP になります。</li>
           <li>「<b>⭐ スタンプ・画像</b>」の「顔かくし」で、絵文字・目線の帯・丸を押すと顔に乗せられます。置いたあと画像の上を押すと、同じスタンプをそこにもう 1 つ置けます。「吹き出し」は文字を入れて形を選ぶだけ（置いたあとも文字・色を変えられます）。「飾り」はキラキラ・ハート・汗・怒り・集中線など。「マイ」に自分のアバターやロゴを入れておくと、次からワンタッチで貼れます（このブラウザの中にだけ置きます）。</li>
-          <li>「<b>🖼 画像</b>」で、ロゴ・透かし・アイコン・切り抜いたキャラなどを上に重ねられます。「重ねる画像を選ぶ」か、この道具のまま画像を落とす・貼り付ける（Ctrl+V）と入ります。中をドラッグで動かし、四隅で大きさ、上の丸で回します（Shift で 15° ずつ）。濃さを下げると透かしに。Enter で決めます。決めたすぐあとなら、もう一度つかんで動かせます。ほかの道具のときに画像を落とす・貼り付けると、「上に重ねる」か「新しく開く」かを選べます。</li>
+          <li>「<b>🖼 画像</b>」で、ロゴ・透かし・アイコン・切り抜いたキャラなどを上に重ねられます。「重ねる画像を選ぶ」か、この道具のまま画像を落とす・貼り付ける（Ctrl+V）と入ります。中をドラッグで動かし、四隅で大きさ、上の丸で回します（Shift で 15° ずつ）。濃さを下げると透かしに。Enter で決めます。決めたあとでも、押すとつかみ直して動かしたり、「🗑 削除」（Delete キー）で消したりできます。「🕘 したこと」の × で、モザイクなども 1 つだけ消せます（切り抜き・回転などは消せません）。ほかの道具のときに画像を落とす・貼り付けると、「上に重ねる」か「新しく開く」かを選べます。</li>
           <li>キーボード：M モザイク・B ぼかし・F 塗りつぶし・C 切り抜き・T 文字・S 図形・P ペン・K 色・R 回転・大きさ・L 画像を重ねる。Enter で切り抜き・文字・重ねる画像を決める、Esc でやめる。</li>
           <li>とても大きな画像（長い辺 8000px より大きい）は、開くときに 8000px まで小さくします。</li>
           <li>アニメーションする GIF は、1 枚目だけを編集します。</li>
@@ -2618,8 +2642,10 @@
       const OP_NAME = { mosaic: 'モザイク', blur: 'ぼかし', fill: '塗りつぶし', text: '文字', shape: '図形', pen: 'ペン', bgcolor: '背景の色', sil: 'シルエット', crop: '切り抜き', rot: '回転', flip: '反転', resize: '大きさ', layer: 'スタンプ・画像' };
 
       // ── したことを足す・戻す ──
+      // 形が変わること（切り抜き・回転・反転・大きさ）。これより前のものを動かすと場所がずれる
+      const GEOM = new Set(['crop', 'rot', 'flip', 'resize']);
       function push(op) {
-        E.ops.push(op); E.redo = [];
+        E.ops.push(op); E.redo = []; E.deleted = null;
         E.cur = applyOp(E.cur, op);
         afterChange();
       }
@@ -2628,8 +2654,51 @@
         for (const op of E.ops) c = applyOp(c, op);
         E.cur = c;
       }
-      function undo() { if (!E.ops.length) return; cancelPend(); E.redo.push(E.ops.pop()); rebuild(); afterChange(); }
-      function redo() { if (!E.redo.length) return; cancelPend(); const op = E.redo.pop(); E.ops.push(op); E.cur = applyOp(E.cur, op); afterChange(); }
+      function undo() {
+        cancelPend();
+        // 直前に消したものがあれば、それを戻す
+        if (E.deleted) { const d = E.deleted; E.deleted = null; E.ops.splice(d.idx, 0, d.op); rebuild(); afterChange(); toast(`${OP_NAME[d.op.t] || d.op.t}を戻しました`); return; }
+        if (!E.ops.length) return;
+        E.redo.push(E.ops.pop()); rebuild(); afterChange();
+      }
+      // したことを 1 つ消す（形が変わるものは消さない。あとのものの場所がずれるので）。「戻す」で戻せる
+      function removeOp(i) {
+        const op = E.ops[i];
+        if (!op || GEOM.has(op.t)) return;
+        cancelPend();
+        E.ops.splice(i, 1); E.redo = []; E.deleted = { op, idx: i };
+        rebuild(); afterChange();
+        toast(`${OP_NAME[op.t] || op.t}を消しました（↶ 戻すで戻せます）`);
+      }
+      // 重ねた画像・スタンプのうち、押したところにあるもの（上から。あとに形が変わることをしたものは除く）
+      function layerAt(p) {
+        for (let i = E.ops.length - 1; i >= 0; i--) {
+          const op = E.ops[i];
+          if (GEOM.has(op.t)) return -1;
+          // 集中線は画像いっぱいなので、押してもつかまない（消すときは「したこと」の × で）
+          if (op.t === 'layer' && !(op.stamp && op.stamp.id === 'focus') && layerHit(p, op)) return i;
+        }
+        return -1;
+      }
+      // 置き途中の重ねる画像を決める（つかみ直したものは、元の順番に戻す）
+      function commitLayer(p) {
+        const { regrab, regrabIdx, ...op } = p;
+        E.pend = null;
+        if (regrab && regrabIdx != null && regrabIdx < E.ops.length) { E.ops.splice(regrabIdx, 0, op); E.redo = []; E.deleted = null; rebuild(); afterChange(); }
+        else push(op);
+      }
+      // 置き途中の重ねる画像を消す
+      function deletePend() {
+        const p = E.pend;
+        if (!p || p.t !== 'layer') return;
+        E.pend = null;
+        // つかみ直したものなら、「戻す」で戻せるように覚えておく
+        if (p.regrab) E.deleted = { op: p.regrab, idx: Math.min(p.regrabIdx ?? E.ops.length, E.ops.length) };
+        lastStamp = null;
+        drawOv(); buildOpt(); afterChange();
+        toast(p.regrab ? '消しました（↶ 戻すで戻せます）' : '消しました');
+      }
+      function redo() { if (!E.redo.length) return; cancelPend(); E.deleted = null; const op = E.redo.pop(); E.ops.push(op); E.cur = applyOp(E.cur, op); afterChange(); }
       function afterChange() {
         if (E.cur) {
           const sizeChanged = work.width !== W() || work.height !== H();
@@ -2637,11 +2706,11 @@
           work.getContext('2d').drawImage(E.cur, 0, 0);
           if (sizeChanged) layout(); else drawOv();
         }
-        $('undo').disabled = !E.ops.length;
+        $('undo').disabled = !E.ops.length && !E.deleted;
         $('redo').disabled = !E.redo.length;
         $('info').textContent = `${W()} × ${H()}`;
         $('hist-n').textContent = E.ops.length;
-        $('hist-list').innerHTML = [...E.ops.map(o => `<span>${OP_NAME[o.t] || o.t}${o.t === 'text' ? '：' + esc(String(o.text).split('\n')[0].slice(0, 12)) : ''}</span>`), ...E.redo.slice().reverse().map(o => `<span class="undone">${OP_NAME[o.t] || o.t}</span>`)].join('');
+        $('hist-list').innerHTML = [...E.ops.map((o, i) => `<span>${OP_NAME[o.t] || o.t}${o.t === 'text' ? '：' + esc(String(o.text).split('\n')[0].slice(0, 12)) : ''}${GEOM.has(o.t) ? '' : `<button type="button" class="hist-del" data-del="${i}" title="これだけ消す" aria-label="${esc(OP_NAME[o.t] || o.t)}を消す">×</button>`}</span>`), ...E.redo.slice().reverse().map(o => `<span class="undone">${OP_NAME[o.t] || o.t}</span>`)].join('');
         if (O.tool === 'turn' || O.tool === 'crop') buildOpt();
       }
 
@@ -2672,7 +2741,7 @@
         const img = await loadCanvas(file);
         if (!img) { toast('画像を読み込めませんでした'); return; }
         // 置いている途中の画像があれば、先に重ねておく
-        if (E.pend && E.pend.t === 'layer') { const { regrab, ...op } = E.pend; E.pend = null; push(op); }
+        if (E.pend && E.pend.t === 'layer') commitLayer(E.pend);
         else if (E.pend) E.pend = null;
         if (O.tool !== 'layer') { O.tool = 'layer'; saveOpt(); }
         // 下の画像の半分くらいに収めて、まん中に
@@ -2707,7 +2776,7 @@
         return [img.width * k, img.height * k];
       }
       function commitLayerPend() {
-        if (E.pend && E.pend.t === 'layer') { const { regrab, ...op } = E.pend; E.pend = null; push(op); }
+        if (E.pend && E.pend.t === 'layer') commitLayer(E.pend);
         else if (E.pend) E.pend = null;
       }
       // スタンプを置く。at があればそこに（前と同じ大きさ・傾きで）
@@ -3032,11 +3101,16 @@
           E.drag = { kind: 'pen', op: { t: 'pen', pts: [p], color: o.color, w: Math.max(1, px(o.w)), hl: o.hl, a: o.alpha / 100 } };
         } else if (tool === 'layer') {
           let l = E.pend && E.pend.t === 'layer' ? E.pend : null;
-          // 決めたすぐあとの重ねた画像は、押すともう一度つかめる（戻してから置き直す）
-          const last = E.ops[E.ops.length - 1];
-          if (!l && last && last.t === 'layer' && layerHit(p, last)) {
-            E.ops.pop(); E.redo = []; rebuild(); afterChange();
-            l = E.pend = { ...last, regrab: last }; O.layer.alpha = Math.round(l.a * 100); O.layer.rot = Math.round(l.rot); buildOpt();
+          // 決めたあとの重ねた画像・スタンプは、押すともう一度つかめる（いったん外して、決めたら元の順番に戻す）
+          if (!l || !layerHit(p, l)) {
+            const i = layerAt(p);
+            if (i >= 0) {
+              if (l) commitLayer(l);
+              const j = layerAt(p);   // 決めたぶんで番号が変わることがあるので、もう一度
+              const op = E.ops[j];
+              E.ops.splice(j, 1); E.redo = []; E.deleted = null; rebuild(); afterChange();
+              l = E.pend = { ...op, regrab: op, regrabIdx: j }; O.layer.alpha = Math.round(l.a * 100); O.layer.rot = Math.round(l.rot); buildOpt();
+            }
           }
           const onImg = p[0] >= 0 && p[1] >= 0 && p[0] <= W() && p[1] <= H();
           const hit = l ? layerHit(p, l) : '';
@@ -3063,8 +3137,10 @@
         const p = toImg(e), d = E.drag;
         hover = p;
         if (O.tool === 'layer') {
-          const last = E.ops[E.ops.length - 1], l = E.pend && E.pend.t === 'layer' ? E.pend : (last && last.t === 'layer' ? last : null);
-          ov.style.cursor = LAYER_CURSOR[d ? d.kind.slice(6) : (l ? layerHit(p, l) : '')] || '';
+          const pl = E.pend && E.pend.t === 'layer' ? E.pend : null;
+          let c = d ? d.kind.slice(6) : (pl ? layerHit(p, pl) : '');
+          if (!d && !c && layerAt(p) >= 0) c = 'move';
+          ov.style.cursor = LAYER_CURSOR[c] || '';
         }
         else ov.style.cursor = '';
         if (!d) { drawOv(); return; }
@@ -3153,9 +3229,7 @@
           buildOpt();
         } else if (p.t === 'layer') {
           if (p.stamp && p.stamp.cat === 'bubble') { await stampFontReady(); if (E.pend !== p) return; regenStamp(); }
-          E.pend = null;
-          const { regrab, ...op } = p;
-          push(op);
+          commitLayer(p);
           buildOpt();
         }
       }
@@ -3164,7 +3238,7 @@
         const p = E.pend;
         E.pend = null;
         // つかみ直した画像は、やめたら元の場所に戻す
-        if (p.t === 'layer' && p.regrab) { const op = p.regrab; E.ops.push(op); E.cur = applyOp(E.cur, op); afterChange(); }
+        if (p.t === 'layer' && p.regrab) { E.ops.splice(Math.min(p.regrabIdx ?? E.ops.length, E.ops.length), 0, p.regrab); rebuild(); afterChange(); }
         drawOv(); buildOpt();
       }
 
@@ -3184,7 +3258,7 @@
         pen: 'なぞって描きます。',
         color: '',
         turn: '左の「回転・反転」「大きさを変える」を使います。',
-        layer: 'スタンプ・画像は、中をドラッグで動かす・四隅で大きさ・上の丸で回す（Shift で 15° ずつ）。Enter で決めます。決めたすぐあとなら、もう一度つかんで動かせます。',
+        layer: 'スタンプ・画像は、中をドラッグで動かす・四隅で大きさ・上の丸で回す（Shift で 15° ずつ）。Enter で決めます。決めたあとでも押すとつかみ直せます。Delete で消します。',
       };
       function buildOpt() {
         const t = O.tool, o = O[t];
@@ -3284,7 +3358,8 @@
           h += range('alpha', '濃さ', 5, 100);
           h += range('rot', '傾き', -180, 180);
           h += `<div class="btn-row"><button class="btn btn-sm" type="button" data-act="layer-flip" ${has ? '' : 'disabled'}>⇆ 左右反転</button><button class="btn btn-sm" type="button" data-act="layer-center" ${has ? '' : 'disabled'}>まん中へ</button><button class="btn btn-sm" type="button" data-act="layer-fit" ${has ? '' : 'disabled'}>全体に合わせる</button><button class="btn btn-sm" type="button" data-act="layer-orig" ${has ? '' : 'disabled'}>元の大きさ</button></div>`;
-          h += `<div class="btn-row"><button class="btn btn-primary" type="button" data-act="commit" ${has ? '' : 'disabled'}>🖼 重ねる</button><button class="btn" type="button" data-act="cancel" ${has ? '' : 'disabled'}>やめる</button></div>`;
+          h += `<div class="btn-row"><button class="btn btn-primary" type="button" data-act="commit" ${has ? '' : 'disabled'}>🖼 重ねる</button><button class="btn" type="button" data-act="cancel" ${has ? '' : 'disabled'}>やめる</button><button class="btn" type="button" data-act="layer-del" ${has ? '' : 'disabled'} title="この画像・スタンプを消します（Delete）">🗑 削除</button></div>`;
+          h += `<p class="field-note">決めたあとでも、画像の上のスタンプ・画像を押すとつかみ直せます（動かす・消す）。「🕘 したこと」の × でも消せます。</p>`;
         } else if (t === 'turn') {
           h += `<div class="btn-row"><button class="btn" type="button" data-act="rot-l" title="左に 90°">⟲ 左に 90°</button><button class="btn" type="button" data-act="rot-r" title="右に 90°">⟳ 右に 90°</button></div>`;
           h += `<div class="btn-row"><button class="btn" type="button" data-act="flip-h">⇆ 左右反転</button><button class="btn" type="button" data-act="flip-v">⇅ 上下反転</button></div>`;
@@ -3392,6 +3467,7 @@
         const act = a.dataset.act;
         if (act === 'commit') commitPend();
         else if (act === 'layer-pick') $('layer-file').click();
+        else if (act === 'layer-del') deletePend();
         else if (act === 'my-add') $('stamp-file').click();
         else if (act === 'my-save' && E.pend && E.pend.t === 'layer') {
           const l = E.pend;
@@ -3439,7 +3515,7 @@
       function setTool(t) {
         if (O.tool === t) return;
         // 置いた画像は、道具を変えたら重ねたことにする（消えないように）
-        if (E.pend && E.pend.t === 'layer') { const { regrab, ...op } = E.pend; E.pend = null; push(op); }
+        if (E.pend && E.pend.t === 'layer') commitLayer(E.pend);
         if (E.pend) { E.pend = null; }
         O.tool = t; saveOpt(); buildOpt(); drawOv();
       }
@@ -3569,6 +3645,7 @@
       paintEmo();
 
       $('undo').addEventListener('click', undo);
+      $('hist-list').addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (b) removeOp(+b.dataset.del); });
       $('redo').addEventListener('click', redo);
       addEventListener('keydown', e => {
         const a = document.activeElement;
@@ -3584,6 +3661,7 @@
         if (typing || e.altKey) return;
         if (e.key === 'Enter' && E.pend) { e.preventDefault(); commitPend(); return; }
         if (e.key === 'Escape' && E.pend) { e.preventDefault(); cancelPend(); return; }
+        if ((e.key === 'Delete' || e.key === 'Backspace') && E.pend && E.pend.t === 'layer') { e.preventDefault(); deletePend(); return; }
         const map = { m: 'mosaic', b: 'blur', f: 'fill', c: 'crop', t: 'text', s: 'shape', p: 'pen', k: 'color', r: 'turn', l: 'layer' };
         const t = map[e.key.toLowerCase()];
         if (t && !e.shiftKey) { setTool(t); e.preventDefault(); }
