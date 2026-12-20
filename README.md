@@ -39,17 +39,17 @@
 | 背景透過ツール | [bg-remove/](bg-remove/README.md) | 画像の背景を色で抜いて透明にする |
 | かんたん画像編集 | [image-edit/](image-edit/README.md) | モザイク・ぼかし・塗りつぶし・切り抜き（丸・角丸・ハート）・回転・大きさ・枠・並べる・明るさ・色・虫眼鏡・スポットライト・文字・図形・ペン・消しゴム・スタンプ（顔かくし・吹き出し・飾り・マイスタンプ）・画像を重ねる・背景の色・シルエット、エモート・スタンプの大きさで書き出し（送信しない） |
 | GIFアニメメーカー | [gif/](gif/README.md) | 画像を並べたり動画から切り出したりして GIF アニメを作る。Discord 絵文字・Twitch エモートなどの大きさ・容量に自動で合わせる（自前の GIF 書き出し `gif/gif-enc.js`。送信しない） |
-| QRコードメーカー | [qr/](qr/README.md) | URL・Wi-Fi・連絡先などのQRコードを、形・色・ロゴを変えて作る（期限なし）。画像からの読み取りも |
 | 名刺メーカー | [meishi/](meishi/README.md) | 名前・SNS・QRコードの名刺を作り、A4・10面 PDF や印刷所向けの PDF・PNG で保存（`qr/qr-core.js` を使う） |
 | PSD レイヤー書き出し | [psd/](psd/README.md) | PSD を開いて、レイヤーの表示を切り替えたり、レイヤー・フォルダを PNG／ZIP で書き出したりする（ag-psd を使う） |
-| 画像の圧縮・変換 | [image-compress/](image-compress/README.md) | 画像を軽く・JPEG/PNG/WebP に変換する（まとめて・○KB 以下・見比べ・ZIP。送信しない） |
 | カラーパレットメーカー | [palette/](palette/README.md) | 画像から色を取り出す・配色を作る・濃淡・コントラスト・色の見え方・CSS／PNG／共有 URL で書き出す |
 | ファビコンメーカー | [favicon/](favicon/README.md) | 画像・文字・絵文字から favicon.ico・スマホのアイコン・site.webmanifest・head のコードをまとめて作る（送信しない） |
+| 画像の圧縮・変換 | [image-compress/](image-compress/README.md) | 画像を軽く・JPEG/PNG/WebP に変換する（まとめて・○KB 以下・見比べ・ZIP。送信しない） |
 | OGPチェッカー | [ogp-checker/](ogp-checker/README.md) | URL を入れて、SNS に貼ったときの見え方と OGP の問題を調べる（調べ役は `api/ogp.php`） |
 | robots.txt チェッカー | [robots-checker/](robots-checker/README.md) | Google・AI・X・AdSense などがページを読めるかを robots.txt から判定（調べ役は `api/robots.php`） |
 | マークダウンメーカー | [markdown/](markdown/README.md) | Markdown を書きながら見た目を確かめる。ボタンで入力・表づくり・貼り付けて変換・.md／HTML で保存（marked・DOMPurify・Turndown を使う） |
 | テキスト比較（diff） | [diff/](diff/README.md) | 2つの文章の違いを行と文字で色分け（並べて・まとめて、空白・全角半角・大文字小文字・空の行を無視、差分のコピー） |
 | フォルダツリーメーカー | [tree/](tree/README.md) | 字下げの一覧やフォルダから `├──` のツリーを作る（線の形8種・並べ方・コメントそろえ・.gitignore に従う読み込み・Markdown 用コピー・PNG） |
+| QRコードメーカー | [qr/](qr/README.md) | URL・Wi-Fi・連絡先などのQRコードを、形・色・ロゴを変えて作る（期限なし）。画像からの読み取りも |
 | 鼻歌 MIDI 変換 | [hum-midi/](hum-midi/README.md) | マイクの鼻歌・楽器や音声ファイルから音の高さを読み取って MIDI（.mid）にする（メトロノーム録音・ピアノロールで手直し・クオンタイズ・スケール補正・複数トラックと音色・ドラム（口ドラムの読み取り）・キーボード／MIDI キーボード／文字で入力・.mid の読み込み・コード伴奏・ハモリ・歌詞と合成の歌声・楽譜（MusicXML）・.wav 保存） |
 | 履歴書メーカー | [rirekisho/](rirekisho/README.md) | 履歴書（厚労省・転職用・アルバイト用・学生用・JIS 風）・職務経歴書・エンジニアのスキルシート（A4 縦・横）を作り、PDF・Excel で保存（スプレッドシートにも貼れる）。AI に貼るプロンプトと答えの反映・記録（CSV）・見本・証明写真（L判に並べて印刷）つき |
 | 共通の部品 | [common/](common/README.md) | ページ内の確認・お知らせ（`ask.js`） |
