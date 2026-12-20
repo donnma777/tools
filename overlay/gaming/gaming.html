@@ -5821,6 +5821,18 @@
             } catch (err) { /* ページ権限が足りないときは、開始・停止の知らせだけで数える */ }
         }
         swRefreshAll();
+
+        // ファイルを落とす場所でないところに落としても、ブラウザがそのファイルを開いて画面が消えないように。
+        // 落とし場所（画像の枠など）が先に受け取れるよう、読み込みが終わってから（各テーマの後に）つける。受け取られなかったときだけ「落とせない」にする
+        {
+            const hasFiles = e => [...((e.dataTransfer && e.dataTransfer.types) || [])].includes('Files');
+            const free = e => hasFiles(e) && !e.defaultPrevented && !(e.target && e.target.closest && e.target.closest('input[type=file]'));
+            const guard = () => {
+                addEventListener('dragover', e => { if (free(e)) { e.preventDefault(); e.dataTransfer.dropEffect = 'none'; } });
+                addEventListener('drop', e => { if (free(e)) e.preventDefault(); });
+            };
+            if (document.readyState === 'complete') guard(); else addEventListener('load', guard);
+        }
         // shared-js:end
 
         const _skipLoad = localStorage.getItem('_skip_gamingOverlayConfig') === '1';

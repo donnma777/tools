@@ -7,7 +7,7 @@
   <title>履歴書メーカー | どんまうんど-Tools</title>
   <link rel="icon" href="../favicon.ico">
   <meta name="description"
-    content="入力するだけで履歴書・職務経歴書・スキルシートを作れる無料ツール。履歴書は厚生労働省の様式例・転職用・アルバイト・パート用・学生用・JIS 風の5つ、職務経歴書とスキルシート（イニシャル表示・案件ごとの技術と工程）はページが中身に合わせて増えます。ChatGPT などに貼るプロンプトで文章を整えて、答えを貼るだけで反映。PDF・Excel で保存、スプレッドシートにも貼れて、入力した内容はどこにも送信しません。">
+    content="入力するだけで履歴書・職務経歴書・スキルシートを作れる無料ツール。履歴書は厚生労働省の様式例・転職用・アルバイト・パート用・学生用・JIS 風の5つ、職務経歴書とスキルシート（イニシャル表示・案件ごとの技術と工程）はページが中身に合わせて増えます。ChatGPT などに貼るプロンプトで文章を整えて、答えを貼るだけで反映。PDF・Excel で保存、スプレッドシートにも貼れて、写真は証明写真として L判に並べて印刷できます。入力した内容はどこにも送信しません。">
   <link rel="canonical" href="https://donnma.com/tool/rirekisho/">
   <meta property="og:title" content="履歴書メーカー | どんまうんど-Tools">
   <meta property="og:description" content="履歴書（5つの様式）・職務経歴書・エンジニアのスキルシートを入力だけで作れる無料ツール。AI に貼るプロンプトつき。PDF・Excel で保存、入力内容は送信しません。">
@@ -1927,6 +1927,16 @@
       box-shadow: 0 0 0 1px var(--border-strong);
     }
 
+    .id-sheet {
+      display: block;
+      width: 100%;
+      height: auto;
+      margin: 8px 0;
+      background: #fff;
+      border-radius: 4px;
+      box-shadow: 0 0 0 1px var(--border-strong);
+    }
+
     .photo-edit.dragging {
       cursor: grabbing;
     }
@@ -2084,7 +2094,7 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3" /><circle cx="6" cy="18" r="3" /><line x1="20" y1="4" x2="8.12" y2="15.88" /><line x1="14.47" y1="14.48" x2="20" y2="20" /><line x1="8.12" y1="8.12" x2="12" y2="12" /></svg>
               <span><b>背景透過ツール</b><small>イラスト・写真・商品画像</small></span>
             </a>
-            <a class="toolmenu-item" href="../image-edit/" data-q="かんたん画像編集 モザイク・切り抜き・エモート 画像づくり スクリーンショットや写真に、モザイク・ぼかし・塗りつぶしをかけたり、切り抜き（丸・ハートも）・回転・大きさ・明るさ・白黒・文字・矢印・虫眼鏡・スタンプ（顔かくし・吹き出しなど）・ロゴなどの画像を入れたりできます。Twitch エモート・Discord 絵文字などの大きさでまとめて書き出すことも。貼り付けてすぐ編集、そのままコピーして X や Discord に貼れます。画像はどこにも送信しません。">
+            <a class="toolmenu-item" href="../image-edit/" data-q="かんたん画像編集 モザイク・切り抜き・エモート 画像づくり スクリーンショットや写真に、モザイク・ぼかし・塗りつぶしをかけたり、切り抜き（丸・ハートも）・回転・大きさ・枠・並べる・明るさ・白黒・文字・矢印・虫眼鏡・スタンプ（顔かくし・吹き出しなど）・ロゴなどの画像を入れたりできます。Twitch エモート・Discord 絵文字などの大きさでまとめて書き出すことも。貼り付けてすぐ編集、そのままコピーして X や Discord に貼れます。画像はどこにも送信しません。">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M7 7h3v3H7zM10 10h3v3h-3zM7 13h3v3H7z" /><path d="M15 14l4 4M19 14l-4 4" /></svg>
               <span><b>かんたん画像編集</b><small>モザイク・切り抜き・エモート</small></span>
             </a>
@@ -2133,7 +2143,7 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="17" cy="16" r="3" /></svg>
               <span><b>鼻歌 MIDI 変換</b><small>DAW・作曲・メロディの打ち込み</small></span>
             </a>
-            <a class="toolmenu-item on" href="../rirekisho/" data-q="履歴書メーカー 履歴書・職務経歴書・スキルシート 便利ツール 入力するだけで履歴書・職務経歴書・エンジニアのスキルシートを作れます。履歴書は厚生労働省の様式・転職用・アルバイト用・学生用・JIS 風の5つから。スキルシートはイニシャル表示・案件ごとの技術と工程つきで、出す項目や名前も選べます。AI に頼むプロンプトを作れて、答えを貼るだけで反映。PDF・Excel で保存、スプレッドシートにも貼れます。入力した内容はどこにも送信しません。" aria-current="page">
+            <a class="toolmenu-item on" href="../rirekisho/" data-q="履歴書メーカー 履歴書・職務経歴書・スキルシート 便利ツール 入力するだけで履歴書・職務経歴書・エンジニアのスキルシートを作れます。履歴書は厚生労働省の様式・転職用・アルバイト用・学生用・JIS 風の5つから。スキルシートはイニシャル表示・案件ごとの技術と工程つきで、出す項目や名前も選べます。AI に頼むプロンプトを作れて、答えを貼るだけで反映。PDF・Excel で保存、スプレッドシートにも貼れます。写真は証明写真の大きさで L判に並べて印刷用にも。入力した内容はどこにも送信しません。" aria-current="page">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2" /><rect x="13" y="5" width="4" height="5" rx=".5" /><path d="M7 6h4M7 9h4M7 13h10M7 16h10M7 19h6" /></svg>
               <span><b>履歴書メーカー</b><small>履歴書・職務経歴書・スキルシート</small></span>
             </a>
@@ -2505,6 +2515,35 @@
             </div>
           </div>
           <input type="file" id="photo-file" accept="image/*" hidden>
+          <details class="quick" id="idphoto">
+            <summary>🪪 証明写真として印刷する（L判に並べる）</summary>
+            <div class="quick-body">
+              <p class="field-note">上で合わせた写真を、証明写真の大きさで L判などに並べた画像にします。コンビニや写真店のプリントで印刷して、線に沿って切ってください。</p>
+              <div class="field">
+                <span class="field-label"><span>大きさ（横×縦）</span></span>
+                <div class="seg" data-seg="idSize">
+                  <button type="button" data-v="30x40">30×40</button>
+                  <button type="button" data-v="24x30">24×30</button>
+                  <button type="button" data-v="35x45">35×45</button>
+                  <button type="button" data-v="25x30">25×30</button>
+                </div>
+                <span class="field-note">mm。30×40 は履歴書、24×30 は運転免許など、35×45 はパスポート・マイナンバーカード、25×30 は資格試験などでよく使う大きさです。</span>
+              </div>
+              <div class="field">
+                <span class="field-label"><span>用紙</span></span>
+                <div class="seg" data-seg="idPaper">
+                  <button type="button" data-v="l">L判（89×127）</button>
+                  <button type="button" data-v="2l">2L判（127×178）</button>
+                </div>
+              </div>
+              <canvas class="id-sheet" id="id-sheet" width="635" height="445" aria-label="証明写真の並び"></canvas>
+              <div class="row">
+                <button class="btn btn-sm" type="button" id="id-save">画像で保存（300dpi）</button>
+                <span class="field-note" id="id-count"></span>
+              </div>
+              <p class="field-note">印刷は「L判」（2L判）で、拡大・縮小しない設定にします。ふちなし印刷で端が少し切れても大丈夫なように、まわりを 3mm あけています。印刷したら定規で大きさを確かめてください。顔の大きさや背景など、出す先の決まりも確かめてください。</p>
+            </div>
+          </details>
         </div>
       </div>
 
@@ -2870,6 +2909,7 @@ H24	4	〇〇高等学校 普通科 入学
           <li><b>A3 1枚</b>：コンビニのマルチコピー機で A3 に印刷し、真ん中で二つ折りにすると、市販の履歴書と同じ形になります。</li>
           <li>印刷するときは、大きさを<b>「実際のサイズ」「100%」</b>にしてください。「ページに合わせる」だと少し小さくなります。</li>
           <li>写真を入れなかったときは「写真をはる位置」の枠が出ます。印刷したあと、裏にのりをつけて貼ってください。</li>
+          <li>写真の欄の<b>「🪪 証明写真として印刷する」</b>で、30×40・24×30・35×45mm などの証明写真を L判（2L判）に並べた画像を保存できます。コンビニのプリントで印刷して、線に沿って切ってください。</li>
         </ul>
       </div>
     </details>
@@ -2955,6 +2995,9 @@ H24	4	〇〇高等学校 普通科 入学
       const BOTTOM2 = 282;              // 2枚目の下の端
       const PHOTO = { x: 165, y: 12, w: 30, h: 40 };
       const LINE = 0.2, BOLD = 0.5;
+      // 証明写真（横×縦 mm）と用紙（長い辺×短い辺 mm）
+      const ID_SIZES = { '30x40': [30, 40], '24x30': [24, 30], '35x45': [35, 45], '25x30': [25, 30] };
+      const ID_PAPERS = { l: { w: 127, h: 89, name: 'L判' }, '2l': { w: 178, h: 127, name: '2L判' } };
       const INK = '#111111';
 
       const FONTS = {
@@ -3037,7 +3080,7 @@ H24	4	〇〇高等学校 普通科 入学
         doc: 'resume', cvSummary: '', cvCompanies: [], cvSkills: '', cvPr: '', ssPr: '',
         ssNameMode: 'initial', ssInitials: '', ssStation: '', ssStart: '', ssYears: '', ssEdu: '', ssSpecialty: '', ssSkills: [], ssProjects: [], ssPhaseMode: 'free', ssOrient: 'portrait', ssOff: '', ssLabels: {},
         rsOff: '', rsLabels: {}, cvOff: '', cvLabels: {},
-        pz: 1, px: 0, py: 0, saveType: 'a4',
+        pz: 1, px: 0, py: 0, saveType: 'a4', idSize: '30x40', idPaper: 'l',
       };
       const LISTS = ['ed', 'job', 'lic'];
       // スキルシートの項目（キー・名前・まとまり・消せるか）
@@ -3111,6 +3154,8 @@ H24	4	〇〇高等学校 普通科 入学
         if (!FONTS[s.font]) s.font = 'mincho';
         if (!FORMS[s.form]) s.form = 'mhlw';
         if (!['resume', 'cv', 'skill'].includes(s.doc)) s.doc = 'resume';
+        if (!ID_SIZES[s.idSize]) s.idSize = '30x40';
+        if (!ID_PAPERS[s.idPaper]) s.idPaper = 'l';
         if (s.ssNameMode !== 'full') s.ssNameMode = 'initial';
         if (s.ssPhaseMode !== 'table') s.ssPhaseMode = 'free';
         if (s.ssOrient !== 'landscape') s.ssOrient = 'portrait';
@@ -4790,7 +4835,65 @@ H24	4	〇〇高等学校 普通科 入学
           return;
         }
         drawPhoto(makePainter(ctx, k), 0, 0, PHOTO.w, PHOTO.h);
+        if ($('idphoto').open) drawIdSheet();
       }
+
+      // ---- 証明写真：用紙に並べる（まわり 3mm、すき間 2mm。たて・よこで多く入るほう）
+      function idLayout() {
+        const [w, h] = ID_SIZES[S.idSize], pp = ID_PAPERS[S.idPaper];
+        const M = 3, G = 2;
+        const fit = (W, H) => {
+          const cols = Math.max(0, Math.floor((W - 2 * M + G) / (w + G))), rows = Math.max(0, Math.floor((H - 2 * M + G) / (h + G)));
+          return { W, H, cols, rows, n: cols * rows };
+        };
+        const a = fit(pp.w, pp.h), b = fit(pp.h, pp.w);
+        const L = b.n > a.n ? b : a;
+        const gw = L.cols * w + (L.cols - 1) * G, gh = L.rows * h + (L.rows - 1) * G;
+        const x0 = (L.W - gw) / 2, y0 = (L.H - gh) / 2;
+        const cells = [];
+        for (let r = 0; r < L.rows; r++) for (let c = 0; c < L.cols; c++) cells.push({ x: x0 + c * (w + G), y: y0 + r * (h + G), w, h });
+        return { W: L.W, H: L.H, cells, paper: pp.name };
+      }
+      function paintIdSheet(cv, k) {
+        const L = idLayout();
+        cv.width = Math.round(L.W * k); cv.height = Math.round(L.H * k);
+        const ctx = cv.getContext('2d'), P = makePainter(ctx, k);
+        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+        for (const c of L.cells) {
+          if (photo) drawPhoto(P, c.x, c.y, c.w, c.h);
+          else { ctx.fillStyle = '#eee6ea'; ctx.fillRect(c.x * k, c.y * k, c.w * k, c.h * k); }
+        }
+        // 切る線（写真の外がわに細い灰色の線を、用紙の端まで）
+        ctx.strokeStyle = '#b8b8b8'; ctx.lineWidth = Math.max(1, 0.12 * k);
+        const xs = new Set(), ys = new Set();
+        L.cells.forEach(c => { xs.add(c.x); xs.add(c.x + c.w); ys.add(c.y); ys.add(c.y + c.h); });
+        ctx.beginPath();
+        xs.forEach(x => { ctx.moveTo(x * k, 0); ctx.lineTo(x * k, cv.height); });
+        ys.forEach(y => { ctx.moveTo(0, y * k); ctx.lineTo(cv.width, y * k); });
+        ctx.stroke();
+        return L;
+      }
+      function drawIdSheet() {
+        const cv = $('id-sheet');
+        const L = paintIdSheet(cv, 635 / Math.max(idLayout().W, 1));
+        cv.style.aspectRatio = `${cv.width} / ${cv.height}`;
+        $('id-count').textContent = `${S.idSize.replace('x', '×')}mm を ${L.cells.length} 枚（${L.paper}）`;
+        $('id-save').disabled = !photo || !L.cells.length;
+      }
+      $('idphoto').addEventListener('toggle', () => { if ($('idphoto').open) drawIdSheet(); });
+      document.addEventListener('click', e => {
+        const seg = e.target.closest('[data-seg="idSize"], [data-seg="idPaper"]');
+        if (seg && $('idphoto').open) drawIdSheet();
+      });
+      $('id-save').addEventListener('click', () => {
+        if (!photo) { toast('先に写真を選んでください'); return; }
+        const cv = document.createElement('canvas');
+        const L = paintIdSheet(cv, PXMM);
+        cv.toBlob(b => {
+          if (!b) { toast('画像を作れませんでした'); return; }
+          download(b, `証明写真_${S.idSize}_${L.paper}_${stamp()}.jpg`);
+        }, 'image/jpeg', 0.95);
+      });
       (() => {
         const c = $('photo-edit');
         let drag = null;
