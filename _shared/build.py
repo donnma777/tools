@@ -98,6 +98,8 @@ def tools_list(opts):
                 tags += f'<span class="pc-tag obs-tag">OBS{esc(c["obs"])}</span>'
             if c.get('pc'):
                 tags += '<span class="pc-tag">PC向け</span>'
+            if tags:
+                tags = f'<span class="tag-set">{tags}</span>'   # 2つのタグが別の行に分かれないように
             head, tail = (f'<a class="tool-card" href="{attr(c["href"])}">', '</a>') if c.get('href') else ('<div class="tool-card">', '</div>')
             out += ['', f'  <!-- {c["id"]} -->', f'  {head}',
                     '    <div class="tool-head">',
