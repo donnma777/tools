@@ -1,11 +1,11 @@
 /*
- * かんたん画像編集のスタンプ（顔かくし・吹き出し・飾り）を canvas に描く。
+ * かんたん画像編集・サムネイルメーカーのスタンプ（顔かくし・吹き出し・飾り）を canvas に描く。
  * 絵はすべてここで描く（ほかで作られた絵柄の画像は入れない）。絵文字は、使っている機械の絵文字のフォントで描く。
  *
  *   IEStamps.make(spec, o, fonts, base) → canvas（まわりの透明は切る）
  *     spec：{ cat: 'face'|'bubble'|'decor', id }
  *     o：設定（O.layer）。色・吹き出しの文字など
- *     fonts：かんたん画像編集の FONTS
+ *     fonts：{ キー: { css, w } }（o.bfont のキーで引く）
  *     base：[幅, 高さ]（集中線だけ使う。下の画像と同じ形にする）
  */
 (function (global) {

@@ -7,7 +7,7 @@
   <title>サムネイルメーカー | どんまうんど-Tools</title>
   <link rel="icon" href="../favicon.ico">
   <meta name="description"
-    content="ブログのアイキャッチ、YouTubeのサムネイル、SNSの共有画像をブラウザだけで作れる無料ツール。文字を入れて、背景の柄と画像を選ぶだけ。長い文字は自動で収まります。画像はどこにも送信しません。">
+    content="ブログのアイキャッチ、YouTubeのサムネイル、SNSの共有画像をブラウザだけで作れる無料ツール。文字を入れて、背景の柄と画像を選ぶだけ。集中線・吹き出しなどのスタンプも。長い文字は自動で収まります。画像はどこにも送信しません。">
   <link rel="canonical" href="https://donnma.com/tool/thumbnail/">
   <meta property="og:title" content="サムネイルメーカー | どんまうんど-Tools">
   <meta property="og:description" content="ブログのアイキャッチ・サムネイル・SNSの共有画像を、ブラウザだけで作れる無料ツール。">
@@ -2393,13 +2393,107 @@
 
     .add-row {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr 1fr 1fr;
       gap: 8px;
       margin-bottom: 6px;
     }
 
     .add-row .btn {
       justify-content: center;
+    }
+
+    .stamp-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 0 0 10px;
+      padding: 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      background: var(--surface-2);
+    }
+
+    .stamp-box[hidden] {
+      display: none;
+    }
+
+    .stamp-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .stamp-tabs button {
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .stamp-tabs button[aria-pressed="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--on-accent, #2a1020);
+    }
+
+    .stamp-grid {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 4px;
+    }
+
+    .stamp-grid.wide {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .stamp-grid button {
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      padding: 3px;
+      font: inherit;
+      font-size: 22px;
+      line-height: 1;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .stamp-grid button:hover {
+      border-color: var(--accent);
+    }
+
+    .stamp-grid button img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .stamp-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 6px 0;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .stamp-row input[type=color] {
+      width: 34px;
+      height: 26px;
+      padding: 0;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      background: none;
     }
 
     .main-card {
@@ -2748,7 +2842,7 @@
         <section class="toolmenu-sec">
           <h2>画像づくり</h2>
           <div class="toolmenu-grid">
-            <a class="toolmenu-item on" href="../thumbnail/" data-q="サムネイルメーカー ブログ・YouTube・SNS 画像づくり ブログのアイキャッチ、YouTubeのサムネイル、SNSの共有画像をブラウザだけで作れます。文字を入れて、背景の柄と画像を選ぶだけ。長い文字は自動で収まります。画像はどこにも送信しません。" aria-current="page">
+            <a class="toolmenu-item on" href="../thumbnail/" data-q="サムネイルメーカー ブログ・YouTube・SNS 画像づくり ブログのアイキャッチ、YouTubeのサムネイル、SNSの共有画像をブラウザだけで作れます。文字を入れて、背景の柄と画像を選ぶだけ。集中線・吹き出しなどのスタンプも。長い文字は自動で収まります。画像はどこにも送信しません。" aria-current="page">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="8.5" cy="10" r="1.5" /><path d="M21 15l-5-5L5 19" /></svg>
               <span><b>サムネイルメーカー</b><small>ブログ・YouTube・SNS</small></span>
             </a>
@@ -3034,7 +3128,18 @@
             <div class="add-row">
               <button class="btn btn-primary" type="button" id="text-add">＋ 文字を追加</button>
               <button class="btn btn-primary" type="button" id="extra-add">＋ 画像を追加</button>
+              <button class="btn btn-primary" type="button" id="stamp-add" aria-expanded="false" aria-controls="stamp-box">＋ スタンプ</button>
               <input type="file" id="extra-file" accept="image/*" hidden>
+            </div>
+            <div class="stamp-box" id="stamp-box" hidden>
+              <div class="stamp-tabs" id="stamp-tabs">
+                <button type="button" data-cat="decor" aria-pressed="true">✨ 飾り</button>
+                <button type="button" data-cat="bubble" aria-pressed="false">💬 吹き出し</button>
+                <button type="button" data-cat="face" aria-pressed="false">😊 絵文字・顔かくし</button>
+                <button type="button" data-cat="my" aria-pressed="false">⭐ マイスタンプ</button>
+              </div>
+              <div id="stamp-list"></div>
+              <p class="field-note" id="stamp-note" style="margin:0"></p>
             </div>
             <span class="field-label"><span>重なりの順（上ほど前）・カードを押すと設定が開きます</span></span>
             <div class="row-list" id="extra-list"></div>
@@ -3127,7 +3232,7 @@
         <ol class="steps">
           <li>「🧩 画像・文字・背景」の <b>タイトル</b> のカードに、タイトルを入れます。Enter で改行できます。</li>
           <li>「大きさ」で使う場所に合わせたサイズを選びます（ブログのアイキャッチ・YouTubeのサムネイルは <b>1280×720</b>、SNSの共有画像は <b>1200×630</b> がおすすめ）。</li>
-          <li>「画像・文字・背景」で自分のキャラや写真、好きな文字を足します。一覧の「ロゴ」で自分のロゴを、「背景」で柄・色・背景画像を選び、「余白（ふち）」でまわりにふちを付けます。文字や画像はプレビューでドラッグして動かせます。</li>
+          <li>「画像・文字・背景」で自分のキャラや写真、好きな文字を足します。「＋ スタンプ」で、集中線・!?・キラキラ・吹き出し・絵文字も足せます（吹き出しの文字・色はカードで変えられます。かんたん画像編集で入れたマイスタンプも使えます）。一覧の「ロゴ」で自分のロゴを、「背景」で柄・色・背景画像を選び、「余白（ふち）」でまわりにふちを付けます。文字や画像はプレビューでドラッグして動かせます。</li>
           <li>よく使う見た目は「🎭 テンプレート」に名前を付けて保存しておくと、次からはタイトルと写真を変えるだけで作れます。同じデザインで何枚も作るときは「📦 まとめて作る」が便利です。</li>
           <li>プレビューの下で形式（JPG・PNG・WebP）を選んで <b>「⬇ 保存」</b> を押すと、画像がダウンロードされます。</li>
         </ol>
@@ -3190,6 +3295,7 @@
 
   <!-- フォント一覧はチャットCSSジェネレーターと共通。確認はページの中に出す（common/ask.js） -->
   <script src="../common/ask.js?v=20260929a"></script>
+  <script src="../common/stamps.js?v=20261221"></script>
   <script src="../chat-css-generator/chat-core.js?v=20260924g"></script>
   <script>
     (() => {
@@ -3332,7 +3438,7 @@
         const hex = (v, d) => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v : d;
         out.extras = Array.isArray(o.extras) ? o.extras.filter(e => e && typeof e.id === 'string' && /^[a-z0-9]{1,16}$/.test(e.id)).slice(0, 30).map(e => {
           const base = {
-            id: e.id, type: e.type === 'text' ? 'text' : 'image',
+            id: e.id, type: e.type === 'text' ? 'text' : e.type === 'stamp' ? 'stamp' : 'image',
             x: +e.x >= -20 && +e.x <= 120 ? +e.x : 50, y: +e.y >= -20 && +e.y <= 120 ? +e.y : 50,
             scale: +e.scale >= 0.05 && +e.scale <= 8 ? +e.scale : 1,
             rot: +e.rot >= -180 && +e.rot <= 180 ? +e.rot : 0,
@@ -3346,6 +3452,15 @@
             align: ['left', 'center', 'right'].includes(e.align) ? e.align : 'center',
             arc: +e.arc >= -1 && +e.arc <= 1 ? +e.arc : 0, vert: e.vert === true,
             hlColor: hex(e.hlColor, '#f0325a'), hlScale: +e.hlScale >= 0.8 && +e.hlScale <= 1.6 ? +e.hlScale : 1.15,
+          });
+          // スタンプ：どのスタンプか（cat・sid）と色・文字だけを持ち、絵は描くたびに作る
+          else if (base.type === 'stamp') Object.assign(base, {
+            cat: ['face', 'bubble', 'decor'].includes(e.cat) ? e.cat : 'decor',
+            sid: typeof e.sid === 'string' ? e.sid.slice(0, 16) : 'sparkle',
+            fcolor: hex(e.fcolor, '#000000'), btext: typeof e.btext === 'string' ? e.btext.slice(0, 200) : '',
+            tail: ['left', 'right', 'none'].includes(e.tail) ? e.tail : 'left',
+            bfill: hex(e.bfill, '#ffffff'), bline: hex(e.bline, '#000000'), bcolor: hex(e.bcolor, '#000000'),
+            dsame: e.dsame === true, dcolor: hex(e.dcolor, '#ff3b5c'), dline: e.dline !== false,
           });
           // 画像の後ろに敷く色（ロゴの後ろの色と同じ形）
           else Object.assign(base, {
@@ -4360,6 +4475,23 @@
             extras.push({ id: e.id, x: cx - w / 2, y: cy - h / 2, w, h });
             return;
           }
+          if (e.type === 'stamp') {
+            const sc = stampCanvas(e, W, H);
+            if (!sc) return;
+            // 集中線は、いつも画像いっぱい（つかめないようにして、ほかのものを動かしやすく）
+            if (e.cat === 'decor' && e.sid === 'focus') { c.drawImage(sc, 0, 0, W, H); return; }
+            const base = Math.min(W, H) * 0.3 * e.scale;
+            const r = Math.min(base / sc.width, base / sc.height);
+            const w = sc.width * r, h = sc.height * r;
+            c.save();
+            c.translate(cx, cy);
+            c.rotate((e.rot || 0) * Math.PI / 180);
+            c.imageSmoothingQuality = 'high';
+            c.drawImage(stampSource(sc, w, h), -w / 2, -h / 2, w, h);
+            c.restore();
+            extras.push({ id: e.id, x: cx - w / 2, y: cy - h / 2, w, h });
+            return;
+          }
           const im = img.extras[e.id];
           if (!im) return;
           const base = Math.min(W, H) * 0.3 * e.scale;
@@ -5367,7 +5499,7 @@
         const ex = S.extras.find(e => e.id === id);
         if (!ex) return null;
         return {
-          name: ex.type === 'text' ? `文字「${(ex.text.split('\n')[0] || '').slice(0, 12)}」` : '画像',
+          name: ex.type === 'text' ? `文字「${(ex.text.split('\n')[0] || '').slice(0, 12)}」` : ex.type === 'stamp' ? stampName(ex) : '画像',
           get obj() { return S.extras.find(e => e.id === id); },
           reset() { const e = this.obj; e.x = 50; e.y = 50; e.rot = 0; },
           bars: EXTRA_BARS,
@@ -5826,6 +5958,35 @@
               redraw();
             };
             bcIn.oninput = () => { ex.boxColor = bcIn.value; redraw(); };
+          } else if (ex.type === 'stamp') {
+            const nm = stampName(ex);
+            row.innerHTML = `<div class="extra-head"><span class="img-thumb stamp-thumb"></span><span class="nm">${esc(nm)}</span>`
+              + orderBtns(rank, n) + `<button class="btn btn-sm btn-danger" type="button" data-a="del">削除</button></div><div class="stamp-opts"></div>`;
+            const th = row.querySelector('.stamp-thumb');
+            const paintThumb = () => { const u = stampThumb(ex); th.style.cssText = `background:#f4ecef center/contain no-repeat url("${u}");`; };
+            paintThumb();
+            const box = row.querySelector('.stamp-opts');
+            const colorIn = (k, label) => `<label class="stamp-row"><span>${label}</span><input type="color" data-k="${k}" value="${ex[k]}"></label>`;
+            const tog = (k, label) => `<label class="toggle stamp-row"><input type="checkbox" data-k="${k}" ${ex[k] ? 'checked' : ''}><span class="sw"></span>${label}</label>`;
+            let h = '';
+            if (ex.cat === 'bubble') {
+              h += `<div class="extra-text"><textarea maxlength="200" rows="2" data-k="btext" aria-label="吹き出しの文字" placeholder="吹き出しの文字（Enter で改行）" spellcheck="false">${esc(ex.btext)}</textarea></div>`;
+              h += `<label class="stamp-row"><span>しっぽ</span><select data-k="tail"><option value="left">左下</option><option value="right">右下</option><option value="none">なし</option></select></label>`;
+              h += colorIn('bfill', '中の色') + colorIn('bline', 'ふちの色') + colorIn('bcolor', '文字の色');
+              h += '<p class="field-note" style="margin:4px 0">文字は、全体のフォントで描きます。</p>';
+            } else if (ex.cat === 'face' && IEStamps.FACE_SHAPES.some(x => x[0] === ex.sid)) h += colorIn('fcolor', '色');
+            else if (ex.cat === 'decor') { h += tog('dline', '白いふち') + tog('dsame', '色を選ぶ'); if (ex.dsame) h += colorIn('dcolor', '色'); }
+            if (ex.cat === 'decor' && ex.sid === 'focus') h += '<p class="field-note" style="margin:4px 0">集中線は、いつも画像いっぱいに描きます（重なりの順で、文字や人物の後ろに回せます）。</p>';
+            box.innerHTML = h;
+            const sel = box.querySelector('select[data-k=tail]'); if (sel) sel.value = ex.tail;
+            box.oninput = box.onchange = ev => {
+              const el = ev.target.closest('[data-k]'); if (!el) return;
+              const k = el.dataset.k;
+              ex[k] = el.type === 'checkbox' ? el.checked : el.value;
+              if (k === 'dsame' && ev.type === 'change') { renderExtras(); }
+              if (ev.type === 'change' || k === 'btext') paintThumb();
+              redraw();
+            };
           } else {
             row.innerHTML = `<div class="extra-head"><button class="img-thumb thumb-pick" type="button" title="クリックで画像を変える" aria-label="この画像を変える"></button><span class="nm">画像</span>`
               + orderBtns(rank, n) + `<button class="btn btn-sm btn-danger" type="button" data-a="del">削除</button></div>` + PLATE_ROW;
@@ -5945,6 +6106,138 @@
         select(id);   // 足したものは選んで、設定を開く
         const inp = $('extra-list').querySelector(`[data-id="${id}"] .extra-text textarea`);
         if (inp) { inp.focus(); inp.select(); }
+      });
+      // =====================================================
+      //  スタンプ（絵は common/stamps.js。保存するのは種類と色・文字だけ）
+      // =====================================================
+      const stampFonts = () => ({ cur: { css: famOf(null), w: weightOf(null) } });
+      const stampCache = new Map();
+      // スタンプの絵（同じ設定なら作り直さない。集中線は画像の形ごと）
+      function stampCanvas(e, W, H) {
+        const o = { fcolor: e.fcolor, btext: e.btext, bfont: 'cur', tail: e.tail, bfill: e.bfill, bline: e.bline, bcolor: e.bcolor, dsame: e.dsame, dcolor: e.dcolor, dline: e.dline };
+        const f = e.cat === 'bubble' ? stampFonts().cur : null;
+        const key = JSON.stringify([e.cat, e.sid, o, f, e.sid === 'focus' ? [W, H] : 0]);
+        if (stampCache.has(key)) return stampCache.get(key);
+        let cv = null;
+        try { cv = IEStamps.make({ cat: e.cat, id: e.sid }, o, stampFonts(), [W, H]); } catch (err) { cv = null; }
+        if (stampCache.size > 60) stampCache.clear();
+        stampCache.set(key, cv);
+        return cv;
+      }
+      // 大きく縮めるときは、半分ずつ縮めたものを使う
+      function stampSource(cv, tw, th) {
+        let src = cv, w = cv.width, h = cv.height;
+        if (w / 2 < tw || h / 2 < th) return cv;
+        const key = Math.round(tw) + 'x' + Math.round(th);
+        if (cv._sc && cv._sc.key === key) return cv._sc.c;
+        while (w / 2 >= tw && h / 2 >= th) {
+          w = Math.round(w / 2); h = Math.round(h / 2);
+          const t = document.createElement('canvas'); t.width = w; t.height = h;
+          const g = t.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, w, h); src = t;
+        }
+        cv._sc = { key, c: src };
+        return src;
+      }
+      const STAMP_DEF = { fcolor: '#000000', btext: '', tail: 'left', bfill: '#ffffff', bline: '#000000', bcolor: '#000000', dsame: false, dcolor: '#ff3b5c', dline: true };
+      function stampName(e) {
+        if (e.cat === 'bubble') { const b = IEStamps.BUBBLES.find(x => x[0] === e.sid); return '吹き出し' + (b ? '（' + b[1] + '）' : ''); }
+        if (e.cat === 'decor') { const d = IEStamps.DECOR.find(x => x[0] === e.sid); return d ? d[1] : 'スタンプ'; }
+        const f = IEStamps.FACE_SHAPES.find(x => x[0] === e.sid);
+        return f ? f[1] : '絵文字 ' + e.sid;
+      }
+      const thumbCache2 = new Map();
+      function stampThumb(e) {
+        const cv = stampCanvas({ ...e, btext: e.cat === 'bubble' && !e.btext ? '…' : e.btext }, 1200, 630);
+        if (!cv) return '';
+        const k = Math.min(1, 96 / Math.max(cv.width, cv.height)), t = document.createElement('canvas');
+        t.width = Math.max(1, Math.round(cv.width * k)); t.height = Math.max(1, Math.round(cv.height * k));
+        t.getContext('2d').drawImage(cv, 0, 0, t.width, t.height);
+        return t.toDataURL();
+      }
+      function paletteThumb(cat, sid) {
+        const key = cat + ':' + sid;
+        if (!thumbCache2.has(key)) thumbCache2.set(key, stampThumb({ cat, sid, ...STAMP_DEF }));
+        return thumbCache2.get(key);
+      }
+      function addStamp(cat, sid) {
+        const id = newId();
+        const n = S.extras.length;
+        const focus = cat === 'decor' && sid === 'focus';
+        const e = { id, type: 'stamp', cat, sid, ...STAMP_DEF, x: focus ? 50 : 72 - (n % 4) * 8, y: focus ? 50 : 30 + (n % 4) * 8, scale: cat === 'bubble' ? 1.6 : 0.7, rot: 0 };
+        if (cat === 'bubble') e.btext = 'セリフ';
+        S.extras.push(e);
+        // 集中線は、はじめはいちばん下（背景のすぐ上）に
+        if (focus) { fixOrder(S); S.order = S.order.filter(v => v !== id); S.order.unshift(id); } else pushLayer(id);
+        movedId = id;
+        renderExtras(); redraw();
+        showAdded(id);
+        if (cat === 'bubble') { const inp = $('extra-list').querySelector(`[data-id="${id}"] textarea[data-k=btext]`); if (inp) { inp.focus(); inp.select(); } }
+      }
+      // マイスタンプ：かんたん画像編集と同じ入れ物（同じ donnma.com の中なので共通）。読むだけ
+      function myStampList() {
+        return new Promise(res => {
+          let r;
+          try { r = indexedDB.open('donnma-image-edit-stamps', 1); } catch (e) { res([]); return; }
+          r.onupgradeneeded = () => r.result.createObjectStore('s', { keyPath: 'id' });
+          r.onerror = () => res([]);
+          r.onsuccess = () => {
+            const db = r.result;
+            try {
+              const q = db.transaction('s', 'readonly').objectStore('s').getAll();
+              q.onsuccess = () => { db.close(); res((q.result || []).sort((a, b) => a.at - b.at)); };
+              q.onerror = () => { db.close(); res([]); };
+            } catch (e) { db.close(); res([]); }
+          };
+        });
+      }
+      let stampCat = 'decor', myUrls = [];
+      async function renderStampBox() {
+        const list = $('stamp-list'), note = $('stamp-note');
+        $('stamp-tabs').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cat === stampCat)));
+        const btn = (cat, sid, inner, title) => `<button type="button" data-cat="${cat}" data-sid="${esc(sid)}" title="${esc(title)}">${inner}</button>`;
+        const pic = (cat, sid) => `<img src="${paletteThumb(cat, sid)}" alt="">`;
+        if (stampCat === 'decor') {
+          list.innerHTML = `<div class="stamp-grid">${IEStamps.DECOR.map(([id, nm]) => btn('decor', id, pic('decor', id), nm)).join('')}</div>`;
+          note.textContent = 'キラキラ・!?・集中線など。押すと足します。集中線は画像いっぱいに、いちばん後ろに入ります。';
+        } else if (stampCat === 'bubble') {
+          list.innerHTML = `<div class="stamp-grid wide">${IEStamps.BUBBLES.map(([id, nm]) => btn('bubble', id, pic('bubble', id), nm)).join('')}</div>`;
+          note.textContent = '押すと足します。文字・しっぽ・色は、足したあとのカードで変えられます。';
+        } else if (stampCat === 'face') {
+          list.innerHTML = `<div class="stamp-grid">${IEStamps.FACE.map(ch => btn('face', ch, esc(ch), ch)).join('')}${IEStamps.FACE_SHAPES.map(([id, nm]) => btn('face', id, pic('face', id), nm)).join('')}</div>`;
+          note.textContent = '絵文字の絵柄は、使っているパソコン・スマホのものになります。';
+        } else {
+          const all = await myStampList();
+          if (stampCat !== 'my') return;
+          myUrls.forEach(u => URL.revokeObjectURL(u));
+          myUrls = all.map(r => URL.createObjectURL(r.blob));
+          list.innerHTML = all.length
+            ? `<div class="stamp-grid">${all.map((r, i) => `<button type="button" data-my="${i}" title="マイスタンプ"><img src="${myUrls[i]}" alt=""></button>`).join('')}</div>`
+            : '';
+          list._my = all;
+          note.innerHTML = all.length
+            ? '押すと「画像」として足します。登録・削除は <a href="../image-edit/" target="_blank" rel="noopener">かんたん画像編集</a> の「⭐ スタンプ・画像」→「⭐ マイ」で。'
+            : 'まだありません。<a href="../image-edit/" target="_blank" rel="noopener">かんたん画像編集</a> の「⭐ スタンプ・画像」→「⭐ マイ」で、アバターやロゴを入れておくと、ここからも貼れます。';
+        }
+      }
+      $('stamp-add').addEventListener('click', () => {
+        const box = $('stamp-box'), open = box.hidden;
+        box.hidden = !open;
+        $('stamp-add').setAttribute('aria-expanded', String(open));
+        if (open) renderStampBox();
+      });
+      $('stamp-tabs').addEventListener('click', e => {
+        const b = e.target.closest('button[data-cat]'); if (!b) return;
+        stampCat = b.dataset.cat; renderStampBox();
+      });
+      $('stamp-list').addEventListener('click', e => {
+        const my = e.target.closest('[data-my]');
+        if (my) {
+          const r = ($('stamp-list')._my || [])[+my.dataset.my];
+          if (r) addImage(new File([r.blob], 'stamp.png', { type: r.blob.type || 'image/png' }));
+          return;
+        }
+        const b = e.target.closest('button[data-sid]'); if (!b) return;
+        addStamp(b.dataset.cat, b.dataset.sid);
       });
       $('extra-file').addEventListener('change', e => {
         const f = e.target.files[0];
@@ -6172,7 +6465,7 @@
         }
         // 追加した画像：戻ってきたものは保存し直し、なくなったものは保存から消す
         const ids = new Set(S.extras.filter(e => e.type === 'image').map(e => e.id));
-        S.extras = S.extras.filter(e => e.type === 'text' || img.extras[e.id]);
+        S.extras = S.extras.filter(e => e.type !== 'image' || img.extras[e.id]);
         for (const id of Object.keys(img.extras)) {
           if (ids.has(id) && dropped.has(id)) { keep(EXTRA_KEY(id), img.extras[id].src); dropped.delete(id); }
           else if (!ids.has(id) && !dropped.has(id)) { dropped.add(id); try { localStorage.removeItem(EXTRA_KEY(id)); } catch (e) { /* ignore */ } }
@@ -6281,11 +6574,11 @@
         if (saved) img.logo = await loadImg(saved);
         setLogoThumb();
         for (const ex of S.extras) {
-          if (ex.type === 'text') continue;
+          if (ex.type !== 'image') continue;
           try { saved = localStorage.getItem(EXTRA_KEY(ex.id)); } catch (e) { saved = null; }
           if (saved) img.extras[ex.id] = await loadImg(saved);
         }
-        S.extras = S.extras.filter(ex => ex.type === 'text' || img.extras[ex.id]);
+        S.extras = S.extras.filter(ex => ex.type !== 'image' || img.extras[ex.id]);
         fixOrder(S);
         renderExtras();
         renderTpl();

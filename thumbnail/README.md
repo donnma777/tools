@@ -35,6 +35,7 @@
 
 - 選んだ画像はサーバーに送らず、縮めてこのブラウザの localStorage に残します（入らない大きさなら、開いている間だけ使う）。
 - 追加の画像は localStorage `donnma-eyecatch-extra-<id>`。
+- **スタンプ**：`S.extras` の `type: 'stamp'`（`cat`・`sid` と色・吹き出しの文字だけを持つ）。絵は `../common/stamps.js`（かんたん画像編集と共通）で描くたびに作り、`stampCanvas` で覚えておく。吹き出しの文字は全体のフォント。集中線は画像いっぱいで、つかめない（はじめは重なりのいちばん下）。マイスタンプはかんたん画像編集の IndexedDB `donnma-image-edit-stamps` を読み、「画像」として足す
 - テンプレートは画像ごと IndexedDB `donnma-eyecatch` に入れます。
 
 ## 注意
