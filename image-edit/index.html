@@ -7,7 +7,7 @@
   <title>かんたん画像編集 | どんまうんど-Tools</title>
   <link rel="icon" href="../favicon.ico">
   <meta name="description"
-    content="画像にモザイク・ぼかし・黒塗りをかけたり、切り抜き・回転・大きさの変更・文字入れ・矢印を書き込んだり、ロゴなどの画像を重ねたり、背景の色を変えたりシルエットにしたりできる無料ツール。Twitch エモート・Discord 絵文字・YouTube メンバー絵文字の大きさでのまとめ書き出しも。インストール不要、画像はどこにも送らずブラウザの中だけで編集します。保存すると位置情報（Exif）も消えます。">
+    content="画像にモザイク・ぼかし・黒塗りをかけたり、切り抜き・回転・大きさの変更・文字入れ・矢印を書き込んだり、顔かくし・吹き出し・キラキラなどのスタンプやロゴなどの画像を重ねたり、背景の色を変えたりシルエットにしたりできる無料ツール。Twitch エモート・Discord 絵文字・YouTube メンバー絵文字の大きさでのまとめ書き出しも。インストール不要、画像はどこにも送らずブラウザの中だけで編集します。保存すると位置情報（Exif）も消えます。">
   <link rel="canonical" href="https://donnma.com/tool/image-edit/">
   <meta property="og:title" content="かんたん画像編集 | どんまうんど-Tools">
   <meta property="og:description" content="モザイク・ぼかし・黒塗り・切り抜き・回転・文字入れ・矢印を、ブラウザだけで。画像はどこにも送りません。">
@@ -1420,6 +1420,74 @@
       color: var(--on-accent);
     }
 
+    .stamp-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 4px;
+    }
+
+    .stamp-grid.wide {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .stamp-grid button {
+      position: relative;
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      padding: 3px;
+      font: inherit;
+      font-size: 24px;
+      line-height: 1;
+      color: var(--text);
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .stamp-grid button:hover {
+      border-color: var(--accent);
+    }
+
+    .stamp-grid button[aria-pressed="true"] {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent) inset;
+    }
+
+    .stamp-grid button img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .stamp-grid .my-del {
+      position: absolute;
+      top: 1px;
+      right: 1px;
+      width: 18px;
+      height: 18px;
+      font-size: 11px;
+      line-height: 18px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.65);
+      color: #fff;
+      text-align: center;
+      opacity: 0;
+    }
+
+    .stamp-grid button:hover .my-del,
+    .stamp-grid button:focus-visible .my-del {
+      opacity: 1;
+    }
+
+    @media (hover: none) {
+      .stamp-grid .my-del {
+        opacity: 1;
+      }
+    }
+
     .tools-grid button:disabled {
       opacity: 0.4;
       cursor: default;
@@ -1781,7 +1849,7 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3" /><circle cx="6" cy="18" r="3" /><line x1="20" y1="4" x2="8.12" y2="15.88" /><line x1="14.47" y1="14.48" x2="20" y2="20" /><line x1="8.12" y1="8.12" x2="12" y2="12" /></svg>
               <span><b>背景透過ツール</b><small>イラスト・写真・商品画像</small></span>
             </a>
-            <a class="toolmenu-item on" href="../image-edit/" data-q="かんたん画像編集 モザイク・切り抜き・エモート 画像づくり スクリーンショットや写真に、モザイク・ぼかし・塗りつぶしをかけたり、切り抜き・回転・大きさの変更・文字・矢印・ロゴなどの画像を入れたりできます。Twitch エモート・Discord 絵文字などの大きさでまとめて書き出すことも。貼り付けてすぐ編集、そのままコピーして X や Discord に貼れます。画像はどこにも送信しません。" aria-current="page">
+            <a class="toolmenu-item on" href="../image-edit/" data-q="かんたん画像編集 モザイク・切り抜き・エモート 画像づくり スクリーンショットや写真に、モザイク・ぼかし・塗りつぶしをかけたり、切り抜き・回転・大きさの変更・文字・矢印・スタンプ（顔かくし・吹き出しなど）・ロゴなどの画像を入れたりできます。Twitch エモート・Discord 絵文字などの大きさでまとめて書き出すことも。貼り付けてすぐ編集、そのままコピーして X や Discord に貼れます。画像はどこにも送信しません。" aria-current="page">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M7 7h3v3H7zM10 10h3v3h-3zM7 13h3v3H7z" /><path d="M15 14l4 4M19 14l-4 4" /></svg>
               <span><b>かんたん画像編集</b><small>モザイク・切り抜き・エモート</small></span>
             </a>
@@ -1981,7 +2049,7 @@
   <header class="app-title">
     <div class="app-title-text">
       <h1>かんたん画像編集</h1>
-      <p title="モザイク・ぼかし・黒塗り・切り抜き・回転・大きさの変更・文字入れ・矢印・画像の重ね合わせ・背景の色変更・シルエット・エモートの書き出しを、ブラウザだけでできます。画像はどこにも送りません。保存すると位置情報（Exif）も消えます。">モザイク・ぼかし・黒塗り・切り抜き・回転・大きさの変更・文字入れ・矢印・画像の重ね合わせ・背景の色変更・シルエット・エモートの書き出しを、ブラウザだけでできます。画像はどこにも送りません。保存すると位置情報（Exif）も消えます。</p>
+      <p title="モザイク・ぼかし・黒塗り・切り抜き・回転・大きさの変更・文字入れ・矢印・スタンプ・吹き出し・画像の重ね合わせ・背景の色変更・シルエット・エモートの書き出しを、ブラウザだけでできます。画像はどこにも送りません。保存すると位置情報（Exif）も消えます。">モザイク・ぼかし・黒塗り・切り抜き・回転・大きさの変更・文字入れ・矢印・スタンプ・吹き出し・画像の重ね合わせ・背景の色変更・シルエット・エモートの書き出しを、ブラウザだけでできます。画像はどこにも送りません。保存すると位置情報（Exif）も消えます。</p>
     </div>
   </header>
 
@@ -2001,7 +2069,7 @@
             <button type="button" data-t="pen" title="ペン（P）"><i>✏️</i>ペン</button>
             <button type="button" data-t="color" title="背景の色を変える・シルエット（K）"><i>🎨</i>色</button>
             <button type="button" data-t="turn" title="回転・反転・大きさを変える（R）"><i>⟳</i>回転など</button>
-            <button type="button" data-t="layer" title="画像を重ねる（L）"><i>🖼</i>画像を重ねる</button>
+            <button type="button" data-t="layer" title="スタンプ・画像を重ねる（L）"><i>⭐</i>スタンプ・画像</button>
           </div>
         </div>
       </div>
@@ -2086,6 +2154,7 @@
       <div class="hint" id="hint"></div>
       <input type="file" id="file" accept="image/*" hidden>
       <input type="file" id="layer-file" accept="image/*" hidden>
+      <input type="file" id="stamp-file" accept="image/*" multiple hidden>
     </div>
   </div>
 
@@ -2110,7 +2179,8 @@
           <li>図形は Shift を押しながらだと、正方形・正円・45° ずつの線になります。</li>
           <li>「<b>🎨 色</b>」で、背景を押すと背景の色を変えたり透明にしたりできます。「シルエット」では、背景を押すと、それ以外（人やキャラなど）が 1 色になります。背景が透明な画像は、ボタン 1 つでシルエットにできます。写真のように背景が入り組んでいるときは、先に「背景透過ツール」で透明にしてからがきれいです。「✂ 背景透過ツールで背景を消す →」を押すと、今の画像を新しいタブの背景透過ツールで開けます。透明にしたら、背景透過ツールの「🎨 かんたん画像編集で続ける →」で戻ってこられます。</li>
           <li>保存の欄の「<b>🧩 エモート・スタンプの大きさで書き出す</b>」で、Twitch エモート（112・56・28px）・サブスクバッジ（72・36・18px）・Discord 絵文字（128px）・Discord スタンプ（320px）・YouTube メンバー絵文字（480px）・Slack 絵文字（128px）・好きな大きさを、正方形の PNG でまとめて書き出せます。いくつも選ぶと ZIP になります。</li>
-          <li>「<b>🖼 画像を重ねる</b>」で、ロゴ・透かし・アイコン・切り抜いたキャラなどを上に重ねられます。「重ねる画像を選ぶ」か、この道具のまま画像を落とす・貼り付ける（Ctrl+V）と入ります。中をドラッグで動かし、四隅で大きさ、上の丸で回します（Shift で 15° ずつ）。濃さを下げると透かしに。Enter で決めます。決めたすぐあとなら、もう一度つかんで動かせます。ほかの道具のときに画像を落とす・貼り付けると、「上に重ねる」か「新しく開く」かを選べます。</li>
+          <li>「<b>⭐ スタンプ・画像</b>」の「顔かくし」で、絵文字・目線の帯・丸を押すと顔に乗せられます。置いたあと画像の上を押すと、同じスタンプをそこにもう 1 つ置けます。「吹き出し」は文字を入れて形を選ぶだけ（置いたあとも文字・色を変えられます）。「飾り」はキラキラ・ハート・汗・怒り・集中線など。「マイ」に自分のアバターやロゴを入れておくと、次からワンタッチで貼れます（このブラウザの中にだけ置きます）。</li>
+          <li>「<b>🖼 画像</b>」で、ロゴ・透かし・アイコン・切り抜いたキャラなどを上に重ねられます。「重ねる画像を選ぶ」か、この道具のまま画像を落とす・貼り付ける（Ctrl+V）と入ります。中をドラッグで動かし、四隅で大きさ、上の丸で回します（Shift で 15° ずつ）。濃さを下げると透かしに。Enter で決めます。決めたすぐあとなら、もう一度つかんで動かせます。ほかの道具のときに画像を落とす・貼り付けると、「上に重ねる」か「新しく開く」かを選べます。</li>
           <li>キーボード：M モザイク・B ぼかし・F 塗りつぶし・C 切り抜き・T 文字・S 図形・P ペン・K 色・R 回転・大きさ・L 画像を重ねる。Enter で切り抜き・文字・重ねる画像を決める、Esc でやめる。</li>
           <li>とても大きな画像（長い辺 8000px より大きい）は、開くときに 8000px まで小さくします。</li>
           <li>アニメーションする GIF は、1 枚目だけを編集します。</li>
@@ -2158,6 +2228,7 @@
   <script src="../common/ask.js?v=20260929a"></script>
   <script src="../common/handoff.js?v=20261217"></script>
   <script src="../common/zip.js?v=20261218"></script>
+  <script src="stamps.js?v=20261221"></script>
   <script>
     (() => {
       'use strict';
@@ -2182,7 +2253,7 @@
         pen: { color: '#ff3b5c', w: 6, hl: false, alpha: 40 },
         color: { mode: 'bg', bg: '#ffffff', sil: '#000000', clear: false, tol: 15 },
         turn: { keep: true },
-        layer: { alpha: 100, rot: 0 },
+        layer: { alpha: 100, rot: 0, cat: 'face', fcolor: '#000000', btext: '', bfont: 'maru', tail: 'left', bfill: '#ffffff', bline: '#000000', bcolor: '#000000', dsame: false, dcolor: '#ff3b5c', dline: true },
         fmt: 'png', q: 92,
         emo: { sets: ['twitch'], fit: 'contain', pad: 0, custom: '' },
       };
@@ -2544,7 +2615,7 @@
         }
         return c;
       }
-      const OP_NAME = { mosaic: 'モザイク', blur: 'ぼかし', fill: '塗りつぶし', text: '文字', shape: '図形', pen: 'ペン', bgcolor: '背景の色', sil: 'シルエット', crop: '切り抜き', rot: '回転', flip: '反転', resize: '大きさ', layer: '画像を重ねる' };
+      const OP_NAME = { mosaic: 'モザイク', blur: 'ぼかし', fill: '塗りつぶし', text: '文字', shape: '図形', pen: 'ペン', bgcolor: '背景の色', sil: 'シルエット', crop: '切り抜き', rot: '回転', flip: '反転', resize: '大きさ', layer: 'スタンプ・画像' };
 
       // ── したことを足す・戻す ──
       function push(op) {
@@ -2611,6 +2682,126 @@
         buildOpt(); drawOv();
       }
       $('layer-file').addEventListener('change', () => { addLayer($('layer-file').files[0]); $('layer-file').value = ''; });
+
+      // ── スタンプ（顔かくし・吹き出し・飾り・マイスタンプ） ──
+      let lastStamp = null;   // 最後に選んだスタンプ。画像の上を押すと、そこにもう 1 つ置く
+      const STAMP_KEYS = ['fcolor', 'btext', 'bfont', 'tail', 'bfill', 'bline', 'bcolor', 'dsame', 'dcolor', 'dline'];
+      const stampFontReady = () => {
+        const f = FONTS[O.layer.bfont] || FONTS.maru;
+        return document.fonts.load(`${f.w} 80px ${f.css}`, O.layer.btext || 'あ').catch(() => { });
+      };
+      function stampCanvas(spec) {
+        if (spec.cat === 'my') { const m = myStamps.find(x => x.id === spec.id); return m && m.canvas ? m.canvas : null; }
+        return IEStamps.make(spec, O.layer, FONTS, [W(), H()]);
+      }
+      // ふつうの大きさ（下の画像に対して）
+      function stampSize(spec, img) {
+        const short = Math.min(W(), H());
+        if (spec.cat === 'decor' && spec.id === 'focus') return [W(), H()];
+        let target = spec.cat === 'bubble' ? Math.min(W() * 0.42, H() * 0.42 * img.width / img.height) : short * (spec.cat === 'decor' ? 0.16 : 0.22);
+        if (spec.cat === 'face' && spec.id === 'eyebar') target = short * 0.35;
+        if (spec.cat === 'my') target = short * 0.3;
+        let k = target / Math.max(img.width, img.height);
+        if (spec.cat === 'bubble') k = target / img.width;
+        if (spec.cat === 'my') k = Math.min(k, 1);
+        return [img.width * k, img.height * k];
+      }
+      function commitLayerPend() {
+        if (E.pend && E.pend.t === 'layer') { const { regrab, ...op } = E.pend; E.pend = null; push(op); }
+        else if (E.pend) E.pend = null;
+      }
+      // スタンプを置く。at があればそこに（前と同じ大きさ・傾きで）
+      async function placeStamp(spec, at, like) {
+        if (!E.cur) { toast('先に画像を開いてください'); return; }
+        if (spec.cat === 'my') await loadMy(spec.id);
+        if (spec.cat === 'bubble') await stampFontReady();
+        const img = stampCanvas(spec);
+        if (!img) { toast(spec.cat === 'face' ? 'この絵文字は、このパソコン（スマホ）では描けませんでした' : 'スタンプを作れませんでした'); return; }
+        commitLayerPend();
+        if (O.tool !== 'layer') { O.tool = 'layer'; saveOpt(); }
+        let [w, h] = stampSize(spec, img), rot = 0;
+        if (like && like.img) { const k = like.h / like.img.height; w = img.width * k; h = img.height * k; rot = like.rot; }
+        O.layer.rot = Math.round(rot);
+        const full = spec.cat === 'decor' && spec.id === 'focus';
+        E.pend = { t: 'layer', img, x: full ? W() / 2 : (at ? at[0] : W() / 2), y: full ? H() / 2 : (at ? at[1] : H() / 2), w, h, rot, flip: like ? !!like.flip : false, a: O.layer.alpha / 100, stamp: spec };
+        lastStamp = full ? null : spec;
+        buildOpt(); drawOv();
+      }
+      // 色・文字を変えたら、置いているスタンプを描き直す（高さはそのまま）
+      function regenStamp() {
+        const l = E.pend;
+        if (!l || l.t !== 'layer' || !l.stamp || l.stamp.cat === 'my') return;
+        const img = stampCanvas(l.stamp);
+        if (!img) return;
+        if (l.stamp.id === 'focus') { l.img = img; return; }
+        const k = l.h / l.img.height;
+        l.img = img; l.w = img.width * k; l.h = img.height * k;
+      }
+
+      // マイスタンプ：このブラウザの IndexedDB にだけ置く（どこにも送らない）
+      const MY_MAX = 100, MY_SIDE = 1024;
+      let myStamps = [];   // { id, blob, url, canvas }
+      const myDb = () => new Promise((res, rej) => {
+        const r = indexedDB.open('donnma-image-edit-stamps', 1);
+        r.onupgradeneeded = () => r.result.createObjectStore('s', { keyPath: 'id' });
+        r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+      });
+      const myTx = (mode, fn) => myDb().then(db => new Promise((res, rej) => {
+        const tx = db.transaction('s', mode), st = tx.objectStore('s'), out = fn(st);
+        tx.oncomplete = () => { db.close(); res(out && out.result); }; tx.onerror = () => { db.close(); rej(tx.error); };
+      }));
+      async function loadMyList() {
+        try {
+          const all = await myTx('readonly', st => st.getAll());
+          myStamps.forEach(m => URL.revokeObjectURL(m.url));
+          myStamps = (all || []).sort((a, b) => a.at - b.at).map(r => ({ id: r.id, blob: r.blob, url: URL.createObjectURL(r.blob), canvas: null }));
+        } catch (e) { myStamps = []; }
+        if (O.tool === 'layer' && O.layer.cat === 'my') buildOpt();
+      }
+      async function loadMy(id) {
+        const m = myStamps.find(x => x.id === id);
+        if (m && !m.canvas) m.canvas = await loadCanvas(m.blob);
+      }
+      async function addMy(canvasOrBlob) {
+        if (myStamps.length >= MY_MAX) { toast(`マイスタンプは ${MY_MAX} 個までです。使わないものを消してください`); return false; }
+        let c = canvasOrBlob instanceof Blob ? await loadCanvas(canvasOrBlob) : canvasOrBlob;
+        if (!c) return false;
+        const k = Math.min(1, MY_SIDE / Math.max(c.width, c.height));
+        if (k < 1) { const n = newCanvas(c.width * k, c.height * k), g = n.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(layerSource(c, n.width, n.height), 0, 0, n.width, n.height); c = n; }
+        const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+        const id = 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        try { await myTx('readwrite', st => st.put({ id, blob, at: Date.now() })); } catch (e) { toast('マイスタンプを保存できませんでした'); return false; }
+        myStamps.push({ id, blob, url: URL.createObjectURL(blob), canvas: c });
+        return true;
+      }
+      async function delMy(id) {
+        try { await myTx('readwrite', st => st.delete(id)); } catch (e) { }
+        const m = myStamps.find(x => x.id === id);
+        if (m) URL.revokeObjectURL(m.url);
+        myStamps = myStamps.filter(x => x.id !== id);
+        if (lastStamp && lastStamp.cat === 'my' && lastStamp.id === id) lastStamp = null;
+        buildOpt();
+      }
+      $('stamp-file').addEventListener('change', async () => {
+        const files = [...$('stamp-file').files].filter(f => /^image\//.test(f.type));
+        $('stamp-file').value = '';
+        let n = 0;
+        for (const f of files) if (await addMy(f)) n++;
+        if (n) toast(`マイスタンプに ${n} 個入れました`);
+        O.layer.cat = 'my'; saveOpt(); buildOpt();
+      });
+      // 飾りなどの小さな見本（色が変わったら作り直す）
+      const thumbCache = new Map();
+      function stampThumb(spec) {
+        const key = JSON.stringify([spec, spec.cat === 'face' ? O.layer.fcolor : spec.cat === 'bubble' ? [O.layer.bfill, O.layer.bline] : [O.layer.dsame, O.layer.dcolor, O.layer.dline]]);
+        if (thumbCache.has(key)) return thumbCache.get(key);
+        const o = { ...O.layer, btext: '…' };
+        const c = IEStamps.make(spec, o, FONTS, [160, 100]);
+        let url = '';
+        if (c) { const k = Math.min(1, 96 / Math.max(c.width, c.height)), t = newCanvas(c.width * k, c.height * k); t.getContext('2d').drawImage(c, 0, 0, t.width, t.height); url = t.toDataURL(); }
+        thumbCache.set(key, url);
+        return url;
+      }
       async function openFile(file) {
         if (!file || !/^image\//.test(file.type)) { toast('画像のファイルを選んでください'); return; }
         if (E.ops.length && !await ask('今の編集を閉じて、新しい画像を開きますか？（保存していない変更は消えます）', '開く')) return;
@@ -2847,8 +3038,15 @@
             E.ops.pop(); E.redo = []; rebuild(); afterChange();
             l = E.pend = { ...last, regrab: last }; O.layer.alpha = Math.round(l.a * 100); O.layer.rot = Math.round(l.rot); buildOpt();
           }
-          if (!l) { toast('左の「重ねる画像を選ぶ」か、画像を落とす・貼り付ける（Ctrl+V）で、重ねる画像を入れてください'); return; }
-          const hit = layerHit(p, l);
+          const onImg = p[0] >= 0 && p[1] >= 0 && p[0] <= W() && p[1] <= H();
+          const hit = l ? layerHit(p, l) : '';
+          // スタンプを選んでいるときは、押したところにもう 1 つ置く（前のは重ねたことに）
+          if (!hit && onImg && (l ? l.stamp && l.stamp.id !== 'focus' : lastStamp)) {
+            const spec = l ? l.stamp : lastStamp, like = l || null;
+            placeStamp(spec, p, like);
+            return;
+          }
+          if (!l) { toast('左でスタンプを選ぶか、「重ねる画像を選ぶ」・画像を落とす・貼り付ける（Ctrl+V）で、重ねる画像を入れてください'); return; }
           if (!hit) return;
           E.drag = { kind: 'layer-' + hit, from: p, x0: l.x, y0: l.y, w0: l.w, h0: l.h, rot0: l.rot, d0: Math.max(1e-6, Math.hypot(p[0] - l.x, p[1] - l.y)), a0: Math.atan2(p[1] - l.y, p[0] - l.x) };
         } else if (tool === 'color') {
@@ -2954,6 +3152,7 @@
           push({ ...p });
           buildOpt();
         } else if (p.t === 'layer') {
+          if (p.stamp && p.stamp.cat === 'bubble') { await stampFontReady(); if (E.pend !== p) return; regenStamp(); }
           E.pend = null;
           const { regrab, ...op } = p;
           push(op);
@@ -2985,11 +3184,11 @@
         pen: 'なぞって描きます。',
         color: '',
         turn: '左の「回転・反転」「大きさを変える」を使います。',
-        layer: '中をドラッグで動かす・四隅で大きさ・上の丸で回す（Shift で 15° ずつ）。Enter で決めます。決めたすぐあとなら、もう一度つかんで動かせます。',
+        layer: 'スタンプ・画像は、中をドラッグで動かす・四隅で大きさ・上の丸で回す（Shift で 15° ずつ）。Enter で決めます。決めたすぐあとなら、もう一度つかんで動かせます。',
       };
       function buildOpt() {
         const t = O.tool, o = O[t];
-        const names = { mosaic: 'モザイク', blur: 'ぼかし', fill: '塗りつぶし', crop: '切り抜き', text: '文字', shape: '図形', pen: 'ペン', color: '色（背景・シルエット）', turn: '回転・反転・大きさ', layer: '画像を重ねる' };
+        const names = { mosaic: 'モザイク', blur: 'ぼかし', fill: '塗りつぶし', crop: '切り抜き', text: '文字', shape: '図形', pen: 'ペン', color: '色（背景・シルエット）', turn: '回転・反転・大きさ', layer: 'スタンプ・画像を重ねる' };
         $('opt-name').textContent = names[t];
         $('tools').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === t)));
         let h = '';
@@ -3044,9 +3243,41 @@
           h += `<button class="btn" type="button" data-act="to-bgremove" ${E.cur ? '' : 'disabled'} title="今の画像を、新しいタブの背景透過ツールで開きます">✂ 背景透過ツールで背景を消す →</button>`;
         } else if (t === 'layer') {
           const has = E.pend && E.pend.t === 'layer';
-          h += `<button class="btn" type="button" data-act="layer-pick" ${E.cur ? '' : 'disabled'}>📂 重ねる画像を選ぶ</button>`;
-          h += `<p class="field-note">${has ? '' : '画像を落とす・貼り付ける（Ctrl+V）でも重ねられます。'}ロゴ・透かし・アイコンなどに。背景が透明な PNG がきれいです。</p>`;
-          if (has) {
+          const cur = has && E.pend.stamp ? E.pend.stamp : lastStamp;
+          const on = sp => cur && cur.cat === sp.cat && cur.id === sp.id;
+          const sbtn = (sp, inner, title) => `<button type="button" data-stamp='${esc(JSON.stringify(sp))}' title="${esc(title)}" aria-pressed="${!!on(sp)}">${inner}</button>`;
+          h += seg('cat', [['face', '😊 顔かくし'], ['bubble', '💬 吹き出し'], ['decor', '✨ 飾り'], ['my', '⭐ マイ'], ['img', '🖼 画像']]);
+          if (o.cat === 'face') {
+            h += `<div class="stamp-grid">${IEStamps.FACE.map(ch => sbtn({ cat: 'face', id: ch }, esc(ch), ch)).join('')}</div>`;
+            h += `<div class="stamp-grid wide">${IEStamps.FACE_SHAPES.map(([id, nm]) => sbtn({ cat: 'face', id }, `<img src="${stampThumb({ cat: 'face', id })}" alt="">`, nm)).join('')}</div>`;
+            h += color('fcolor', '目線・丸の色');
+            h += '<p class="field-note">押すとまん中に置きます。そのあと画像の上を押すと、そこにもう 1 つ置けます（何人も隠すときに）。絵文字の絵柄は、使っているパソコン・スマホのものになります。</p>';
+          } else if (o.cat === 'bubble') {
+            h += `<textarea class="ie-text" data-k="btext" placeholder="吹き出しの文字（改行もできます）">${esc(o.btext)}</textarea>`;
+            h += `<div class="stamp-grid wide">${IEStamps.BUBBLES.map(([id, nm]) => sbtn({ cat: 'bubble', id }, `<img src="${stampThumb({ cat: 'bubble', id })}" alt="">`, nm)).join('')}</div>`;
+            h += seg('tail', [['left', '↙ しっぽ左'], ['right', '↘ しっぽ右'], ['none', 'なし']]);
+            h += seg('bfont', Object.entries(FONTS).map(([k, f]) => [k, f.name]));
+            h += color('bfill', '中の色');
+            h += color('bline', 'ふちの色');
+            h += color('bcolor', '文字の色');
+            h += '<p class="field-note">形を押すと置きます。置いたあとでも、文字・色を変えるとそのまま変わります。左右の向きは「しっぽ」で（反転すると文字も反転します）。</p>';
+          } else if (o.cat === 'decor') {
+            h += `<div class="stamp-grid">${IEStamps.DECOR.map(([id, nm]) => sbtn({ cat: 'decor', id }, `<img src="${stampThumb({ cat: 'decor', id })}" alt="">`, nm)).join('')}</div>`;
+            h += toggle('dline', '白いふち');
+            h += toggle('dsame', '色を選ぶ');
+            if (o.dsame) h += color('dcolor', '色');
+            h += '<p class="field-note">集中線は、画像いっぱいに置きます。</p>';
+          } else if (o.cat === 'my') {
+            h += myStamps.length
+              ? `<div class="stamp-grid">${myStamps.map(m => `<button type="button" data-my="${esc(m.id)}" title="マイスタンプ" aria-pressed="${!!on({ cat: 'my', id: m.id })}"><img src="${m.url}" alt=""><span class="my-del" data-mydel="${esc(m.id)}" title="消す" role="button" aria-label="消す">×</span></button>`).join('')}</div>`
+              : '<p class="field-note">まだありません。自分のアバターやロゴを入れておくと、次からワンタッチで貼れます。</p>';
+            h += `<div class="btn-row"><button class="btn btn-sm" type="button" data-act="my-add">＋ 画像から入れる</button><button class="btn btn-sm" type="button" data-act="my-save" ${has ? '' : 'disabled'} title="今置いている画像・スタンプを、マイスタンプに入れます">＋ 今のをマイスタンプに</button></div>`;
+            h += `<p class="field-note">このブラウザの中にだけ置きます（どこにも送りません）。${MY_MAX} 個まで。</p>`;
+          } else {
+            h += `<button class="btn" type="button" data-act="layer-pick" ${E.cur ? '' : 'disabled'}>📂 重ねる画像を選ぶ</button>`;
+            h += `<p class="field-note">${has ? '' : '画像を落とす・貼り付ける（Ctrl+V）でも重ねられます。'}ロゴ・透かし・アイコンなどに。背景が透明な PNG がきれいです。</p>`;
+          }
+          if (has && !E.pend.stamp) {
             const l = E.pend, up = l.w / l.img.width;
             h += `<p class="field-note">重ねる画像：${l.img.width} × ${l.img.height}（今 ${Math.round(up * 100)}%）${up > 1.05 ? '<br><b>元の画像より大きくしているので、ぼやけます。</b>大きく使うときは、大きな画像を選んでください。' : ''}</p>`;
           }
@@ -3081,6 +3312,14 @@
         if (E.pend && E.pend.t === 'text') { const n = textOp(E.pend.x, E.pend.y); E.pend = n; drawOv(); }
         if (E.pend && E.pend.t === 'layer') { E.pend.a = O.layer.alpha / 100; E.pend.rot = O.layer.rot; }
       };
+      // スタンプの色・文字・形を変えたとき
+      const stampChanged = k => {
+        if (O.tool !== 'layer' || !STAMP_KEYS.includes(k)) return;
+        regenStamp(); drawOv();
+        if (k === 'bfont' && E.pend && E.pend.stamp && E.pend.stamp.cat === 'bubble') stampFontReady().then(() => { regenStamp(); drawOv(); });
+        // 見本の色を合わせる（文字を打っている間は作り直さない）
+        if (k !== 'btext' && k !== 'bfont' && k !== 'tail') buildOpt();
+      };
       $('opt').addEventListener('input', e => {
         const el = e.target.closest('[data-k]');
         if (!el) return;
@@ -3090,10 +3329,16 @@
         else o[k] = el.value;
         saveOpt(); paintVals(); pendTextSync();
         if (el.type === 'checkbox' && (k === 'band' || k === 'hl' || k === 'clear')) buildOpt();
+        // 色は選んでいる間は描き直すだけ（欄を作り直すと色の選び方が閉じる）。決めたら change で見本も直す
+        if (el.type === 'color') { if (O.tool === 'layer' && STAMP_KEYS.includes(k)) regenStamp(); }
+        else stampChanged(k);
         if (k === 'text') { const b = $('opt').querySelector('[data-act=commit]'); if (b) b.disabled = !(E.pend && E.pend.t === 'text'); }
         drawOv();
       });
-      $('opt').addEventListener('change', e => { if (e.target.id === 'rs-w' || e.target.id === 'rs-h') keepRatio(e.target.id); });
+      $('opt').addEventListener('change', e => {
+        if (e.target.id === 'rs-w' || e.target.id === 'rs-h') keepRatio(e.target.id);
+        if (e.target.type === 'color' && e.target.dataset.k) stampChanged(e.target.dataset.k);
+      });
       function keepRatio(changed) {
         if (!O.turn.keep || !E.cur) return;
         if (changed === 'rs-w') $('rs-h').value = Math.max(1, Math.round(+$('rs-w').value * H() / W()));
@@ -3106,6 +3351,7 @@
           const k = sg.closest('[data-seg]').dataset.seg;
           O[O.tool][k] = sg.dataset.v;
           saveOpt(); pendTextSync();
+          if (O.tool === 'layer') { regenStamp(); if (k === 'bfont') stampChanged(k); }
           if (O.tool === 'crop' && E.pend && E.pend.t === 'crop' && RATIOS[O.crop.ratio]) {
             // 比を変えたら、今の枠を合わせる
             const r = E.pend.r; E.pend.r = cropRect([r[0], r[1]], [r[0] + r[2], r[1] + r[3]]);
@@ -3119,8 +3365,19 @@
           O[O.tool][k] = sw.dataset.c; saveOpt();
           const inp = $('opt').querySelector(`input[type=color][data-k="${k}"]`); if (inp) inp.value = sw.dataset.c;
           pendTextSync(); drawOv();
+          stampChanged(k);
           return;
         }
+        const md = e.target.closest('[data-mydel]');
+        if (md) {
+          e.stopPropagation();
+          ask('このマイスタンプを消しますか？', '消す').then(y => { if (y) delMy(md.dataset.mydel); });
+          return;
+        }
+        const st = e.target.closest('[data-stamp]');
+        if (st) { try { placeStamp(JSON.parse(st.dataset.stamp)); } catch (err) { } return; }
+        const my = e.target.closest('[data-my]');
+        if (my) { placeStamp({ cat: 'my', id: my.dataset.my }); return; }
         const rs = e.target.closest('[data-rs]');
         if (rs && E.cur) {
           const v = rs.dataset.rs;
@@ -3135,6 +3392,12 @@
         const act = a.dataset.act;
         if (act === 'commit') commitPend();
         else if (act === 'layer-pick') $('layer-file').click();
+        else if (act === 'my-add') $('stamp-file').click();
+        else if (act === 'my-save' && E.pend && E.pend.t === 'layer') {
+          const l = E.pend;
+          // 反転・傾きはそのままでは入れない（元の絵を入れる）
+          addMy(l.img).then(ok => { if (ok) { toast('マイスタンプに入れました'); buildOpt(); } });
+        }
         else if (act.startsWith('layer-') && E.pend && E.pend.t === 'layer') {
           const l = E.pend;
           if (act === 'layer-flip') l.flip = !l.flip;
@@ -3332,6 +3595,7 @@
       buildOpt();
       afterChange();
       $('info').textContent = '';
+      loadMyList();
       // ほかのツールから渡された画像
       DonnmaHandoff.receive().then(f => { if (f) openFile(f); });
     })();
