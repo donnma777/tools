@@ -158,7 +158,7 @@ def toolmenu_lines(root, rel):
         out += ['        </div>', '      </section>']
     site = [('https://donnma.com/blog/', 'ブログ'), ('https://donnma.com/profile/', 'プロフィール'),
             ('https://donnma.com/link/', 'リンク'), ('https://donnma.com/form/', 'お問い合わせ'),
-            ('https://donnma.booth.pm/item_lists/nevT9GeV', 'BOOTH'), ('https://twitter.com/donnma777', 'X（@donnma777）')]
+            ('https://donnma.booth.pm/', 'BOOTH'), ('https://twitter.com/donnma777', 'X（@donnma777）')]
     out += ['      <p class="toolmenu-none" hidden>見つかりませんでした</p>',
             '    </div>',
             '    <nav class="toolmenu-foot" aria-label="どんまうんど（donnma.com）">',

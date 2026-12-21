@@ -4,7 +4,7 @@
 
 - サイト: https://donnma.com/tool/
 - 公式サイト: https://donnma.com/
-- BOOTH: https://donnma.booth.pm/item_lists/nevT9GeV
+- BOOTH: https://donnma.booth.pm/
 
 ---
 
