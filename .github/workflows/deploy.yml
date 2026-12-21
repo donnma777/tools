@@ -92,6 +92,8 @@ jobs:
           rm -rf .github _shared
           # api/ は PHP なので GitHub Pages では動かない（tools.donnma.com からは donnma.com/tool/api/ を呼ぶ）
           rm -rf api
+          # .htaccess は donnma.com 用（https・www の転送）
+          rm -f .htaccess
           # 各フォルダの README.md（開発メモ）も公開しない
           find . -path ./.git -prune -o -name README.md -type f -exec rm -f {} +
           git add -A
