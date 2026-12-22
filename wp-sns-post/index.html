@@ -833,6 +833,35 @@
       .g-faq summary::before { left: 14px; }
       .g-faq p { padding-left: 16px; }
     }
+    /* guide-dark: OS がダークモードのときは台紙も暗くする */
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --plum-ink: #ecdfe5;
+        --accent-ink: #ff9bb3;
+        --line-ink: rgba(255, 190, 212, 0.16);
+      }
+      main {
+        background:
+          linear-gradient(rgba(31, 12, 24, 0.9), rgba(31, 12, 24, 0.9)),
+          var(--bg) url("../image/pattern.svg?v=20260929") center top / 300px 300px repeat;
+      }
+      .guide {
+        background: rgba(44, 24, 36, 0.97);
+        box-shadow: 0 0 0 6px rgba(44, 24, 36, 0.5);
+      }
+      .g-crumbs span { color: rgba(236, 223, 229, 0.55); }
+      .g-meta { color: rgba(236, 223, 229, 0.72); }
+      .g-kind { background: rgba(255, 133, 161, 0.14); }
+      .guide a.g-btn-secondary { background: #36202d; color: var(--plum-ink); }
+      .g-figures img { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); }
+      .g-toc, .g-related li { background: rgba(255, 255, 255, 0.04); }
+      .g-note { background: rgba(255, 133, 161, 0.09); }
+      .g-section code { background: rgba(255, 255, 255, 0.08); }
+      .g-code { background: #170911; }
+      .g-feature, .g-table, .g-faq { background: #36202d; }
+      .g-table th { background: rgba(255, 133, 161, 0.1); }
+    }
+    /* /guide-dark */
 
   </style>
 </head>
