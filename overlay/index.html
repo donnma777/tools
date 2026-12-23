@@ -62,8 +62,9 @@
       --plum-ink: #6e3551;
     }
 
+    /* 背景にウサギの柄をうっすら（ツール一覧と同じ ../image/pattern-dark.svg） */
     body {
-      background: var(--bg);
+      background: var(--bg) url("../image/pattern-dark.svg?v=20261224") 0 0 / 300px 300px repeat fixed;
       color: var(--text);
       font-family: 'Zen Maru Gothic', 'Hiragino Maru Gothic ProN', 'Meiryo', sans-serif;
       font-weight: 500;
@@ -656,14 +657,32 @@
       padding: 56px 24px 64px;
     }
 
-    /* 本家と同じ「左にピンクの縦線」の見出し */
+    /* 見出しの頭にウサギの顔（本家ブログの h3・ツール一覧と同じ形） */
+    :root {
+      --rabbit-face: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-18 -21 36 36'%3E%3Cdefs%3E%3Cmask id='m'%3E%3Cg fill='white'%3E%3Cellipse cx='-6.5' cy='-11' rx='4.4' ry='8.5' transform='rotate%28-8 -6.5 -11%29'/%3E%3Cellipse cx='6.5' cy='-11' rx='4.4' ry='8.5' transform='rotate%288 6.5 -11%29'/%3E%3Cellipse cx='0' cy='2' rx='16' ry='12'/%3E%3C/g%3E%3Cellipse cx='-5.2' cy='3' rx='1.9' ry='2.3' fill='black'/%3E%3Cellipse cx='5.2' cy='3' rx='1.9' ry='2.3' fill='black'/%3E%3C/mask%3E%3C/defs%3E%3Crect x='-18' y='-21' width='36' height='36' mask='url%28%23m%29'/%3E%3C/svg%3E");
+    }
+
     .section-title {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
       font-size: 1.15rem;
       font-weight: 900;
       color: var(--text);
-      border-left: 5px solid var(--accent);
-      padding: 6px 0 6px 16px;
+      padding: 6px 0;
       margin: 48px 0 20px;
+    }
+
+    .section-title::before {
+      content: '';
+      flex: none;
+      align-self: center;
+      width: 1.6em;
+      height: 1.6em;
+      margin-right: 10px;
+      background: var(--accent);
+      -webkit-mask: var(--rabbit-face) center / contain no-repeat;
+      mask: var(--rabbit-face) center / contain no-repeat;
     }
 
     /* ── Banner row ── */
