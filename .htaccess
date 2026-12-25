@@ -1,9 +1,0 @@
-# donnma.com/tool/ 用（GitHub Pages には送らない）
-# ないページは今までどおり WordPress の 404 ページを出す
-ErrorDocument 404 /index.php
-
-# http と www を https://donnma.com/tool/ にまとめる（1回の 301）
-RewriteEngine On
-RewriteCond %{HTTPS} !on [OR]
-RewriteCond %{HTTP_HOST} ^www\. [NC]
-RewriteRule ^(.*)$ https://donnma.com/tool/$1 [R=301,L]
