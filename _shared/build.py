@@ -35,7 +35,8 @@ tools.json の書き方:
             pc   true で「PC向け」を付ける
 
 更新の一覧は _shared/updates.json から作る（新しいものを上に。トップには先頭の5件、updates/ には全部が出る）:
-  date  2026-12-21 の形    tool  tools.json のカードの id    kind  new（新しく公開）か add（機能の追加）    text  1行の説明
+  date  2026-12-21 の形    tool  tools.json のカードの id    kind  下の KINDS    text  1行の説明（40文字くらいまで）
+  何を載せるかの決まりは README の「更新履歴に載せるもの」。RSS（updates/feed.xml、新しい20件）も一緒に書き出す
   <!-- shared:updates root="../" --> <!-- /shared:updates -->（updates/index.html）
 
 sitemap.xml の更新日（<lastmod>）も入れる。日付が変わるのは、次のどちらかのとき（新しいほうを使う）:
@@ -95,15 +96,29 @@ def attr(t):
     return html.escape(str(t), quote=True)
 
 
+# 更新の種類（updates.json の kind → 画面に出す文字）
+KINDS = {'new': '公開', 'add': '追加', 'change': '変更', 'fix': '修正'}
+TEXT_MAX = 45   # 目安は40文字。これを超えたら止める
+FEED_MAX = 20
+
+
 def updates_data():
     """更新の一覧。ツールの名前と開く先は tools.json から取る"""
     data = json.loads((SHARED / 'tools.json').read_text(encoding='utf-8'))
     cards = {c['id']: c for s in data['sections'] for c in s['cards']}
     ups = json.loads((SHARED / 'updates.json').read_text(encoding='utf-8'))['updates']
+    seen = set()
     for u in ups:
+        if (u['date'], u['tool']) in seen:
+            raise SystemExit(f'updates.json：同じツールの同じ日の更新は1件にまとめてください: {u["date"]} {u["tool"]}')
+        seen.add((u['date'], u['tool']))
+        if len(u['text']) > TEXT_MAX:
+            raise SystemExit(f'updates.json の text が長すぎます（{len(u["text"])}文字。40文字くらいまで）: {u["text"]}')
+        if u['date'] > datetime.date.today().isoformat():
+            raise SystemExit(f'updates.json の date が先の日付です（公開した日を書いてください）: {u["date"]} {u["tool"]}')
         if u['tool'] not in cards:
             raise SystemExit(f'updates.json の tool が tools.json にありません: {u["tool"]}')
-        if u['kind'] not in ('new', 'add') or not re.fullmatch(r'\d{4}-\d\d-\d\d', u['date']):
+        if u['kind'] not in KINDS or not re.fullmatch(r'\d{4}-\d\d-\d\d', u['date']):
             raise SystemExit(f'updates.json の kind か date が正しくありません: {u}')
         c = cards[u['tool']]
         u['name'] = c['name']
@@ -120,7 +135,7 @@ def updates_items(ups, root):
     for u in ups:
         _, m, d = u['date'].split('-')
         href = u['href'] if u['href'].startswith('http') else root + u['href']
-        kind = '<span class="updates-kind is-new">公開</span>' if u['kind'] == 'new' else '<span class="updates-kind">追加</span>'
+        kind = f'<span class="updates-kind{" is-new" if u["kind"] == "new" else ""}">{KINDS[u["kind"]]}</span>'
         out.append(f'  <li><a href="{attr(href)}"><time datetime="{u["date"]}">{int(m)}/{int(d)}</time>{kind}'
                    f'<span><b>{esc(u["name"])}</b><span class="updates-text">{esc(u["text"])}</span></span></a></li>')
     return out + ['</ul>']
@@ -316,6 +331,32 @@ def build(text, rel=None):
     return text
 
 
+def feed(check):
+    """更新履歴の RSS（updates/feed.xml）。時刻は一律で日本時間の 18:00。直すところがあれば、そのファイル名を返す"""
+    def when(d):
+        d = datetime.date.fromisoformat(d)   # 曜日と月は、パソコンの言語に関係なく英語で書く
+        return f'{"Mon Tue Wed Thu Fri Sat Sun".split()[d.weekday()]}, {d.day:02} {"Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()[d.month - 1]} {d.year} 18:00:00 +0900'
+    ups = updates_data()[:FEED_MAX]
+    out = ['<?xml version="1.0" encoding="UTF-8"?>', '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">', '<channel>',
+           '  <title>どんまうんど Tools の更新履歴</title>', f'  <link>{SITE}updates/</link>',
+           '  <description>新しく公開したツールと、追加した機能のお知らせ</description>', '  <language>ja</language>',
+           f'  <atom:link href="{SITE}updates/feed.xml" rel="self" type="application/rss+xml"/>',
+           f'  <lastBuildDate>{when(ups[0]["date"])}</lastBuildDate>']
+    for u in ups:
+        link = u['href'] if u['href'].startswith('http') else SITE + u['href']
+        # guid が変わるとリーダーにもう一度届くので、日付とツールの id だけで作る
+        out += ['  <item>', f'    <title>【{KINDS[u["kind"]]}】{esc(u["name"])}：{esc(u["text"])}</title>', f'    <link>{esc(link)}</link>',
+                f'    <guid isPermaLink="false">donnma-tools:{u["date"]}:{esc(u["tool"])}</guid>', f'    <pubDate>{when(u["date"])}</pubDate>',
+                f'    <description>{esc(u["text"])}</description>', '  </item>']
+    text = '\n'.join(out + ['</channel>', '</rss>']) + '\n'
+    path = ROOT / 'updates' / 'feed.xml'
+    if path.exists() and path.read_text(encoding='utf-8') == text:
+        return []
+    if not check:
+        path.write_text(text, encoding='utf-8')
+    return ['updates/feed.xml']
+
+
 SITE = 'https://donnma.com/tool/'
 LASTMOD = SHARED / 'lastmod.json'
 
@@ -385,7 +426,7 @@ def main():
         if not check:
             with open(path, 'w', encoding='utf-8', newline='') as f:
                 f.write(new)
-    stale += sitemap(check)
+    stale += feed(check) + sitemap(check)
     if check:
         for p in stale:
             print(f'書き換えが要ります: {p}')

@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+  <title>どんまうんど Tools の更新履歴</title>
+  <link>https://donnma.com/tool/updates/</link>
+  <description>新しく公開したツールと、追加した機能のお知らせ</description>
+  <language>ja</language>
+  <atom:link href="https://donnma.com/tool/updates/feed.xml" rel="self" type="application/rss+xml"/>
+  <lastBuildDate>Mon, 21 Dec 2026 18:00:00 +0900</lastBuildDate>
+  <item>
+    <title>【公開】.htaccess メーカー：https の統一・転送・キャッシュの設定を、チェックだけで作成</title>
+    <link>https://donnma.com/tool/htaccess/</link>
+    <guid isPermaLink="false">donnma-tools:2026-12-21:htaccess</guid>
+    <pubDate>Mon, 21 Dec 2026 18:00:00 +0900</pubDate>
+    <description>https の統一・転送・キャッシュの設定を、チェックだけで作成</description>
+  </item>
+  <item>
+    <title>【追加】かんたん画像編集：スタンプ・虫眼鏡・枠・画像を並べる機能、明るさや色の調整を追加</title>
+    <link>https://donnma.com/tool/image-edit/</link>
+    <guid isPermaLink="false">donnma-tools:2026-12-21:image-edit</guid>
+    <pubDate>Mon, 21 Dec 2026 18:00:00 +0900</pubDate>
+    <description>スタンプ・虫眼鏡・枠・画像を並べる機能、明るさや色の調整を追加</description>
+  </item>
+  <item>
+    <title>【追加】サムネイルメーカー：集中線・吹き出し・絵文字などのスタンプを追加</title>
+    <link>https://donnma.com/tool/thumbnail/</link>
+    <guid isPermaLink="false">donnma-tools:2026-12-21:thumbnail</guid>
+    <pubDate>Mon, 21 Dec 2026 18:00:00 +0900</pubDate>
+    <description>集中線・吹き出し・絵文字などのスタンプを追加</description>
+  </item>
+  <item>
+    <title>【追加】履歴書メーカー：証明写真を作れるように（L判に並べて印刷）</title>
+    <link>https://donnma.com/tool/rirekisho/</link>
+    <guid isPermaLink="false">donnma-tools:2026-12-21:rirekisho</guid>
+    <pubDate>Mon, 21 Dec 2026 18:00:00 +0900</pubDate>
+    <description>証明写真を作れるように（L判に並べて印刷）</description>
+  </item>
+  <item>
+    <title>【追加】OGPチェッカー：OGPタグの作成と、転送・ヘッダーの確認を追加</title>
+    <link>https://donnma.com/tool/ogp-checker/</link>
+    <guid isPermaLink="false">donnma-tools:2026-12-21:ogp-checker</guid>
+    <pubDate>Mon, 21 Dec 2026 18:00:00 +0900</pubDate>
+    <description>OGPタグの作成と、転送・ヘッダーの確認を追加</description>
+  </item>
+  <item>
+    <title>【追加】robots.txt チェッカー：サイトマップの確認と作成を追加</title>
+    <link>https://donnma.com/tool/robots-checker/</link>
+    <guid isPermaLink="false">donnma-tools:2026-12-21:robots-checker</guid>
+    <pubDate>Mon, 21 Dec 2026 18:00:00 +0900</pubDate>
+    <description>サイトマップの確認と作成を追加</description>
+  </item>
+  <item>
+    <title>【追加】かんたん画像編集：画像の上に別の画像を重ねられるように</title>
+    <link>https://donnma.com/tool/image-edit/</link>
+    <guid isPermaLink="false">donnma-tools:2026-12-20:image-edit</guid>
+    <pubDate>Sun, 20 Dec 2026 18:00:00 +0900</pubDate>
+    <description>画像の上に別の画像を重ねられるように</description>
+  </item>
+  <item>
+    <title>【公開】チーム分けメーカー：名前を貼るだけでランダムにチーム分け</title>
+    <link>https://donnma.com/tool/team/</link>
+    <guid isPermaLink="false">donnma-tools:2026-12-18:team</guid>
+    <pubDate>Fri, 18 Dec 2026 18:00:00 +0900</pubDate>
+    <description>名前を貼るだけでランダムにチーム分け</description>
+  </item>
+  <item>
+    <title>【公開】ファビコンメーカー：画像・文字・絵文字からサイトのアイコン一式を作成</title>
+    <link>https://donnma.com/tool/favicon/</link>
+    <guid isPermaLink="false">donnma-tools:2026-12-18:favicon</guid>
+    <pubDate>Fri, 18 Dec 2026 18:00:00 +0900</pubDate>
+    <description>画像・文字・絵文字からサイトのアイコン一式を作成</description>
+  </item>
+  <item>
+    <title>【公開】GIFアニメメーカー：画像や動画から GIF を作成。Discord・Twitch の容量に自動で合わせる</title>
+    <link>https://donnma.com/tool/gif/</link>
+    <guid isPermaLink="false">donnma-tools:2026-12-18:gif</guid>
+    <pubDate>Fri, 18 Dec 2026 18:00:00 +0900</pubDate>
+    <description>画像や動画から GIF を作成。Discord・Twitch の容量に自動で合わせる</description>
+  </item>
+  <item>
+    <title>【追加】かんたん画像編集：Twitch・Discord のエモートの大きさでまとめて書き出せるように</title>
+    <link>https://donnma.com/tool/image-edit/</link>
+    <guid isPermaLink="false">donnma-tools:2026-12-18:image-edit</guid>
+    <pubDate>Fri, 18 Dec 2026 18:00:00 +0900</pubDate>
+    <description>Twitch・Discord のエモートの大きさでまとめて書き出せるように</description>
+  </item>
+  <item>
+    <title>【追加】マークダウンメーカー：文字数・X の字数・原稿用紙換算の表示を追加</title>
+    <link>https://donnma.com/tool/markdown/</link>
+    <guid isPermaLink="false">donnma-tools:2026-12-18:markdown</guid>
+    <pubDate>Fri, 18 Dec 2026 18:00:00 +0900</pubDate>
+    <description>文字数・X の字数・原稿用紙換算の表示を追加</description>
+  </item>
+  <item>
+    <title>【公開】かんたん画像編集：モザイク・切り抜き・文字入れなどをブラウザだけで</title>
+    <link>https://donnma.com/tool/image-edit/</link>
+    <guid isPermaLink="false">donnma-tools:2026-12-17:image-edit</guid>
+    <pubDate>Thu, 17 Dec 2026 18:00:00 +0900</pubDate>
+    <description>モザイク・切り抜き・文字入れなどをブラウザだけで</description>
+  </item>
+  <item>
+    <title>【公開】配信パネルメーカー：表・カウンター・テロップなどを OBS に表示</title>
+    <link>https://donnma.com/tool/panel/</link>
+    <guid isPermaLink="false">donnma-tools:2026-12-17:panel</guid>
+    <pubDate>Thu, 17 Dec 2026 18:00:00 +0900</pubDate>
+    <description>表・カウンター・テロップなどを OBS に表示</description>
+  </item>
+  <item>
+    <title>【公開】ビンゴカードメーカー：カードの印刷・配布から抽選まで</title>
+    <link>https://donnma.com/tool/bingo/</link>
+    <guid isPermaLink="false">donnma-tools:2026-12-17:bingo</guid>
+    <pubDate>Thu, 17 Dec 2026 18:00:00 +0900</pubDate>
+    <description>カードの印刷・配布から抽選まで</description>
+  </item>
+  <item>
+    <title>【公開】カラーパレットメーカー：画像から色を取り出して配色を作成</title>
+    <link>https://donnma.com/tool/palette/</link>
+    <guid isPermaLink="false">donnma-tools:2026-12-17:palette</guid>
+    <pubDate>Thu, 17 Dec 2026 18:00:00 +0900</pubDate>
+    <description>画像から色を取り出して配色を作成</description>
+  </item>
+  <item>
+    <title>【追加】Kasane（重）：正式版（0.6.0）になりました</title>
+    <link>https://donnma.com/tool/kasane/</link>
+    <guid isPermaLink="false">donnma-tools:2026-12-17:kasane</guid>
+    <pubDate>Thu, 17 Dec 2026 18:00:00 +0900</pubDate>
+    <description>正式版（0.6.0）になりました</description>
+  </item>
+  <item>
+    <title>【公開】Kasane（重）：写真・動画の整理アプリの β 版</title>
+    <link>https://donnma.com/tool/kasane/</link>
+    <guid isPermaLink="false">donnma-tools:2026-12-15:kasane</guid>
+    <pubDate>Tue, 15 Dec 2026 18:00:00 +0900</pubDate>
+    <description>写真・動画の整理アプリの β 版</description>
+  </item>
+  <item>
+    <title>【公開】Kanade（奏）：PC の中だけで動く音楽プレイヤー</title>
+    <link>https://donnma.com/tool/kanade/</link>
+    <guid isPermaLink="false">donnma-tools:2026-11-30:kanade</guid>
+    <pubDate>Mon, 30 Nov 2026 18:00:00 +0900</pubDate>
+    <description>PC の中だけで動く音楽プレイヤー</description>
+  </item>
+  <item>
+    <title>【公開】鼻歌 MIDI 変換：鼻歌や楽器の音を MIDI に変換</title>
+    <link>https://donnma.com/tool/hum-midi/</link>
+    <guid isPermaLink="false">donnma-tools:2026-11-19:hum-midi</guid>
+    <pubDate>Thu, 19 Nov 2026 18:00:00 +0900</pubDate>
+    <description>鼻歌や楽器の音を MIDI に変換</description>
+  </item>
+</channel>
+</rss>
