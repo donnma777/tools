@@ -1156,6 +1156,49 @@
     }
     /* /shared:updates-style */
 
+    /* 上に戻る（下へ動いたら右下に出る） */
+    .to-top {
+      position: fixed;
+      right: 20px;
+      bottom: calc(20px + var(--ad-bottom, 0px));
+      z-index: 40;
+      display: grid;
+      place-items: center;
+      width: 48px;
+      height: 48px;
+      color: var(--on-accent);
+      background: var(--accent);
+      border: 0;
+      border-radius: 50%;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+      cursor: pointer;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.2s, visibility 0.2s;
+    }
+
+    .to-top.show {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .to-top:focus-visible {
+      outline: 3px solid var(--text);
+      outline-offset: 2px;
+    }
+
+    .to-top svg {
+      width: 24px;
+      height: 24px;
+    }
+
+    @media (max-width: 600px) {
+      .to-top {
+        right: 14px;
+        bottom: calc(14px + var(--ad-bottom, 0px));
+      }
+    }
+
     /* 大きな画面：広げて、ツールのカードを3列・4列に */
     @media (min-width: 1600px) {
 
@@ -2233,7 +2276,38 @@
   </footer>
   <!-- /shared:footer -->
 
+  <button type="button" class="to-top" id="to-top" aria-label="上に戻る" title="上に戻る">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15l7-7 7 7" /></svg>
+  </button>
+
   <script>
+    // 上に戻る：検索欄が見えなくなったら出す。押すと検索欄と分類ボタンのところへ
+    (() => {
+      const b = document.getElementById('to-top'), s = document.querySelector('.tool-search');
+      if (!b || !s) return;
+      // 下に貼りつく広告（アンカー広告）が出ているときは、その上に出す
+      const fitAd = () => {
+        let h = 0;
+        for (const a of document.querySelectorAll('ins.adsbygoogle')) {
+          const c = getComputedStyle(a);
+          if (c.position !== 'fixed' || c.display === 'none' || c.visibility === 'hidden') continue;
+          const r = a.getBoundingClientRect();
+          if (r.height >= 20 && r.width >= 100 && r.top > innerHeight / 2 && r.bottom >= innerHeight - 8) h = Math.max(h, innerHeight - r.top);
+        }
+        b.style.setProperty('--ad-bottom', h + 'px');
+      };
+      new IntersectionObserver(([e]) => {
+        const on = !e.isIntersecting && e.boundingClientRect.top < 0;
+        if (on) fitAd();
+        b.classList.toggle('show', on);
+      }).observe(s);
+      addEventListener('scroll', () => { if (b.classList.contains('show')) fitAd(); }, { passive: true });
+      b.addEventListener('click', () => {
+        const y = s.getBoundingClientRect().top + scrollY - 80;   // 上に貼りついたメニューのぶん
+        scrollTo({ top: y, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      });
+    })();
+
     // ツールを探す：名前・説明・札で絞り込む（ひらがな・カタカナは同じに扱う）
     (() => {
       const q = document.getElementById('tool-q'), info = document.getElementById('tool-q-info');
