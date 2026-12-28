@@ -587,6 +587,57 @@
     }
     /* /shared:header-footer */
 
+    /* shared:to-top */
+    /* 上に戻る（下へ動いたら右下に出る） */
+    .to-top {
+      position: fixed;
+      right: 20px;
+      bottom: calc(20px + var(--lift, 0px));
+      z-index: 40;
+      display: grid;
+      place-items: center;
+      width: 48px;
+      height: 48px;
+      color: #2a1020;
+      background: var(--to-top-bg, #ff85a1);
+      border: 0;
+      border-radius: 50%;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+      cursor: pointer;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.2s, visibility 0.2s;
+    }
+
+    .to-top.show {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .to-top:focus-visible {
+      outline: 3px solid var(--text);
+      outline-offset: 2px;
+    }
+
+    .to-top svg {
+      width: 24px;
+      height: 24px;
+    }
+
+    @media (max-width: 600px) {
+      .to-top {
+        right: 14px;
+        bottom: calc(14px + var(--lift, 0px));
+      }
+    }
+
+    @media print {
+      .to-top {
+        display: none;
+      }
+    }
+    /* /shared:to-top */
+
     main {
       flex: 1;
       padding: 40px 24px 64px;
@@ -1338,6 +1389,42 @@
     </div>
   </footer>
   <!-- /shared:footer -->
+
+  <!-- shared:to-top target=".g-toc" label="目次に戻る" -->
+  <button type="button" class="to-top" id="to-top" aria-label="目次に戻る" title="目次に戻る">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15l7-7 7 7" /></svg>
+  </button>
+  <script>
+    // 上に戻る：目当ての場所（検索欄・目次など）が上に隠れたら出す。押すとそこへ戻る
+    (() => {
+      const b = document.getElementById('to-top'), s = document.querySelector('.g-toc');
+      if (!b || !s) return;
+      // 下に貼りつく広告（アンカー広告）やフッターに重ならないよう、その上に出す
+      const foot = document.querySelector('footer');
+      const fit = () => {
+        let h = foot ? Math.max(0, innerHeight - foot.getBoundingClientRect().top) : 0;
+        for (const a of document.querySelectorAll('ins.adsbygoogle')) {
+          const c = getComputedStyle(a);
+          if (c.position !== 'fixed' || c.display === 'none' || c.visibility === 'hidden') continue;
+          const r = a.getBoundingClientRect();
+          if (r.height >= 20 && r.width >= 100 && r.top > innerHeight / 2 && r.bottom >= innerHeight - 8) h = Math.max(h, innerHeight - r.top);
+        }
+        b.style.setProperty('--lift', h + 'px');
+      };
+      const check = () => {
+        const on = s.getBoundingClientRect().bottom < 0;
+        if (on) fit();
+        b.classList.toggle('show', on);
+      };
+      for (const n of ['scroll', 'resize', 'load']) addEventListener(n, check, { passive: true });
+      check();
+      b.addEventListener('click', () => {
+        const y = s.getBoundingClientRect().top + scrollY - 80;   // 上に貼りついたメニューのぶん
+        scrollTo({ top: y, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      });
+    })();
+  </script>
+  <!-- /shared:to-top -->
 
 </body>
 

@@ -1156,6 +1156,7 @@
     }
     /* /shared:updates-style */
 
+    /* shared:to-top */
     /* 上に戻る（下へ動いたら右下に出る） */
     .to-top {
       position: fixed;
@@ -1166,8 +1167,8 @@
       place-items: center;
       width: 48px;
       height: 48px;
-      color: var(--on-accent);
-      background: var(--accent);
+      color: #2a1020;
+      background: var(--to-top-bg, #ff85a1);
       border: 0;
       border-radius: 50%;
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
@@ -1198,6 +1199,13 @@
         bottom: calc(14px + var(--lift, 0px));
       }
     }
+
+    @media print {
+      .to-top {
+        display: none;
+      }
+    }
+    /* /shared:to-top */
 
     /* 大きな画面：広げて、ツールのカードを3列・4列に */
     @media (min-width: 1600px) {
@@ -2276,12 +2284,12 @@
   </footer>
   <!-- /shared:footer -->
 
+  <!-- shared:to-top target=".tool-search" -->
   <button type="button" class="to-top" id="to-top" aria-label="上に戻る" title="上に戻る">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15l7-7 7 7" /></svg>
   </button>
-
   <script>
-    // 上に戻る：検索欄が見えなくなったら出す。押すと検索欄と分類ボタンのところへ
+    // 上に戻る：目当ての場所（検索欄・目次など）が上に隠れたら出す。押すとそこへ戻る
     (() => {
       const b = document.getElementById('to-top'), s = document.querySelector('.tool-search');
       if (!b || !s) return;
@@ -2297,18 +2305,22 @@
         }
         b.style.setProperty('--lift', h + 'px');
       };
-      new IntersectionObserver(([e]) => {
-        const on = !e.isIntersecting && e.boundingClientRect.top < 0;
+      const check = () => {
+        const on = s.getBoundingClientRect().bottom < 0;
         if (on) fit();
         b.classList.toggle('show', on);
-      }).observe(s);
-      for (const n of ['scroll', 'resize']) addEventListener(n, () => { if (b.classList.contains('show')) fit(); }, { passive: true });
+      };
+      for (const n of ['scroll', 'resize', 'load']) addEventListener(n, check, { passive: true });
+      check();
       b.addEventListener('click', () => {
         const y = s.getBoundingClientRect().top + scrollY - 80;   // 上に貼りついたメニューのぶん
         scrollTo({ top: y, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
       });
     })();
+  </script>
+  <!-- /shared:to-top -->
 
+  <script>
     // ツールを探す：名前・説明・札で絞り込む（ひらがな・カタカナは同じに扱う）
     (() => {
       const q = document.getElementById('tool-q'), info = document.getElementById('tool-q-info');

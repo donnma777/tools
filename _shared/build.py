@@ -20,6 +20,10 @@
   home  ロゴをリンクにしない（トップページ用）
   note  フッターの GitHub の横に足す一言
 
+長いページの右下に出る「上に戻る」ボタン（スタイルは _shared/to-top.css を /* shared:to-top */ で）:
+  <!-- shared:to-top target=".g-toc" label="目次に戻る" --> <!-- /shared:to-top -->
+  target  戻る場所（CSS の書き方で1つ）。そこが画面の上に隠れたら出る    label  ボタンの説明（なければ「上に戻る」）
+
 トップページのツール一覧（見出しへ飛ぶリンク・見出し・カード）は _shared/tools.json から作る:
   <!-- shared:tools -->
   <!-- /shared:tools -->
@@ -287,6 +291,8 @@ def build(text, rel=None):
         def repl(m):
             # 値のない設定（back など）は '1' にする
             opts = {o.group(1): '1' if o.group(2) is None else o.group(2) for o in OPT.finditer(m.group('opts'))}
+            if m.group('name') == 'to-top':
+                opts.setdefault('label', '上に戻る')
             ind, name = m.group('indent'), m.group('name')
             head = f"{ind}{start} shared:{name}{m.group('opts')}{end}{m.group('nl')}"
             if name in GENERATORS:
