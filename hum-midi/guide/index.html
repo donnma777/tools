@@ -385,6 +385,12 @@
       color: var(--accent-2, #ffb3c6);
     }
 
+    /* 更新履歴だけはツールの中のページなので、右端に離して置く */
+    .toolmenu-foot a.toolmenu-foot-updates {
+      margin-left: auto;
+      color: var(--accent, #ff85a1);
+    }
+
     .toolmenu-none {
       grid-column: 1 / -1;
       color: var(--muted, #c4a2b3);
@@ -1079,10 +1085,6 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2" /><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" /></svg>
               <span><b>Contact Inbox</b><small>WordPress プラグイン</small></span>
             </a>
-            <a class="toolmenu-item" href="../../discord-post-notify/" data-q="Discord Post Notify WordPress プラグイン WordPress 新しい記事の公開・フォームの送信・コメントの投稿を、Discord に通知するWPプラグイン。用途ごとに送り先を分けたり、複数のチャンネルへ同時に送ったりできる。">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>
-              <span><b>Discord Post Notify</b><small>WordPress プラグイン</small></span>
-            </a>
             <a class="toolmenu-item" href="../../wp-sns-post/" data-q="SNS Post WordPress プラグイン WordPress 記事を公開すると、Bluesky・Threads・X・Facebook ページ・Discord へ自動で投稿するWPプラグイン。送り先ごとのひな形・ハッシュタグ・プレビュー、フォームやコメントの Discord 通知にも対応。">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13" /><path d="M22 2 15 22l-4-9-9-4 20-7z" /></svg>
               <span><b>SNS Post</b><small>WordPress プラグイン</small></span>
@@ -1107,6 +1109,7 @@
         <a href="https://donnma.com/form/" target="_blank" rel="noopener">お問い合わせ ↗</a>
         <a href="https://donnma.booth.pm/" target="_blank" rel="noopener">BOOTH ↗</a>
         <a href="https://twitter.com/donnma777" target="_blank" rel="noopener">X（@donnma777） ↗</a>
+        <a class="toolmenu-foot-updates" href="../../updates/">更新履歴</a>
       </nav>
     </div>
   </div>

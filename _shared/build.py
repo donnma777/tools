@@ -216,6 +216,8 @@ def toolmenu_lines(root, rel):
             '    <nav class="toolmenu-foot" aria-label="どんまうんど（donnma.com）">',
             f'      <a class="toolmenu-foot-top" href="https://donnma.com/" target="_blank" rel="noopener"><img src="{attr(root)}image/logo.webp?v=20260929" alt="どんまうんど" width="720" height="182"><span>TOP ↗</span></a>']
     out += [f'      <a href="{attr(u)}" target="_blank" rel="noopener">{esc(t)} ↗</a>' for u, t in site]
+    cur = ' aria-current="page"' if here == 'updates' else ''
+    out.append(f'      <a class="toolmenu-foot-updates" href="{attr(root)}updates/"{cur}>更新履歴</a>')
     out += ['    </nav>',
             '  </div>',
             '</div>',
