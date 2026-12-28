@@ -1469,13 +1469,17 @@
       if (!b || !s) return;
       // 下に貼りつく広告（アンカー広告）やフッターに重ならないよう、その上に出す
       const foot = document.querySelector('footer');
+      let above = 0;   // 上に貼りつく広告の高さ
       const fit = () => {
+        above = 0;
         let h = foot ? Math.max(0, innerHeight - foot.getBoundingClientRect().top) : 0;
         for (const a of document.querySelectorAll('ins.adsbygoogle')) {
           const c = getComputedStyle(a);
           if (c.position !== 'fixed' || c.display === 'none' || c.visibility === 'hidden') continue;
           const r = a.getBoundingClientRect();
-          if (r.height >= 20 && r.width >= 100 && r.top > innerHeight / 2 && r.bottom >= innerHeight - 8) h = Math.max(h, innerHeight - r.top);
+          if (r.height < 20 || r.width < 100) continue;
+          if (r.top <= 8 && r.bottom > 0 && r.bottom < innerHeight / 2) above = Math.max(above, r.bottom);
+          if (r.top > innerHeight / 2 && r.bottom >= innerHeight - 8) h = Math.max(h, innerHeight - r.top);
         }
         b.style.setProperty('--lift', h + 'px');
       };
@@ -1487,7 +1491,8 @@
       for (const n of ['scroll', 'resize', 'load']) addEventListener(n, check, { passive: true });
       check();
       b.addEventListener('click', () => {
-        const y = s.getBoundingClientRect().top + scrollY - 80;   // 上に貼りついたメニューのぶん
+        fit();
+        const y = s.getBoundingClientRect().top + scrollY - Math.max(80, above + 16);   // 上に貼りついたメニューか広告のぶん
         scrollTo({ top: y, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
       });
     })();
