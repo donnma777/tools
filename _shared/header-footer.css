@@ -436,6 +436,11 @@ footer a.footer-logo:hover {
   line-height: 1.6;
 }
 
+.footer-links {
+  display: flex;
+  gap: 1em;
+}
+
 /* donnma.com のメニュー */
 .footer-menu {
   display: flex;
