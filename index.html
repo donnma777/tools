@@ -1160,7 +1160,7 @@
     .to-top {
       position: fixed;
       right: 20px;
-      bottom: calc(20px + var(--ad-bottom, 0px));
+      bottom: calc(20px + var(--lift, 0px));
       z-index: 40;
       display: grid;
       place-items: center;
@@ -1195,7 +1195,7 @@
     @media (max-width: 600px) {
       .to-top {
         right: 14px;
-        bottom: calc(14px + var(--ad-bottom, 0px));
+        bottom: calc(14px + var(--lift, 0px));
       }
     }
 
@@ -2285,23 +2285,24 @@
     (() => {
       const b = document.getElementById('to-top'), s = document.querySelector('.tool-search');
       if (!b || !s) return;
-      // 下に貼りつく広告（アンカー広告）が出ているときは、その上に出す
-      const fitAd = () => {
-        let h = 0;
+      // 下に貼りつく広告（アンカー広告）やフッターに重ならないよう、その上に出す
+      const foot = document.querySelector('footer');
+      const fit = () => {
+        let h = foot ? Math.max(0, innerHeight - foot.getBoundingClientRect().top) : 0;
         for (const a of document.querySelectorAll('ins.adsbygoogle')) {
           const c = getComputedStyle(a);
           if (c.position !== 'fixed' || c.display === 'none' || c.visibility === 'hidden') continue;
           const r = a.getBoundingClientRect();
           if (r.height >= 20 && r.width >= 100 && r.top > innerHeight / 2 && r.bottom >= innerHeight - 8) h = Math.max(h, innerHeight - r.top);
         }
-        b.style.setProperty('--ad-bottom', h + 'px');
+        b.style.setProperty('--lift', h + 'px');
       };
       new IntersectionObserver(([e]) => {
         const on = !e.isIntersecting && e.boundingClientRect.top < 0;
-        if (on) fitAd();
+        if (on) fit();
         b.classList.toggle('show', on);
       }).observe(s);
-      addEventListener('scroll', () => { if (b.classList.contains('show')) fitAd(); }, { passive: true });
+      for (const n of ['scroll', 'resize']) addEventListener(n, () => { if (b.classList.contains('show')) fit(); }, { passive: true });
       b.addEventListener('click', () => {
         const y = s.getBoundingClientRect().top + scrollY - 80;   // 上に貼りついたメニューのぶん
         scrollTo({ top: y, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
