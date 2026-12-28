@@ -1416,12 +1416,9 @@
       gap: 16px;
     }
 
-    .guide h2 {
-      font-size: 16px;
-      margin-bottom: 12px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
+    .guide>details.sec {
+      align-self: start;
+      scroll-margin-top: 72px;
     }
 
     .steps {
@@ -2345,9 +2342,9 @@
 
   <!-- Guide -->
   <section class="guide">
-    <div class="panel">
+    <details class="sec">
+      <summary><span class="sec-icon">🎥</span><span>OBSでの使い方（おすすめ：OBSだけで完結）</span></summary>
       <div class="panel-body">
-        <h2>🎥 OBSでの使い方（おすすめ：OBSだけで完結）</h2>
         <ol class="steps">
           <li>左の「項目」に、ルーレットに入れたいものを書きます。「当たりやすさ」を 2 にすると、ほかの2倍当たりやすくなります。</li>
           <li>右の「OBSに入れる」で <b>ルーレット</b> の「URLをコピー」を押し、OBSで <b>ソース ＋ → ブラウザ</b> を追加してURLに貼り付けます（幅 <code>1080</code>・高さ <code>1080</code> がおすすめ）。</li>
@@ -2356,11 +2353,11 @@
           <li>効果音を配信に乗せるときは、ブラウザソースのプロパティで <b>「オーディオをOBSで制御する」</b> にチェックを入れると、音量ミキサーで音量を調整できます。</li>
         </ol>
       </div>
-    </div>
+    </details>
 
-    <div class="panel">
+    <details class="sec">
+      <summary><span class="sec-icon">🖥</span><span>Chromeで操作するとき</span></summary>
       <div class="panel-body">
-        <h2>🖥 Chromeで操作するとき</h2>
         <ol class="steps">
           <li>OBSの「ツール → WebSocketサーバー設定」で「WebSocketサーバーを有効にする」をオンにします。</li>
           <li>OBSのブラウザソースには、上と同じように「ルーレット」のURLを入れておきます。</li>
@@ -2368,11 +2365,11 @@
           <li>このページで「🎲 回す」を押すと、OBSの画面でも同じ結果で回ります。項目や見た目の変更も、そのまま送られます。</li>
         </ol>
       </div>
-    </div>
+    </details>
 
-    <div class="panel">
+    <details class="sec">
+      <summary><span class="sec-icon">💡</span><span>ヒント・注意点</span></summary>
       <div class="panel-body">
-        <h2>💡 ヒント・注意点</h2>
         <ul class="notes">
           <li>当たる項目は、回したときに「当たりやすさ」の割合で公平に決まります（各項目の「確率」がその割合です）。</li>
           <li>「🎵 回り方・音」の <b>当たりやすさに合わせて扇の大きさを変える</b> をオフにすると、扇はすべて同じ大きさになります（当たりやすさはそのまま）。見た目と確率が違うことになるので、視聴者参加の抽選などではオンのままがおすすめです。</li>
@@ -2387,7 +2384,7 @@
           <li>ルーレットのソースを開き直しても、前の結果の演出はもう一度流れません。</li>
         </ul>
       </div>
-    </div>
+    </details>
   </section>
 
   <!-- AdSense -->

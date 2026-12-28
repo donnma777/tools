@@ -1416,12 +1416,9 @@
       gap: 16px;
     }
 
-    .guide h2 {
-      font-size: 16px;
-      margin-bottom: 12px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
+    .guide>details.sec {
+      align-self: start;
+      scroll-margin-top: 72px;
     }
 
     .steps {
@@ -2273,9 +2270,9 @@
 
   <!-- Guide -->
   <section class="guide">
-    <div class="panel">
+    <details class="sec">
+      <summary><span class="sec-icon">🪜</span><span>あみだくじの流れ</span></summary>
       <div class="panel-body">
-        <h2>🪜 あみだくじの流れ</h2>
         <ol class="steps">
           <li>左の「参加者と結果」に、上に並ぶ名前と、下に並ぶ結果を1行ずつ書きます（結果のサンプルも使えます）。</li>
           <li><b>「🎲 くじを作る」</b> を押すと、横線が引かれます。結果は並びを混ぜて隠しておきます。</li>
@@ -2285,11 +2282,11 @@
           <li>終わったら <b>「🖼 画像で保存」</b> で結果を画像にしたり、「結果」の <b>「📋 コピー」</b> でテキストにしたりできます。</li>
         </ol>
       </div>
-    </div>
+    </details>
 
-    <div class="panel">
+    <details class="sec">
+      <summary><span class="sec-icon">🎥</span><span>OBSでの使い方</span></summary>
       <div class="panel-body">
-        <h2>🎥 OBSでの使い方</h2>
         <ol class="steps">
           <li>右の「OBSに入れる」で <b>あみだくじ</b> の「URLをコピー」を押し、OBSで <b>ソース ＋ → ブラウザ</b> を追加してURLに貼り付けます（幅 <code>1920</code>・高さ <code>1080</code>）。</li>
           <li>同じく <b>操作パネル</b> の「URLをコピー」を押し、OBSのメニュー <b>ドック → カスタムブラウザドック</b> を開いて、ドック名（例: あみだくじ）とURLを入れて「適用」します。</li>
@@ -2298,11 +2295,11 @@
           <li>効果音を配信に乗せるときは、ブラウザソースのプロパティで <b>「オーディオをOBSで制御する」</b> にチェックを入れると、音量ミキサーで音量を調整できます。</li>
         </ol>
       </div>
-    </div>
+    </details>
 
-    <div class="panel">
+    <details class="sec">
+      <summary><span class="sec-icon">💡</span><span>ヒント・注意点</span></summary>
       <div class="panel-body">
-        <h2>💡 ヒント・注意点</h2>
         <ul class="notes">
           <li><b>公平さ</b>：「🪜 くじの作り方」の <b>結果の並びを混ぜる</b> がオンなら、くじを作るたびに結果の並びをランダムに混ぜます。横線をどう足しても、札をどう入れ替えても、だれがどれに当たるかは公平です。</li>
           <li><b>横線を隠しておく</b> をオンにすると、自動で引いた横線に覆いをかけます（手で足した線だけ見えます）。紙のあみだくじのように、どこへ行くか分からないまま楽しめます。</li>
@@ -2314,7 +2311,7 @@
           <li>参加者・結果・見た目は、このブラウザに自動で保存されます（OBSのドックとブラウザソースは同じ保存場所を使います）。別のPCに移すときは「ファイルに保存」を使ってください。</li>
         </ul>
       </div>
-    </div>
+    </details>
   </section>
 
   <!-- AdSense -->

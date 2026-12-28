@@ -1430,12 +1430,9 @@
       gap: 16px;
     }
 
-    .guide h2 {
-      font-size: 16px;
-      margin-bottom: 12px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
+    .guide>details.sec {
+      align-self: start;
+      scroll-margin-top: 72px;
     }
 
     .steps {
@@ -1991,9 +1988,9 @@
 
   <!-- Guide -->
   <section class="guide">
-    <div class="panel" data-for="twitch">
+    <details class="sec" data-for="twitch">
+      <summary><span class="sec-icon">🎥</span><span>OBSでの使い方（Twitch）</span></summary>
       <div class="panel-body">
-        <h2>🎥 OBSでの使い方（Twitch）</h2>
         <ol class="steps">
           <li>右の <b>「Twitch チャンネル名」</b> に自分のチャンネル名を入れて、ポップアウトチャットのURLをコピーします。</li>
           <li>OBSで <b>ソース ＋ → ブラウザ</b> を追加し、URLに貼り付けます。幅 <code>400</code>・高さ <code>600〜1000</code> くらいが目安です。</li>
@@ -2001,24 +1998,24 @@
           <li>ブラウザソースのプロパティにある <b>カスタムCSS</b> の中身をすべて消して、コピーしたCSSを貼り付けて「OK」。</li>
         </ol>
       </div>
-    </div>
+    </details>
 
-    <div class="panel" data-for="twitch">
+    <details class="sec" data-for="twitch">
+      <summary><span class="sec-icon">◆</span><span>Twitch版について</span></summary>
       <div class="panel-body">
-        <h2>◆ Twitch版について</h2>
         <ul class="notes">
           <li>Twitch公式のチャット欄にCSSを当てるので、チャンネル独自のサブスクバッジやエモートもそのまま表示されます。</li>
           <li>Twitchのチャット欄にはアイコンが無いため、「アイコン」の設定はありません。Bitsは通常のコメントとして表示されます。</li>
           <li>配信者・モデレーター・サブスク/VIPの色分けは、バッジの名前（日本語・英語）から判定しています。新しめのOBSが必要です。</li>
         </ul>
       </div>
-    </div>
+    </details>
 
 
 
-    <div class="panel" data-for="youtube">
+    <details class="sec" data-for="youtube">
+      <summary><span class="sec-icon">🎥</span><span>OBSでの使い方（YouTube）</span></summary>
       <div class="panel-body">
-        <h2>🎥 OBSでの使い方（YouTube）</h2>
         <ol class="steps">
           <li>右の<b>「🔗 チャット欄のURL」</b>に配信のURLを入れて、チャット欄のURL（ポップアウト版）を作ります。</li>
           <li>OBSで <b>ソース ＋ → ブラウザ</b> を追加し、URLに貼り付けます。幅 <code>400</code>・高さ <code>600〜1000</code> くらいが目安です。</li>
@@ -2026,22 +2023,22 @@
           <li>ブラウザソースのプロパティにある <b>カスタムCSS</b> の中身をすべて消して、コピーしたCSSを貼り付けて「OK」。</li>
         </ol>
       </div>
-    </div>
+    </details>
 
-    <div class="panel" data-for="youtube">
+    <details class="sec" data-for="youtube">
+      <summary><span class="sec-icon">❤️</span><span>リアクションの表示（YouTube）</span></summary>
       <div class="panel-body">
-        <h2>❤️ リアクションの表示（YouTube）</h2>
         <ul class="notes">
           <li>視聴者が送るハートなどのリアクションを、チャット欄に重ねたり、画面の好きな位置に大きく出したりできます（「リアクション」の設定）。</li>
           <li><b>リアクションだけ表示</b>：OBSで2つ目のブラウザソースを作り、同じチャット欄のURLを入れて、幅 <code>1920</code>・高さ <code>1080</code> にします。カスタムCSSには「リアクション用CSS」を貼ります。</li>
           <li>リアクションは、配信者がリアクションをオンにしている配信でだけ表示されます。YouTubeにログインしていないブラウザソースでは表示されないことがあります。</li>
         </ul>
       </div>
-    </div>
+    </details>
 
-    <div class="panel">
+    <details class="sec">
+      <summary><span class="sec-icon">💡</span><span>ヒント・注意点</span></summary>
       <div class="panel-body">
-        <h2>💡 ヒント・注意点</h2>
         <ul class="notes">
           <li>設定はこのブラウザに自動で保存されます。別のPCで使うときは「設定をファイルに保存」→「ファイルから復元」。</li>
           <li>フェードアウトを使うと、一定時間経ったコメントが自然に消えます。ゲーム画面の上に重ねるときにおすすめ。</li>
@@ -2049,7 +2046,7 @@
           <li>「手動で指定」のフォントは、配信するPCにインストールされている必要があります。</li>
         </ul>
       </div>
-    </div>
+    </details>
   </section>
 
   <!-- AdSense -->

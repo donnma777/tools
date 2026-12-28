@@ -1416,12 +1416,9 @@
       gap: 16px;
     }
 
-    .guide h2 {
-      font-size: 16px;
-      margin-bottom: 12px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
+    .guide>details.sec {
+      align-self: start;
+      scroll-margin-top: 72px;
     }
 
     .steps {
@@ -2665,9 +2662,9 @@
 
   <!-- Guide -->
   <section class="guide">
-    <div class="panel">
+    <details class="sec">
+      <summary><span class="sec-icon">🎥</span><span>OBSでの使い方（おすすめ：OBSだけで完結）</span></summary>
       <div class="panel-body">
-        <h2>🎥 OBSでの使い方（おすすめ：OBSだけで完結）</h2>
         <ol class="steps">
           <li>左の「参加者」に、名前を1行に1人（1チーム）ずつ入れます。上から順にシード1位、2位…になります。</li>
           <li>右の「OBSに入れる」で <b>トーナメント表</b> の「URLをコピー」を押し、OBSで <b>ソース ＋ → ブラウザ</b> を追加してURLに貼り付けます（幅 <code>1920</code>・高さ <code>1080</code>）。</li>
@@ -2676,11 +2673,11 @@
           <li>「今の試合（テロップ）」や「優勝者の発表」も、同じようにブラウザソースで追加して、シーンごとに出し分けられます。</li>
         </ol>
       </div>
-    </div>
+    </details>
 
-    <div class="panel">
+    <details class="sec">
+      <summary><span class="sec-icon">🖥</span><span>Chromeで操作するとき</span></summary>
       <div class="panel-body">
-        <h2>🖥 Chromeで操作するとき</h2>
         <ol class="steps">
           <li>OBSの「ツール → WebSocketサーバー設定」で「WebSocketサーバーを有効にする」をオンにします。</li>
           <li>OBSのブラウザソースには、上と同じように表示用のURLを入れておきます。</li>
@@ -2688,11 +2685,11 @@
           <li>このページで入れた結果が、OBSの画面にすぐ反映されます。</li>
         </ol>
       </div>
-    </div>
+    </details>
 
-    <div class="panel">
+    <details class="sec">
+      <summary><span class="sec-icon">💡</span><span>ヒント・注意点 <span class="tn-hint">（項目を押すと開きます）</span></span></summary>
       <div class="panel-body">
-        <h2>💡 ヒント・注意点 <span class="tn-hint">（項目を押すと開きます）</span></h2>
         <div class="hints">
           <div class="hint-group">👥 参加者・組み合わせ</div>
           <details class="hint"><summary>参加者</summary><div class="hint-body"><b>参加者</b>は「📋 一覧で編集」なら1人（1チーム）ずつの欄で、名前・メンバーを書いて ↑↓ で並べ替え、✕ で削除できます。「＋ 参加者を追加」「＋ チームを追加」で1つずつ、「8 人 分まとめて追加」で一度にたくさん作れます。「📝 テキストでまとめて入力」なら1行に1人（「チーム名: メンバー1, メンバー2」）でまとめて貼り付けられます。どちらで直しても同じです。</div></details>
@@ -2724,7 +2721,7 @@
           <details class="hint"><summary>保存・別のPCへ持っていく</summary><div class="hint-body">保存はこのブラウザの中です。別のPCへは「ファイルに書き出す」で持っていけます。</div></details>
         </div>
       </div>
-    </div>
+    </details>
   </section>
 
   <!-- AdSense -->

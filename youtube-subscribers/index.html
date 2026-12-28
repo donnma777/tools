@@ -1434,12 +1434,9 @@
       gap: 16px;
     }
 
-    .guide h2 {
-      font-size: 16px;
-      margin-bottom: 12px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
+    .guide>details.sec {
+      align-self: start;
+      scroll-margin-top: 72px;
     }
 
     .steps {
@@ -1919,6 +1916,7 @@
         </div>
         <div class="panel-body tw-out">
           <label class="field-label" for="api-key"><span>APIキー（YouTube Data API v3）</span></label>
+          <p class="field-note"><a href="#api-key-guide">🔑 APIキーの作り方を見る</a>（無料）</p>
           <div class="color-row">
             <input type="password" id="api-key" placeholder="AIza から始まる文字列" spellcheck="false" autocomplete="off">
             <button class="btn btn-sm" id="btn-key-show" type="button" aria-pressed="false">表示</button>
@@ -1934,7 +1932,7 @@
           </select>
           <p class="field-note" id="test-result" role="status"></p>
           <input type="text" id="obs-url" readonly hidden spellcheck="false" aria-label="OBSに貼るURL">
-          <p class="field-note">APIキーは、このブラウザとコピーしたURLの中にだけ保存されます。URLにキーが入るので、配信画面やSNSに映さないでください。APIキーの作り方は下の「使い方」にあります。
+          <p class="field-note">APIキーは、このブラウザとコピーしたURLの中にだけ保存されます。URLにキーが入るので、配信画面やSNSに映さないでください。
           </p>
         </div>
       </div>
@@ -1943,11 +1941,11 @@
 
   <!-- Guide -->
   <section class="guide">
-    <div class="panel">
+    <details class="sec">
+      <summary><span class="sec-icon">🎥</span><span>OBSでの使い方</span></summary>
       <div class="panel-body">
-        <h2>🎥 OBSでの使い方</h2>
         <ol class="steps">
-          <li>下の「APIキーの作り方」で <b>APIキー</b> を用意します（無料・最初の1回だけ）。</li>
+          <li><a href="#api-key-guide">「APIキーの作り方」</a>で <b>APIキー</b> を用意します（無料・最初の1回だけ）。</li>
           <li>右の「接続設定」に <b>APIキー</b> と <b>チャンネル</b>（<code>@ハンドル</code> か <code>UC…</code>
             のチャンネルID）を入れて、<b>「接続テスト」</b>。チャンネル名と登録者数が出ればOKです。</li>
           <li>このページで見た目を決めて <b>「URLをコピー」</b>。</li>
@@ -1959,11 +1957,11 @@
           <li>あとで見た目を変えたときは、もう一度「URLをコピー」して、ブラウザソースのURLを貼り替えてください。</li>
         </ol>
       </div>
-    </div>
+    </details>
 
-    <div class="panel">
+    <details class="sec" id="api-key-guide">
+      <summary><span class="sec-icon">🔑</span><span>APIキーの作り方</span></summary>
       <div class="panel-body">
-        <h2>🔑 APIキーの作り方</h2>
         <ol class="steps">
           <li><a href="https://console.cloud.google.com/" target="_blank" rel="noopener">Google Cloud コンソール</a>
             にGoogleアカウントでログインし、<b>新しいプロジェクト</b>を作ります（名前は何でもOK）。</li>
@@ -1975,11 +1973,11 @@
           <li>キーをコピーして、右の「APIキー」に貼り付けます。クレジットカードの登録はいりません。</li>
         </ol>
       </div>
-    </div>
+    </details>
 
-    <div class="panel">
+    <details class="sec">
+      <summary><span class="sec-icon">💡</span><span>ヒント・注意点</span></summary>
       <div class="panel-body">
-        <h2>💡 ヒント・注意点</h2>
         <ul class="notes">
           <li>YouTubeの仕様で、APIで取れる登録者数は <b>1,000人を超えると上から3桁に丸められます</b>（例: 12,345人 → 12,300人）。表示もその数になります。</li>
           <li>登録者が増えてから、APIの数が変わるまで少し時間がかかることがあります。</li>
@@ -1995,7 +1993,7 @@
           <li>設定はこのブラウザに自動で保存されます。「設定をファイルに保存」にはAPIキーは入りません。</li>
         </ul>
       </div>
-    </div>
+    </details>
   </section>
 
   <!-- AdSense -->
@@ -2436,6 +2434,17 @@
     })();
   </script>
 
+  <script>
+    // 「APIキーの作り方」のリンクを押したら、折りたたんだ解説を開いてから、そこへ動く
+    document.addEventListener('click', e => {
+      if (!e.target.closest('a[href="#api-key-guide"]')) return;
+      e.preventDefault();
+      const d = document.getElementById('api-key-guide');
+      d.open = true;
+      d.scrollIntoView({ block: 'start' });
+      d.querySelector('summary').focus({ preventScroll: true });
+    });
+  </script>
 </body>
 
 </html>
