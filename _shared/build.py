@@ -38,11 +38,18 @@ tools.json の書き方:
   date  2026-12-21 の形    tool  tools.json のカードの id    kind  new（新しく公開）か add（機能の追加）    text  1行の説明
   <!-- shared:updates root="../" --> <!-- /shared:updates -->（updates/index.html）
 
+sitemap.xml の更新日（<lastmod>）も入れる。日付が変わるのは、次のどちらかのとき（新しいほうを使う）:
+  ・ページの文章（タイトル・説明文・本文）が変わった日。共通のヘッダー・フッター・CSS・スクリプトだけの変更では変わらない
+  ・updates.json にそのツールの更新を書いた日
+  文章が変わったかは _shared/lastmod.json の控えと比べる（自動で書き換わる。手で直さない）
+
 テンプレートの書き方:
   {{名前}}         設定の値に置き換える
   {{#名前}}行      設定があるときだけ、その行を出す
   {{^名前}}行      設定がないときだけ、その行を出す
 """
+import datetime
+import hashlib
 import html
 import json
 import pathlib
@@ -309,6 +316,54 @@ def build(text, rel=None):
     return text
 
 
+SITE = 'https://donnma.com/tool/'
+LASTMOD = SHARED / 'lastmod.json'
+
+
+def page_hash(text):
+    """ページの文章だけの控え（タイトル・説明文・本文）。共通部分・CSS・スクリプト・コメントは入れない"""
+    text = MARKS[0][3].sub(lambda m: m.group(0) if m.group('name') in GENERATORS else '', text)
+    desc = re.search(r'<meta name="description" content="([^"]*)"', text)
+    text = re.sub(r'<(script|style|svg)\b.*?</\1>|<!--.*?-->', ' ', text, flags=re.S)
+    text = re.sub(r'<[^>]+>', ' ', text)
+    words = html.unescape((desc.group(1) if desc else '') + ' ' + text).split()
+    return hashlib.sha256(''.join(words).encode('utf-8')).hexdigest()[:16]
+
+
+def sitemap(check):
+    """sitemap.xml の <lastmod> を直す。直すところがあれば、そのファイル名を返す"""
+    path = ROOT / 'sitemap.xml'
+    with open(path, encoding='utf-8', newline='') as f:
+        text = f.read()
+    old = json.loads(LASTMOD.read_text(encoding='utf-8')) if LASTMOD.exists() else {}
+    today = datetime.date.today().isoformat()
+    ups = {}
+    for u in updates_data():
+        ups.setdefault(u['href'], u['date'])   # 新しい順なので、最初のものがいちばん新しい
+    new = {}
+
+    def repl(m):
+        rel = m.group('url')[len(SITE):]
+        page = ROOT / rel / 'index.html'
+        if not m.group('url').startswith(SITE) or not page.exists():
+            raise SystemExit(f'sitemap.xml のページがありません: {m.group("url")}')
+        h = page_hash(page.read_text(encoding='utf-8'))
+        o = old.get(rel)
+        new[rel] = o if o and o['hash'] == h else {'hash': h, 'date': today}
+        date = max(new[rel]['date'], ups.get(rel, ''))
+        return f"{m.group('ind')}<loc>{m.group('url')}</loc>{m.group('nl')}{m.group('ind')}<lastmod>{date}</lastmod>"
+
+    out = re.sub(r'(?P<ind>[ \t]*)<loc>(?P<url>[^<]+)</loc>(?=(?P<nl>\r?\n))(?:\r?\n[ \t]*<lastmod>[^<]*</lastmod>)?', repl, text)
+    if out == text and new == old:
+        return []
+    if not check:
+        with open(path, 'w', encoding='utf-8', newline='') as f:
+            f.write(out)
+        rows = ',\n'.join(f'  {json.dumps(k)}: {json.dumps(v)}' for k, v in new.items())
+        LASTMOD.write_text('{\n' + rows + '\n}\n', encoding='utf-8')
+    return ['sitemap.xml']
+
+
 def main():
     # Windows のコンソールでも日本語が化けないように
     if hasattr(sys.stdout, 'reconfigure'):
@@ -330,11 +385,12 @@ def main():
         if not check:
             with open(path, 'w', encoding='utf-8', newline='') as f:
                 f.write(new)
+    stale += sitemap(check)
     if check:
         for p in stale:
             print(f'書き換えが要ります: {p}')
         sys.exit(1 if stale else 0)
-    print(f'{len(stale)} ページを書き換えました' + (': ' + ', '.join(stale) if stale else ''))
+    print(f'{len(stale)} ファイルを書き換えました' + (': ' + ', '.join(stale) if stale else ''))
 
 
 if __name__ == '__main__':
