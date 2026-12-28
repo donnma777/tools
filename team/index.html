@@ -513,12 +513,24 @@
     .footer-copy {
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 6px;
       line-height: 1.6;
     }
 
+    .footer-who {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 1.2em;
+    }
+
+    /* 指でも押しやすいように、上下に少し広げる */
+    .footer-links a {
+      display: inline-block;
+      padding: 3px 0;
+    }
+
     .footer-links a + a {
-      margin-left: 1em;
+      margin-left: 1.2em;
     }
 
     /* donnma.com のメニュー */
@@ -565,6 +577,7 @@
         text-align: center;
       }
 
+      .footer-who,
       .footer-menu {
         justify-content: center;
       }
@@ -2060,8 +2073,10 @@
       <div class="footer-brand">
         <a class="footer-logo" href="https://donnma.com/" target="_blank" rel="noopener"><img src="../image/logo.webp?v=20260929" alt="どんまうんど" width="720" height="182"></a>
         <div class="footer-copy">
-          <span>© 2020-2026 <a href="https://donnma.com/" target="_blank" rel="noopener">donnma.com</a></span>
-          <span>どんま / <a href="https://twitter.com/donnma777" target="_blank" rel="noopener">@donnma777</a></span>
+          <div class="footer-who">
+            <span>© 2020-2026 <a href="https://donnma.com/" target="_blank" rel="noopener">donnma.com</a></span>
+            <span>どんま / <a href="https://twitter.com/donnma777" target="_blank" rel="noopener">@donnma777</a></span>
+          </div>
           <span class="footer-links"><a href="../updates/">更新履歴</a><a href="../terms/">利用規約</a></span>
         </div>
       </div>

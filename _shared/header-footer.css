@@ -432,12 +432,24 @@ footer a.footer-logo:hover {
 .footer-copy {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 6px;
   line-height: 1.6;
 }
 
+.footer-who {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.2em;
+}
+
+/* 指でも押しやすいように、上下に少し広げる */
+.footer-links a {
+  display: inline-block;
+  padding: 3px 0;
+}
+
 .footer-links a + a {
-  margin-left: 1em;
+  margin-left: 1.2em;
 }
 
 /* donnma.com のメニュー */
@@ -484,6 +496,7 @@ footer a.footer-logo:hover {
     text-align: center;
   }
 
+  .footer-who,
   .footer-menu {
     justify-content: center;
   }
