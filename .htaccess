@@ -7,3 +7,8 @@ RewriteEngine On
 RewriteCond %{HTTPS} !on [OR]
 RewriteCond %{HTTP_HOST} ^www\. [NC]
 RewriteRule ^(.*)$ https://donnma.com/tool/$1 [R=301,L]
+
+# 同じページが2つの URL で開けないように、…/index.html を …/ にまとめる
+# （? のついた URL はそのまま。あみだくじ・ルーレットの OBS ドックが index.html?dock=1 を使っている）
+RewriteCond %{THE_REQUEST} ^(GET|HEAD)\s/tool/([^?\s]*/)?index\.html\s
+RewriteRule ^(.*/)?index\.html$ https://donnma.com/tool/$1 [R=302,L]
