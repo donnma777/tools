@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>更新履歴 | どんまうんど-Tools</title>
+  <link rel="icon" href="../favicon.ico">
+  <meta name="description" content="どんまうんど-Tools の更新履歴。新しく公開したツールと、追加した機能を新しい順にまとめています。">
+  <link rel="canonical" href="https://donnma.com/tool/updates/">
+  <meta property="og:title" content="更新履歴 | どんまうんど-Tools">
+  <meta property="og:description" content="どんまうんど-Tools の更新履歴。新しく公開したツールと、追加した機能を新しい順にまとめています。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://donnma.com/tool/updates/">
+  <meta property="og:site_name" content="どんまうんど-Tools">
+  <meta property="og:image" content="https://donnma.com/tool/image/ogp-tools.jpg?v=20261005a">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="どんまうんど Tools">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@donnma777">
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-P08Q4F3Q5F"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-P08Q4F3Q5F');
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* donnma.com と同じ配色（プラム × ピンク） */
+    :root {
+      --bg: #250e1c;
+      --bg-deep: #1a0a14;
+      --surface: #2e1224;
+      --surface-2: #38172c;
+      --border: #46162e;
+      --border-strong: #a03060;
+      --accent: #ff85a1;
+      --accent-soft: rgba(255, 133, 161, 0.12);
+      --on-accent: #2a1020;
+      --text: #f6e9ef;
+      --muted: #c4a2b3;
+      --cream: #f6f2e2;
+      --plum-ink: #6e3551;
+    }
+
+    /* 背景に本家と同じウサギの柄をうっすら（../image/pattern-dark.svg は pattern.svg を 8% にした写し） */
+    body {
+      background: var(--bg) url("../image/pattern-dark.svg?v=20261224") 0 0 / 300px 300px repeat fixed;
+      color: var(--text);
+      font-family: 'Zen Maru Gothic', 'Hiragino Maru Gothic ProN', 'Meiryo', sans-serif;
+      font-weight: 500;
+      min-height: 100vh;
+      line-height: 1.7;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    /* shared:header-footer */
+    /* ── ヘッダー ── */
+    .topnav {
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      background: var(--bg-deep);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .topnav-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .topnav-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: var(--text);
+      text-decoration: none;
+      white-space: nowrap;
+      transition: opacity 0.15s;
+    }
+
+    a.topnav-brand:hover {
+      opacity: 0.8;
+    }
+
+    .topnav-brand img {
+      display: block;
+      height: 26px;
+      width: auto;
+    }
+
+    .topnav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .topnav-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      text-decoration: none;
+      padding: 5px 10px;
+      transition: color 0.15s;
+    }
+
+    .topnav-back:hover {
+      color: var(--accent);
+    }
+
+    /* ツールのメニューがあるページ：ロゴの横に ▾（押すとメニューが開く） */
+    body:has(#toolmenu) a.topnav-brand::after {
+      content: '▾';
+      font-size: 12px;
+      color: var(--muted);
+      margin-left: -4px;
+    }
+
+    /* 「ツール一覧 ▾」はメニューを開くボタン（今はロゴで開く。ページの中に置くとき用に残す） */
+    button.topnav-menu {
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      background: none;
+      border: 0;
+      cursor: pointer;
+    }
+
+    /* ── ツールの一覧（大きなメニュー） ── */
+    html.toolmenu-open {
+      overflow: hidden;
+    }
+
+    .toolmenu {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 64px 20px 20px;
+      background: rgba(10, 4, 8, 0.72);
+      backdrop-filter: blur(3px);
+    }
+
+    .toolmenu[hidden] {
+      display: none;
+    }
+
+    .toolmenu-box {
+      width: min(1180px, 100%);
+      /* メニューの上下の余白（広告のぶんずらすときも）の内側に収める */
+      max-height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface, #2e1224);
+      border: 1px solid var(--border-strong, #5e2340);
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+    }
+
+    .toolmenu-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border, #46162e);
+    }
+
+    .toolmenu-q {
+      flex: 1;
+      min-width: 0;
+      font: inherit;
+      font-size: 14px;
+      color: var(--text, #f6e9ef);
+      background: var(--bg-deep, #1a0a14);
+      border: 1px solid var(--border-strong, #5e2340);
+      border-radius: 10px;
+      padding: 9px 12px;
+    }
+
+    .toolmenu-q:focus {
+      outline: none;
+      border-color: var(--accent, #ff85a1);
+    }
+
+    .toolmenu-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      color: var(--text, #f6e9ef);
+      text-decoration: none;
+      white-space: nowrap;
+      border: 1px solid var(--border-strong, #5e2340);
+      border-radius: 999px;
+      padding: 5px 14px 5px 12px;
+    }
+
+    .toolmenu-top img {
+      height: 20px;
+      width: auto;
+      display: block;
+    }
+
+    .toolmenu-top:hover {
+      border-color: var(--accent, #ff85a1);
+    }
+
+    .toolmenu-close {
+      font: inherit;
+      font-size: 20px;
+      line-height: 1;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong, #5e2340);
+      background: none;
+      color: var(--text, #f6e9ef);
+      cursor: pointer;
+    }
+
+    .toolmenu-close:hover {
+      border-color: var(--accent, #ff85a1);
+    }
+
+    .toolmenu-body {
+      overflow: auto;
+      padding: 6px 16px 18px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 6px 18px;
+      align-items: start;
+    }
+
+    .toolmenu-sec h2 {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted, #c4a2b3);
+      letter-spacing: 0.05em;
+      margin: 12px 4px 6px;
+    }
+
+    /* 見出しの頭にウサギの顔（ツール一覧の見出しと同じ形） */
+    .toolmenu-sec h2::before {
+      content: '';
+      flex: none;
+      width: 16px;
+      height: 16px;
+      background: var(--accent, #ff85a1);
+      -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-18 -21 36 36'%3E%3Cdefs%3E%3Cmask id='m'%3E%3Cg fill='white'%3E%3Cellipse cx='-6.5' cy='-11' rx='4.4' ry='8.5' transform='rotate%28-8 -6.5 -11%29'/%3E%3Cellipse cx='6.5' cy='-11' rx='4.4' ry='8.5' transform='rotate%288 6.5 -11%29'/%3E%3Cellipse cx='0' cy='2' rx='16' ry='12'/%3E%3C/g%3E%3Cellipse cx='-5.2' cy='3' rx='1.9' ry='2.3' fill='black'/%3E%3Cellipse cx='5.2' cy='3' rx='1.9' ry='2.3' fill='black'/%3E%3C/mask%3E%3C/defs%3E%3Crect x='-18' y='-21' width='36' height='36' mask='url%28%23m%29'/%3E%3C/svg%3E") center / contain no-repeat;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-18 -21 36 36'%3E%3Cdefs%3E%3Cmask id='m'%3E%3Cg fill='white'%3E%3Cellipse cx='-6.5' cy='-11' rx='4.4' ry='8.5' transform='rotate%28-8 -6.5 -11%29'/%3E%3Cellipse cx='6.5' cy='-11' rx='4.4' ry='8.5' transform='rotate%288 6.5 -11%29'/%3E%3Cellipse cx='0' cy='2' rx='16' ry='12'/%3E%3C/g%3E%3Cellipse cx='-5.2' cy='3' rx='1.9' ry='2.3' fill='black'/%3E%3Cellipse cx='5.2' cy='3' rx='1.9' ry='2.3' fill='black'/%3E%3C/mask%3E%3C/defs%3E%3Crect x='-18' y='-21' width='36' height='36' mask='url%28%23m%29'/%3E%3C/svg%3E") center / contain no-repeat;
+    }
+
+    .toolmenu-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .toolmenu-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      color: var(--text, #f6e9ef);
+      text-decoration: none;
+    }
+
+    .toolmenu-item[hidden] {
+      display: none;
+    }
+
+    .toolmenu-item svg {
+      width: 20px;
+      height: 20px;
+      flex: none;
+      color: var(--accent, #ff85a1);
+    }
+
+    .toolmenu-item span {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .toolmenu-item b {
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    .toolmenu-item small {
+      font-size: 11px;
+      color: var(--muted, #c4a2b3);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toolmenu-item:hover,
+    .toolmenu-item:focus-visible {
+      background: var(--surface-2, #38172c);
+      outline: none;
+    }
+
+    .toolmenu-item.on {
+      background: var(--accent-soft, rgba(255, 133, 161, 0.12));
+      box-shadow: inset 3px 0 0 var(--accent, #ff85a1);
+    }
+
+    .toolmenu-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 8px;
+      padding: 10px 16px 12px;
+      border-top: 1px solid var(--border, #46162e);
+      background: var(--bg-deep, #1a0a14);
+    }
+
+    .toolmenu-foot a.toolmenu-foot-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 3px 12px 3px 10px;
+      margin-right: 4px;
+    }
+
+    .toolmenu-foot-top img {
+      height: 18px;
+      width: auto;
+      display: block;
+    }
+
+    .toolmenu-foot a {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text, #f6e9ef);
+      text-decoration: none;
+      border: 1px solid var(--border-strong, #5e2340);
+      border-radius: 999px;
+      padding: 4px 12px;
+    }
+
+    .toolmenu-foot a:hover {
+      border-color: var(--accent, #ff85a1);
+      color: var(--accent-2, #ffb3c6);
+    }
+
+    .toolmenu-none {
+      grid-column: 1 / -1;
+      color: var(--muted, #c4a2b3);
+      font-size: 13px;
+      padding: 16px 4px;
+    }
+
+    @media (max-width: 600px) {
+      .toolmenu {
+        padding: 0;
+      }
+
+      .toolmenu-box {
+        max-height: 100%;
+        height: 100%;
+        border-radius: 0;
+      }
+
+      /* スマホ：1行目に「どんまうんど Tools」と ×、2行目に検索欄 */
+      .toolmenu-head {
+        flex-wrap: wrap;
+        justify-content: space-between;
+      }
+
+      .toolmenu-q {
+        order: 3;
+        flex-basis: 100%;
+      }
+    }
+
+    .topnav-site {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      text-decoration: none;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 14px;
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    .topnav-site img {
+      height: 17px;
+      width: auto;
+      display: block;
+    }
+
+    .topnav-site:hover {
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .topnav-site-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    /* ── フッター ── */
+    footer {
+      background: var(--bg-deep);
+      border-top: 1px solid var(--border);
+      padding: 28px 24px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* リンクは下線なし。マウスを乗せるとピンクになる */
+    footer a {
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+
+    footer a:hover {
+      color: var(--accent);
+    }
+
+    .footer-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .footer-brand {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    footer a.footer-logo {
+      transition: opacity 0.15s;
+    }
+
+    footer a.footer-logo:hover {
+      opacity: 0.8;
+    }
+
+    .footer-logo img {
+      display: block;
+      height: 24px;
+      width: auto;
+    }
+
+    .footer-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      line-height: 1.6;
+    }
+
+    /* donnma.com のメニュー */
+    .footer-menu {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 18px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+
+    @media (max-width: 600px) {
+      .topnav {
+        padding: 0 16px;
+      }
+
+      /* スマホでも出す（ロゴ・donnma.com と並ぶように少し詰める） */
+      .topnav-right {
+        gap: 6px;
+      }
+
+      .topnav-back {
+        font-size: 12px;
+        padding: 5px 4px;
+      }
+
+      .topnav-site {
+        font-size: 12px;
+        padding: 4px 11px;
+      }
+
+      .topnav-brand img {
+        height: 22px;
+      }
+
+      .topnav-back,
+      .topnav-site {
+        white-space: nowrap;
+      }
+
+      .footer-inner,
+      .footer-brand {
+        flex-direction: column;
+        text-align: center;
+      }
+
+      .footer-menu {
+        justify-content: center;
+      }
+    }
+
+    /* 幅の狭いスマホ：ヘッダーが1行に収まるように、飾りから省く */
+    @media (max-width: 400px) {
+      .topnav-inner {
+        gap: 8px;
+      }
+
+      .topnav-brand {
+        gap: 6px;
+      }
+
+      .topnav-site {
+        padding: 4px 9px;
+      }
+
+      .topnav-site-dot {
+        display: none;
+      }
+    }
+
+    @media (max-width: 340px) {
+      .topnav-brand > span {
+        display: none;
+      }
+    }
+    /* /shared:header-footer */
+
+    main {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 44px 24px 64px;
+    }
+
+    h1 {
+      font-size: 1.6rem;
+      font-weight: 900;
+    }
+
+    .lead {
+      margin-top: 6px;
+      color: var(--muted);
+    }
+
+    .updates-month {
+      margin-top: 36px;
+      font-size: 1.1rem;
+      font-weight: 900;
+    }
+
+    .updates-month + .updates-box {
+      margin-top: 12px;
+    }
+
+    .back-top {
+      margin-top: 36px;
+    }
+
+    .back-top a {
+      color: var(--accent);
+    }
+
+    @media (max-width: 600px) {
+      main {
+        padding: 32px 16px 48px;
+      }
+    }
+
+    /* shared:updates-style */
+    /* 最近の更新（トップの5件と updates/ の全部） */
+    .updates-box {
+      margin-top: 28px;
+      padding: 14px 20px 12px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 20px;
+    }
+    .updates-box[hidden] {
+      display: none;
+    }
+    .updates-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .updates-head h2 {
+      font-size: 1rem;
+      font-weight: 900;
+    }
+    .updates-more {
+      padding: 4px 0;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .updates-list {
+      list-style: none;
+    }
+    .updates-list li + li {
+      border-top: 1px solid var(--border);
+    }
+    .updates-list a {
+      display: grid;
+      grid-template-columns: 3.2em 3.6em minmax(0, 1fr);
+      align-items: baseline;
+      gap: 0 12px;
+      padding: 8px 4px;
+      font-size: 0.9rem;
+      line-height: 1.6;
+      text-decoration: none;
+    }
+    .updates-list time {
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .updates-kind {
+      padding: 1px 0;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-align: center;
+      color: var(--accent);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+    }
+    .updates-kind.is-new {
+      color: var(--on-accent);
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .updates-list b {
+      margin-right: 0.8em;
+      font-weight: 700;
+    }
+    .updates-list .updates-text {
+      color: var(--muted);
+    }
+    .updates-list a:hover b,
+    .updates-list a:focus-visible b {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+    @media (max-width: 600px) {
+      .updates-box {
+        padding: 12px 14px 8px;
+      }
+      .updates-list a {
+        grid-template-columns: 3.2em minmax(0, 1fr);
+      }
+      .updates-kind {
+        grid-column: 1;
+        grid-row: 2;
+        align-self: start;
+        margin-top: 3px;
+      }
+      .updates-list a > span:last-child {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+      }
+      .updates-list b {
+        display: block;
+        margin: 0;
+      }
+    }
+    /* /shared:updates-style */
+  </style>
+</head>
+
+<body>
+
+  <!-- shared:header root="../" back -->
+  <nav class="topnav">
+    <div class="topnav-inner">
+      <a class="topnav-brand" href="../"><img src="../image/logo.webp?v=20260929" alt="どんまうんど" width="720" height="182"><span>Tools</span></a>
+      <div class="topnav-right">
+        <a class="topnav-site" href="https://donnma.com/" target="_blank" rel="noopener" title="どんまうんど（donnma.com）のトップ">
+          <img src="../image/logo.webp?v=20260929" alt="どんまうんど" width="720" height="182">
+          <span>TOP ↗</span>
+        </a>
+      </div>
+    </div>
+  </nav>
+  <div class="toolmenu" id="toolmenu" role="dialog" aria-modal="true" aria-label="ツールの一覧" hidden>
+    <div class="toolmenu-box">
+      <div class="toolmenu-head">
+        <input type="search" class="toolmenu-q" placeholder="ツールを探す（例：qr、歌、画像、OBS）" aria-label="ツールを探す" autocomplete="off">
+        <a class="toolmenu-top" href="../" title="どんまうんど Tools のトップ（ツールの一覧）"><img src="../image/logo.webp?v=20260929" alt="どんまうんど" width="720" height="182"><span>Tools</span></a>
+        <button type="button" class="toolmenu-close" aria-label="閉じる">×</button>
+      </div>
+      <div class="toolmenu-body">
+        <section class="toolmenu-sec">
+          <h2>配信の便利ツール</h2>
+          <div class="toolmenu-grid">
+            <a class="toolmenu-item" href="../overlay/index.html" data-q="配信オーバーレイテーマ OBS Studio オーバーレイ 配信向け サイバーパンク、ゲーミング、和風などOBS用オーバーレイテーマを公開中。テーマ一覧・使い方は専用ページで確認できます。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2" /><path d="M8 21h8M12 17v4M10 8.5v5l4-2.5z" /></svg>
+              <span><b>配信オーバーレイテーマ</b><small>OBS Studio オーバーレイ</small></span>
+            </a>
+            <a class="toolmenu-item" href="../chat-css-generator/" data-q="チャットCSSジェネレーター YouTube / Twitch チャット 配信向け YouTubeライブ・Twitchのチャット欄をOBSでおしゃれに表示。プレビューを見ながらフォント・縁取り・吹き出し・スパチャ/Bits・アニメーションを設定できます。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z" /><path d="M8.5 12h.01M12 12h.01M15.5 12h.01" /></svg>
+              <span><b>チャットCSSジェネレーター</b><small>YouTube / Twitch チャット</small></span>
+            </a>
+            <a class="toolmenu-item" href="../youtube-subscribers/" data-q="登録者数カウンター・目標ゲージ YouTube 登録者数 配信向け YouTubeの登録者数を自動で取得して、OBSでおしゃれに表示。「目標まであと○人」の目標ゲージも出せます。グラデーション・縁取り・見出しや単位・背景の箱を、プレビューを見ながら設定できます。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M19 8v6M22 11h-6" /></svg>
+              <span><b>登録者数カウンター・目標ゲージ</b><small>YouTube 登録者数</small></span>
+            </a>
+            <a class="toolmenu-item" href="../clock/" data-q="時計・経過時間 時計・配信時間 配信向け OBS のブラウザソースで使える時計です。配信・録画を始めてからの時間を自動で数え、海外の時刻も並べられます。選んで URL をコピーするだけです。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.5 2.5" /><path d="M9 2h6" /></svg>
+              <span><b>時計・経過時間</b><small>時計・配信時間</small></span>
+            </a>
+            <a class="toolmenu-item" href="../schedule/" data-q="配信スケジュールメーカー 週・月・時間割・進行表 配信向け 配信予定を入れるだけで、X などに載せるスケジュール画像を作れます。1週間・1か月のカレンダー・週の時間割・1日の進行表から選べて、キャラの画像も置けます。OBS に入れると、今日の予定や今の枠（残り時間つき）を目立たせて配信画面にも出せます。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2" /><path d="M8 2v4M16 2v4M3 9h18M7 13h4M7 17h8" /></svg>
+              <span><b>配信スケジュールメーカー</b><small>週・月・時間割・進行表</small></span>
+            </a>
+            <a class="toolmenu-item" href="../panel/" data-q="配信パネルメーカー 表・カウンター・タイマーなど 配信向け 表・チェックリスト・カウンター・タイマー・テロップ・メモを作って OBS に出せます。戦績表、今日のやること、デス数や勝率、休憩タイマー、流れるお知らせなどに。配信中は OBS のドックやホットキー（キーボード）で書き換えられます。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 9h18M9 9v11" /><path d="M13 13l1.5 1.5L18 11" /></svg>
+              <span><b>配信パネルメーカー</b><small>表・カウンター・タイマーなど</small></span>
+            </a>
+            <a class="toolmenu-item" href="../chapter/" data-q="YouTube チャプターメーカー YouTube・アーカイブ・目次 配信向け 概要欄に入れるチャプター（目次）を作れます。メモのタイムスタンプを貼るだけで整えて、0:00 から始まる・10秒以上などの YouTube の条件を確かめて直せます。動画を見ながらボタンで区切ることもできます。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3" /><path d="M10 9v6l5-3z" /><path d="M6 17h12" /><path d="M9 16v2M14 16v2" /></svg>
+              <span><b>YouTube チャプターメーカー</b><small>YouTube・アーカイブ・目次</small></span>
+            </a>
+          </div>
+        </section>
+        <section class="toolmenu-sec">
+          <h2>大会・抽選</h2>
+          <div class="toolmenu-grid">
+            <a class="toolmenu-item" href="../tournament/" data-q="トーナメント表メーカー 大会・配信・会場 大会・イベント 参加者を入れるだけで、トーナメント・ダブルエリミネーション・総当たり・スイスドローの表を自動で作成。点数（音ゲーのスコア）や団体戦、敗者復活、課題曲のピック・BAN・ルーレットにも対応。配信（OBS）・会場のモニター・画像保存で使えます。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h5v4H3zM3 16h5v4H3z" /><path d="M8 6h3v12H8M11 12h4" /><path d="M15 9h6v6h-6z" /></svg>
+              <span><b>トーナメント表メーカー</b><small>大会・配信・会場</small></span>
+            </a>
+            <a class="toolmenu-item" href="../ranking/" data-q="スコアアタック集計 予選・スコアアタック・音ゲー 大会・イベント 参加者ごとの点数（タイム）を入れると、合計・曲ごとの順位の合計・理論値比で順位を自動で出します。本戦に進む人の線、Excel からの貼り付け、PNG 保存つき。OBS に入れると、点数を入れるたびに順位表がその場で変わります。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21V11h8v10M3 21v-6h5M16 21v-8h5" /><path d="M2 21h20" /><path d="M12 3l1.2 2.4 2.6.4-1.9 1.8.5 2.6L12 9l-2.4 1.2.5-2.6-1.9-1.8 2.6-.4z" /></svg>
+              <span><b>スコアアタック集計</b><small>予選・スコアアタック・音ゲー</small></span>
+            </a>
+            <a class="toolmenu-item" href="../roulette/" data-q="ルーレット 抽選・罰ゲーム・順番決め 抽選・ゲーム 項目・当たりやすさ・色を自由に決めて回せるルーレット。ブラウザでそのまま使えて、OBSの配信画面にも出せます（ドック・Chromeから操作、透過背景・履歴表示・効果音つき）。罰ゲーム・順番決め・抽選に。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8" /><path d="M12 13V5M12 13l6.9 4M12 13l-6.9 4" /><path d="M10 2h4l-2 3z" /></svg>
+              <span><b>ルーレット</b><small>抽選・罰ゲーム・順番決め</small></span>
+            </a>
+            <a class="toolmenu-item" href="../amida/" data-q="あみだくじ 順番決め・チーム分け・罰ゲーム 抽選・ゲーム 参加者と結果を入れるだけで作れるあみだくじ。横線を足してから始めたり、結果を隠して1人ずつ・全員まとめて開けたりできます。ブラウザでそのまま使えて、OBSの配信画面にも出せます（画像保存・効果音つき）。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3v18M12 3v18M19 3v18" /><path d="M5 7h7M12 11h7M5 15h7M12 18h7" /></svg>
+              <span><b>あみだくじ</b><small>順番決め・チーム分け・罰ゲーム</small></span>
+            </a>
+            <a class="toolmenu-item" href="../team/" data-q="チーム分けメーカー ランダムでチーム分け 抽選・ゲーム 名前を貼るだけでランダムにチームを分けます。チームの数・1チームの人数を選べて、★の人（リーダー）を各チームに散らす・「A = B」で同じチームにする、もできます。文字でコピー・画像で保存、OBSの配信画面にも出せます。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="3" /><circle cx="16" cy="8" r="3" /><path d="M3 20c0-3 2.2-5 5-5s5 2 5 5M11 20c0-3 2.2-5 5-5s5 2 5 5" /></svg>
+              <span><b>チーム分けメーカー</b><small>ランダムでチーム分け</small></span>
+            </a>
+            <a class="toolmenu-item" href="../bingo/" data-q="ビンゴカードメーカー 数字・言葉・オフ会・配信企画 抽選・ゲーム 数字や言葉のビンゴカードを作って、印刷・スマホの URL で配れます。抽選は玉が回る演出つきで、OBS の配信画面や会場のモニターにも出せます。当たりはカードの番号で確かめられ、配信あるあるビンゴのような言葉のビンゴも作れます。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M9 3v18M15 3v18M3 9h18M3 15h18" /><circle cx="12" cy="12" r="1.6" /></svg>
+              <span><b>ビンゴカードメーカー</b><small>数字・言葉・オフ会・配信企画</small></span>
+            </a>
+          </div>
+        </section>
+        <section class="toolmenu-sec">
+          <h2>画像づくり</h2>
+          <div class="toolmenu-grid">
+            <a class="toolmenu-item" href="../thumbnail/" data-q="サムネイルメーカー ブログ・YouTube・SNS 画像づくり ブログのアイキャッチ、YouTubeのサムネイル、SNSの共有画像をブラウザだけで作れます。文字を入れて、背景の柄と画像を選ぶだけ。集中線・吹き出しなどのスタンプも。長い文字は自動で収まります。画像はどこにも送信しません。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="8.5" cy="10" r="1.5" /><path d="M21 15l-5-5L5 19" /></svg>
+              <span><b>サムネイルメーカー</b><small>ブログ・YouTube・SNS</small></span>
+            </a>
+            <a class="toolmenu-item" href="../bg-remove/" data-q="背景透過ツール イラスト・写真・商品画像 画像づくり 背景の色をクリックして透明に。写真は残したいものを囲むだけで切り抜けます。色の塗りつぶし・背景色をつけての保存（JPG も）にも対応。画像はどこにも送信しません。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3" /><circle cx="6" cy="18" r="3" /><line x1="20" y1="4" x2="8.12" y2="15.88" /><line x1="14.47" y1="14.48" x2="20" y2="20" /><line x1="8.12" y1="8.12" x2="12" y2="12" /></svg>
+              <span><b>背景透過ツール</b><small>イラスト・写真・商品画像</small></span>
+            </a>
+            <a class="toolmenu-item" href="../image-edit/" data-q="かんたん画像編集 モザイク・切り抜き・エモート 画像づくり スクリーンショットや写真に、モザイク・ぼかし・塗りつぶしをかけたり、切り抜き（丸・ハートも）・回転・大きさ・枠・並べる・明るさ・白黒・文字・矢印・虫眼鏡・スタンプ（顔かくし・吹き出しなど）・ロゴなどの画像を入れたりできます。Twitch エモート・Discord 絵文字などの大きさでまとめて書き出すことも。貼り付けてすぐ編集、そのままコピーして X や Discord に貼れます。画像はどこにも送信しません。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M7 7h3v3H7zM10 10h3v3h-3zM7 13h3v3H7z" /><path d="M15 14l4 4M19 14l-4 4" /></svg>
+              <span><b>かんたん画像編集</b><small>モザイク・切り抜き・エモート</small></span>
+            </a>
+            <a class="toolmenu-item" href="../gif/" data-q="GIFアニメメーカー Discord 絵文字・Twitch エモート 画像づくり 画像を並べたり動画から切り出したりして、GIFアニメを作れます。表情差分・コマ絵・切り抜き動画から、Discord の絵文字や Twitch のエモートの大きさ・容量に合わせて自動で軽くします。GIF のコマ分け・並べ替え・コマごとの時間・行って戻るにも対応。画像はどこにも送信しません。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2" /><path d="M2 9h20M2 15h20M7 5v4M12 5v4M17 5v4M7 15v4M12 15v4M17 15v4" /><path d="M10.5 10.5v3l2.5-1.5z" /></svg>
+              <span><b>GIFアニメメーカー</b><small>Discord 絵文字・Twitch エモート</small></span>
+            </a>
+            <a class="toolmenu-item" href="../meishi/" data-q="名刺メーカー 名前・SNS・QRコード 画像づくり 名前・SNS・QRコードを入れるだけで名刺を作れます。配信者のイベントや交流会に。4つのレイアウト、色・フォント・写真を選んで、家で印刷できる A4・10面の PDF や、印刷所に出せる PDF・PNG で保存。画像はどこにも送信しません。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2" /><circle cx="8" cy="11" r="2" /><path d="M5 16c.6-1.4 1.7-2 3-2s2.4.6 3 2" /><path d="M14 10h5M14 13h4" /></svg>
+              <span><b>名刺メーカー</b><small>名前・SNS・QRコード</small></span>
+            </a>
+            <a class="toolmenu-item" href="../psd/" data-q="PSD レイヤー書き出し 立ち絵のパーツ分け・差分 画像づくり PSD をブラウザで開いて、レイヤーを選んで PNG で保存できます。表示を切り替えた見た目を1枚で、レイヤーやフォルダを1枚ずつ、全部まとめて ZIP でも。Photoshop がなくても使えて、ファイルはどこにも送信しません。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z" /><path d="M3 12l9 5 9-5" /><path d="M3 16l9 5 9-5" /></svg>
+              <span><b>PSD レイヤー書き出し</b><small>立ち絵のパーツ分け・差分</small></span>
+            </a>
+            <a class="toolmenu-item" href="../palette/" data-q="カラーパレットメーカー 配色・コントラスト・色の見え方 画像づくり 画像から色を取り出したり、補色・類似色などの配色を作ったりできます。濃淡のスケール、文字の読みやすさ（コントラスト）、色の見え方のちがいも確かめられ、CSS・Tailwind・PNG・共有 URL で書き出せます。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.9 1.2-1.8l-.4-.9c-.5-1.1.3-2.3 1.5-2.3H17a4 4 0 0 0 4-4c0-5-4-9-9-9z" /><circle cx="7.5" cy="11" r="1.2" /><circle cx="10" cy="7" r="1.2" /><circle cx="15" cy="7.5" r="1.2" /></svg>
+              <span><b>カラーパレットメーカー</b><small>配色・コントラスト・色の見え方</small></span>
+            </a>
+          </div>
+        </section>
+        <section class="toolmenu-sec">
+          <h2>便利ツール</h2>
+          <div class="toolmenu-grid">
+            <a class="toolmenu-item" href="../markdown/" data-q="マークダウンメーカー GitHub・ブログ・メモ 便利ツール Markdown を書きながら、すぐ見た目を確かめられます。ボタンで見出し・太字・リスト・表を入れられて、表は Excel から貼っても作れます。Web ページや Word の文章を貼ると Markdown に変換。.md・HTML で保存できます。文字数（X・原稿用紙換算も）も数えられます。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2" /><path d="M6 15V9l2.5 3L11 9v6" /><path d="M16 9v6M13.5 12.5L16 15l2.5-2.5" /></svg>
+              <span><b>マークダウンメーカー</b><small>GitHub・ブログ・メモ</small></span>
+            </a>
+            <a class="toolmenu-item" href="../diff/" data-q="テキスト比較（diff） 原稿・規約・設定ファイル 便利ツール 2つの文章を貼ると、違うところを色分けして見せます。変わった行の中では、どの文字が変わったかまで出します。空白・全角半角・大文字小文字の違いを無視したり、差分をコピーしたりもできます。文章はどこにも送信しません。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="18" rx="1.5" /><rect x="14" y="3" width="7" height="18" rx="1.5" /><path d="M5.5 8h2M5.5 12h2M16.5 12h2M17.5 7v2M16.5 16h2" /></svg>
+              <span><b>テキスト比較（diff）</b><small>原稿・規約・設定ファイル</small></span>
+            </a>
+            <a class="toolmenu-item" href="../tree/" data-q="フォルダツリーメーカー README・ブログ・構成図 便利ツール 字下げで書いた一覧や、パソコンのフォルダから「├──」のフォルダツリーをテキストで作ります。線の形（全角・記号だけも）、並べ方、コメントの位置そろえ、.gitignore に従う読み込みつき。Markdown 用にコピー、画像（PNG）でも保存できます。ファイルはどこにも送信しません。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6a1 1 0 0 1 1-1h4l2 2h5a1 1 0 0 1 1 1v1" /><path d="M6 9v9h5M6 13h5" /><rect x="12" y="11" width="8" height="4" rx="1" /><rect x="12" y="16" width="8" height="4" rx="1" /></svg>
+              <span><b>フォルダツリーメーカー</b><small>README・ブログ・構成図</small></span>
+            </a>
+            <a class="toolmenu-item" href="../qr/" data-q="QRコードメーカー URL・Wi-Fi・連絡先 便利ツール URL・Wi-Fi・連絡先・メールなどのQRコードを、期限なし・登録なしで作れます。ドットや角の形、色・グラデーション、まん中のロゴを変えて、PNG・SVG・JPG で保存。画像からの読み取りもできます。入れた内容はどこにも送信しません。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3" /></svg>
+              <span><b>QRコードメーカー</b><small>URL・Wi-Fi・連絡先</small></span>
+            </a>
+            <a class="toolmenu-item" href="../hum-midi/" data-q="鼻歌 MIDI 変換 DAW・作曲・メロディの打ち込み 便利ツール マイクで歌った鼻歌や楽器の音から音の高さを読み取って、MIDI ファイル（.mid）にします。メトロノームに合わせて録音、ピアノロールで手直し、クオンタイズ・スケール補正つき。トラックを重ねて音色を選んだり、ドラムやコード伴奏・ハモリを作ったり、歌詞を付けて歌わせたり、楽譜にしたりもできます。Cakewalk などの DAW に読み込めます。音はどこにも送信しません。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="17" cy="16" r="3" /></svg>
+              <span><b>鼻歌 MIDI 変換</b><small>DAW・作曲・メロディの打ち込み</small></span>
+            </a>
+            <a class="toolmenu-item" href="../rirekisho/" data-q="履歴書メーカー 履歴書・職務経歴書・スキルシート 便利ツール 入力するだけで履歴書・職務経歴書・エンジニアのスキルシートを作れます。履歴書は厚生労働省の様式・転職用・アルバイト用・学生用・JIS 風の5つから。スキルシートはイニシャル表示・案件ごとの技術と工程つきで、出す項目や名前も選べます。AI に頼むプロンプトを作れて、答えを貼るだけで反映。PDF・Excel で保存、スプレッドシートにも貼れます。写真は証明写真の大きさで L判に並べて印刷用にも。入力した内容はどこにも送信しません。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2" /><rect x="13" y="5" width="4" height="5" rx=".5" /><path d="M7 6h4M7 9h4M7 13h10M7 16h10M7 19h6" /></svg>
+              <span><b>履歴書メーカー</b><small>履歴書・職務経歴書・スキルシート</small></span>
+            </a>
+          </div>
+        </section>
+        <section class="toolmenu-sec">
+          <h2>サイトづくり</h2>
+          <div class="toolmenu-grid">
+            <a class="toolmenu-item" href="../favicon/" data-q="ファビコンメーカー favicon.ico・スマホのアイコン サイトづくり 画像・文字・絵文字から、favicon.ico・iPhone / Android のホーム画面用アイコン・site.webmanifest をまとめて作って ZIP で保存。HTML に貼るコードつきで、ブラウザのタブやホーム画面での見え方も確かめられます。画像はどこにも送りません。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 9h18" /><rect x="6" y="12" width="4" height="4" rx="1" /></svg>
+              <span><b>ファビコンメーカー</b><small>favicon.ico・スマホのアイコン</small></span>
+            </a>
+            <a class="toolmenu-item" href="../image-compress/" data-q="画像の圧縮・変換 JPEG・PNG・WebP サイトづくり 画像を軽くしたり、JPEG・PNG・WebP に変換したりできます。何枚でもまとめて変換、画質・大きさ・「○KB 以下」を選べて、変換前と見比べられます。撮影場所の情報も消えます。画像はどこにも送信しません。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="9" cy="9" r="2" /><path d="M21 15l-5-5L5 21" /><path d="M15 3v4M15 7l-2-2M15 7l2-2" /></svg>
+              <span><b>画像の圧縮・変換</b><small>JPEG・PNG・WebP</small></span>
+            </a>
+            <a class="toolmenu-item" href="../htaccess/" data-q=".htaccess メーカー https・www・リダイレクト・キャッシュ サイトづくり Apache（Xserver など）の .htaccess を、チェックを入れるだけで作れます。https への統一、www のあり・なし、ページやドメインの引っ越し、キャッシュ・圧縮、見られたくないファイルを守る・IP で制限・パスワードも。URL を入れて、どう転送されるかを試せます。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5" /><path d="M9 13h6M9 17h4" /></svg>
+              <span><b>.htaccess メーカー</b><small>https・www・リダイレクト・キャッシュ</small></span>
+            </a>
+            <a class="toolmenu-item" href="../ogp-checker/" data-q="OGPチェッカー X・Discord・LINE・Facebook サイトづくり URL を入れるだけで、OGP の画像やページの情報を調べられます。X・LINE・Discord などに貼ったときの見え方と直し方、http・www の転送やセキュリティのヘッダーも確認。貼る OGP・meta タグも作れます。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2" /><path d="M3 13l4-4 4 4 3-3 4 4" /><circle cx="17" cy="17" r="3.2" fill="var(--surface, #2e1224)" /><line x1="19.3" y1="19.3" x2="22" y2="22" /></svg>
+              <span><b>OGPチェッカー</b><small>X・Discord・LINE・Facebook</small></span>
+            </a>
+            <a class="toolmenu-item" href="../robots-checker/" data-q="robots.txt チェッカー Google・AI・X・AdSense サイトづくり URL を入れるだけで、Google・AI（ChatGPT・Claude など）・X・AdSense などのクローラーがそのページを読めるかを調べます。どの行で止められているか、noindex、サイトマップの中身も確かめられ、sitemap.xml を作ることもできます。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="16" height="12" rx="2" /><path d="M12 3v4M9 12h.01M15 12h.01M9 16h6" /><path d="M2 12v3M22 12v3" /></svg>
+              <span><b>robots.txt チェッカー</b><small>Google・AI・X・AdSense</small></span>
+            </a>
+          </div>
+        </section>
+        <section class="toolmenu-sec">
+          <h2>Windows アプリ</h2>
+          <div class="toolmenu-grid">
+            <a class="toolmenu-item" href="../kanade/" data-q="Kanade（奏） Windows アプリ Windows PC の中だけで動く無料の音楽プレイヤー。タグの編集と候補出し、ミュージックビデオ、CD の取り込み、形式の変換、AI からの操作まで。インストール不要で、ZIP を展開してすぐ使えます。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="18" cy="16" r="3" /></svg>
+              <span><b>Kanade（奏）</b><small>Windows アプリ</small></span>
+            </a>
+            <a class="toolmenu-item" href="../kasane/" data-q="Kasane（重） Windows アプリ Windows PC の中だけで動く無料の写真・動画の整理アプリ。撮った日ごとのタイムライン、★・ラベル・アルバム、フォルダごと隠す、スマホやテレビで見る。インストール不要で、ZIP を展開してすぐ使えます。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="14" height="13" rx="2" /><path d="M7 4h12a2 2 0 0 1 2 2v10" /><path d="M3 17l4-4 4 4 2-2 4 4" /></svg>
+              <span><b>Kasane（重）</b><small>Windows アプリ</small></span>
+            </a>
+          </div>
+        </section>
+        <section class="toolmenu-sec">
+          <h2>Chrome 拡張機能</h2>
+          <div class="toolmenu-grid">
+            <a class="toolmenu-item" href="../benri-tools/" data-q="便利ツール拡張機能まとめ Chrome 拡張機能 Chrome拡張 広告ブロック・強制ダークモード・スクリーンショットなどを単体または統合版でまとめたChrome拡張機能リポジトリ。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4a2 2 0 1 1 4 0v2h4a1 1 0 0 1 1 1v4h-2a2 2 0 1 0 0 4h2v4a1 1 0 0 1-1 1h-4v-2a2 2 0 1 0-4 0v2H6a1 1 0 0 1-1-1v-4h2a2 2 0 1 0 0-4H5V7a1 1 0 0 1 1-1h4z" /></svg>
+              <span><b>便利ツール拡張機能まとめ</b><small>Chrome 拡張機能</small></span>
+            </a>
+            <a class="toolmenu-item" href="../authenticator-autofill/" data-q="Authenticator Autofill Chrome 拡張機能 Chrome拡張 2段階認証のコード・ログイン情報・住所などの個人情報・カード・メモを、端末内で暗号化して保存するChrome拡張機能。Google認証システムのQRや、Chrome・Bitwardenのパスワードを取り込めます。通信はしません。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /><path d="M12 15v2" /></svg>
+              <span><b>Authenticator Autofill</b><small>Chrome 拡張機能</small></span>
+            </a>
+          </div>
+        </section>
+        <section class="toolmenu-sec">
+          <h2>WordPress プラグイン</h2>
+          <div class="toolmenu-grid">
+            <a class="toolmenu-item" href="https://github.com/donnma777/smart-access-control/releases/latest" data-q="Smart Access Control WordPress プラグイン WordPress クローラー・User-Agent・IPアドレスを組み合わせてアクセスを精密に制御するWPプラグイン。AIクローラーやスクレイピングツールの許可/拒否、AIへの画像非表示やテキスト最適化表示に対応。" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z" /><path d="M8.5 12l2.5 2.5 4.5-5" /></svg>
+              <span><b>Smart Access Control ↗</b><small>WordPress プラグイン</small></span>
+            </a>
+            <a class="toolmenu-item" href="../wp-contact-inbox/" data-q="Contact Inbox WordPress プラグイン WordPress お問い合わせフォームを管理画面で作り、送られた内容を受信一覧で見て、そのまま返信できるWPプラグイン。ブロックで置けて、迷惑メール対策・CSV 書き出し・Discord 通知にも対応。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2" /><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" /></svg>
+              <span><b>Contact Inbox</b><small>WordPress プラグイン</small></span>
+            </a>
+            <a class="toolmenu-item" href="../discord-post-notify/" data-q="Discord Post Notify WordPress プラグイン WordPress 新しい記事の公開・フォームの送信・コメントの投稿を、Discord に通知するWPプラグイン。用途ごとに送り先を分けたり、複数のチャンネルへ同時に送ったりできる。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>
+              <span><b>Discord Post Notify</b><small>WordPress プラグイン</small></span>
+            </a>
+            <a class="toolmenu-item" href="../wp-sns-post/" data-q="SNS Post WordPress プラグイン WordPress 記事を公開すると、Bluesky・Threads・X・Facebook ページ・Discord へ自動で投稿するWPプラグイン。送り先ごとのひな形・ハッシュタグ・プレビュー、フォームやコメントの Discord 通知にも対応。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13" /><path d="M22 2 15 22l-4-9-9-4 20-7z" /></svg>
+              <span><b>SNS Post</b><small>WordPress プラグイン</small></span>
+            </a>
+            <a class="toolmenu-item" href="../wp-folder-upload/" data-q="Folder Upload WordPress プラグイン WordPress uploads の中の好きなフォルダへ、ファイルやフォルダごとアップロードできるWPプラグイン。メディアライブラリへの登録や、記事の URL ごとまとめてのファイル名変更にも対応。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1h-8l-2-3H4a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1z" /><path d="M12 17v-6" /><path d="M9 13.5l3-3 3 3" /></svg>
+              <span><b>Folder Upload</b><small>WordPress プラグイン</small></span>
+            </a>
+            <a class="toolmenu-item" href="../wp-webp-upload/" data-q="WebP Upload WordPress プラグイン WordPress アップロードした JPEG / PNG を自動で WebP に変換して軽くするWPプラグイン。元の画像を残しておけば、あとから JPEG / PNG に戻せる。">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="9" cy="9" r="2" /><path d="M21 15l-3.1-3.1a2 2 0 0 0-2.8 0L6 21" /></svg>
+              <span><b>WebP Upload</b><small>WordPress プラグイン</small></span>
+            </a>
+          </div>
+        </section>
+        <p class="toolmenu-none" hidden>見つかりませんでした</p>
+      </div>
+      <nav class="toolmenu-foot" aria-label="どんまうんど（donnma.com）">
+        <a class="toolmenu-foot-top" href="https://donnma.com/" target="_blank" rel="noopener"><img src="../image/logo.webp?v=20260929" alt="どんまうんど" width="720" height="182"><span>TOP ↗</span></a>
+        <a href="https://donnma.com/blog/" target="_blank" rel="noopener">ブログ ↗</a>
+        <a href="https://donnma.com/profile/" target="_blank" rel="noopener">プロフィール ↗</a>
+        <a href="https://donnma.com/link/" target="_blank" rel="noopener">リンク ↗</a>
+        <a href="https://donnma.com/form/" target="_blank" rel="noopener">お問い合わせ ↗</a>
+        <a href="https://donnma.booth.pm/" target="_blank" rel="noopener">BOOTH ↗</a>
+        <a href="https://twitter.com/donnma777" target="_blank" rel="noopener">X（@donnma777） ↗</a>
+      </nav>
+    </div>
+  </div>
+  <script>
+    (() => {
+      // ファイルを落とす場所でないところに落としても、ブラウザがそのファイルを開いて作業が消えないように。
+      // ツールの落とし場所が先に受け取れるよう、読み込みが終わってから（ツールの後に）つける。受け取られなかったときだけ「落とせない」にする
+      const hasFiles = e => [...((e.dataTransfer && e.dataTransfer.types) || [])].includes('Files');
+      const free = e => hasFiles(e) && !e.defaultPrevented && !(e.target && e.target.closest && e.target.closest('input[type=file]'));
+      addEventListener('load', () => {
+        addEventListener('dragover', e => { if (free(e)) { e.preventDefault(); e.dataTransfer.dropEffect = 'none'; } });
+        addEventListener('drop', e => { if (free(e)) e.preventDefault(); });
+      });
+      const m = document.getElementById('toolmenu');
+      const btns = () => document.querySelectorAll('.topnav-menu, [data-toolmenu]');
+      if (!m) return;
+      const q = m.querySelector('.toolmenu-q'), none = m.querySelector('.toolmenu-none');
+      const kana = t => t.toLowerCase().replace(/[\u30a1-\u30f6]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
+      const filter = () => {
+        const w = kana(q.value.trim()).split(/\s+/).filter(Boolean);
+        let any = false;
+        for (const sec of m.querySelectorAll('.toolmenu-sec')) {
+          let n = 0;
+          for (const a of sec.querySelectorAll('.toolmenu-item')) { const hit = w.every(x => kana(a.dataset.q).includes(x)); a.hidden = !hit; if (hit) n++; }
+          sec.hidden = !n; any = any || n > 0;
+        }
+        none.hidden = any;
+      };
+      // 画面の上か下に広告（アンカー広告）が出ているときは、そのぶんメニューをずらす（広告はいちばん手前に出るので）
+      let adTimer = 0;
+      const fitAds = () => {
+        m.style.paddingTop = ''; m.style.paddingBottom = '';
+        const cs = getComputedStyle(m), pt = parseFloat(cs.paddingTop) || 0, pb = parseFloat(cs.paddingBottom) || 0;
+        let top = 0, bot = 0;
+        for (const a of document.querySelectorAll('ins.adsbygoogle')) {
+          const s = getComputedStyle(a);
+          if (s.position !== 'fixed' || s.display === 'none' || s.visibility === 'hidden') continue;
+          const r = a.getBoundingClientRect();
+          if (r.height < 20 || r.width < 100) continue;
+          if (r.top <= 8) top = Math.max(top, r.bottom); else if (r.bottom >= innerHeight - 8) bot = Math.max(bot, innerHeight - r.top);
+        }
+        if (top) m.style.paddingTop = Math.max(pt, top + 8) + 'px';
+        if (bot) m.style.paddingBottom = Math.max(pb, bot + 8) + 'px';
+      };
+      const open = () => { m.hidden = false; document.documentElement.classList.add('toolmenu-open'); btns().forEach(b => b.setAttribute('aria-expanded', 'true')); q.value = ''; filter(); fitAds(); clearInterval(adTimer); adTimer = setInterval(fitAds, 600); q.focus(); };
+      const close = () => { m.hidden = true; clearInterval(adTimer); document.documentElement.classList.remove('toolmenu-open'); btns().forEach(b => b.setAttribute('aria-expanded', 'false')); };
+      // 「ツール一覧 ▾」と左上のロゴ（どんまうんど Tools）で開く。トップへは、メニューの「トップの一覧へ」から
+      document.addEventListener('click', e => { const b = e.target.closest('.topnav-menu, [data-toolmenu], a.topnav-brand'); if (!b) return; e.preventDefault(); (m.hidden ? open() : close()); });
+      m.addEventListener('click', e => { if (e.target === m || e.target.closest('.toolmenu-close')) close(); });
+      q.addEventListener('input', filter);
+      q.addEventListener('keydown', e => { if (e.key === 'Enter') { const a = m.querySelector('.toolmenu-item:not([hidden])'); if (a) a.click(); } });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && !m.hidden) { e.stopPropagation(); close(); } }, true);
+      // ロゴがメニューを開くボタンだと分かるように
+      document.querySelectorAll('a.topnav-brand').forEach(a => { a.setAttribute('aria-haspopup', 'dialog'); a.setAttribute('aria-controls', 'toolmenu'); a.title = 'ツールの一覧を開く'; });
+      window.openToolMenu = open;
+    })();
+  </script>
+  <!-- /shared:header -->
+
+  <main>
+    <h1>更新履歴</h1>
+    <p class="lead">新しく公開したツールと、追加した機能をまとめています。細かい修正は載せていません。</p>
+
+    <!-- shared:updates root="../" -->
+    <h2 class="updates-month">2026年12月</h2>
+    <div class="updates-box">
+      <ul class="updates-list">
+        <li><a href="../htaccess/"><time datetime="2026-12-21">12/21</time><span class="updates-kind is-new">公開</span><span><b>.htaccess メーカー</b><span class="updates-text">https の統一・転送・キャッシュの設定を、チェックだけで作成</span></span></a></li>
+        <li><a href="../image-edit/"><time datetime="2026-12-21">12/21</time><span class="updates-kind">追加</span><span><b>かんたん画像編集</b><span class="updates-text">スタンプ・虫眼鏡・枠・画像を並べる機能、明るさや色の調整を追加</span></span></a></li>
+        <li><a href="../thumbnail/"><time datetime="2026-12-21">12/21</time><span class="updates-kind">追加</span><span><b>サムネイルメーカー</b><span class="updates-text">集中線・吹き出し・絵文字などのスタンプを追加</span></span></a></li>
+        <li><a href="../rirekisho/"><time datetime="2026-12-21">12/21</time><span class="updates-kind">追加</span><span><b>履歴書メーカー</b><span class="updates-text">証明写真を作れるように（L判に並べて印刷）</span></span></a></li>
+        <li><a href="../ogp-checker/"><time datetime="2026-12-21">12/21</time><span class="updates-kind">追加</span><span><b>OGPチェッカー</b><span class="updates-text">OGPタグの作成と、転送・ヘッダーの確認を追加</span></span></a></li>
+        <li><a href="../robots-checker/"><time datetime="2026-12-21">12/21</time><span class="updates-kind">追加</span><span><b>robots.txt チェッカー</b><span class="updates-text">サイトマップの確認と作成を追加</span></span></a></li>
+        <li><a href="../image-edit/"><time datetime="2026-12-20">12/20</time><span class="updates-kind">追加</span><span><b>かんたん画像編集</b><span class="updates-text">画像の上に別の画像を重ねられるように</span></span></a></li>
+        <li><a href="../team/"><time datetime="2026-12-18">12/18</time><span class="updates-kind is-new">公開</span><span><b>チーム分けメーカー</b><span class="updates-text">名前を貼るだけでランダムにチーム分け</span></span></a></li>
+        <li><a href="../favicon/"><time datetime="2026-12-18">12/18</time><span class="updates-kind is-new">公開</span><span><b>ファビコンメーカー</b><span class="updates-text">画像・文字・絵文字からサイトのアイコン一式を作成</span></span></a></li>
+        <li><a href="../gif/"><time datetime="2026-12-18">12/18</time><span class="updates-kind is-new">公開</span><span><b>GIFアニメメーカー</b><span class="updates-text">画像や動画から GIF を作成。Discord・Twitch の容量に自動で合わせる</span></span></a></li>
+        <li><a href="../image-edit/"><time datetime="2026-12-18">12/18</time><span class="updates-kind">追加</span><span><b>かんたん画像編集</b><span class="updates-text">Twitch・Discord のエモートの大きさでまとめて書き出せるように</span></span></a></li>
+        <li><a href="../markdown/"><time datetime="2026-12-18">12/18</time><span class="updates-kind">追加</span><span><b>マークダウンメーカー</b><span class="updates-text">文字数・X の字数・原稿用紙換算の表示を追加</span></span></a></li>
+        <li><a href="../image-edit/"><time datetime="2026-12-17">12/17</time><span class="updates-kind is-new">公開</span><span><b>かんたん画像編集</b><span class="updates-text">モザイク・切り抜き・文字入れなどをブラウザだけで</span></span></a></li>
+        <li><a href="../panel/"><time datetime="2026-12-17">12/17</time><span class="updates-kind is-new">公開</span><span><b>配信パネルメーカー</b><span class="updates-text">表・カウンター・テロップなどを OBS に表示</span></span></a></li>
+        <li><a href="../bingo/"><time datetime="2026-12-17">12/17</time><span class="updates-kind is-new">公開</span><span><b>ビンゴカードメーカー</b><span class="updates-text">カードの印刷・配布から抽選まで</span></span></a></li>
+        <li><a href="../palette/"><time datetime="2026-12-17">12/17</time><span class="updates-kind is-new">公開</span><span><b>カラーパレットメーカー</b><span class="updates-text">画像から色を取り出して配色を作成</span></span></a></li>
+        <li><a href="../kasane/"><time datetime="2026-12-17">12/17</time><span class="updates-kind">追加</span><span><b>Kasane（重）</b><span class="updates-text">正式版（0.6.0）になりました</span></span></a></li>
+        <li><a href="../kasane/"><time datetime="2026-12-15">12/15</time><span class="updates-kind is-new">公開</span><span><b>Kasane（重）</b><span class="updates-text">写真・動画の整理アプリの β 版</span></span></a></li>
+      </ul>
+    </div>
+    <h2 class="updates-month">2026年11月</h2>
+    <div class="updates-box">
+      <ul class="updates-list">
+        <li><a href="../kanade/"><time datetime="2026-11-30">11/30</time><span class="updates-kind is-new">公開</span><span><b>Kanade（奏）</b><span class="updates-text">PC の中だけで動く音楽プレイヤー</span></span></a></li>
+        <li><a href="../hum-midi/"><time datetime="2026-11-19">11/19</time><span class="updates-kind is-new">公開</span><span><b>鼻歌 MIDI 変換</b><span class="updates-text">鼻歌や楽器の音を MIDI に変換</span></span></a></li>
+        <li><a href="../bg-remove/"><time datetime="2026-11-13">11/13</time><span class="updates-kind">追加</span><span><b>背景透過ツール</b><span class="updates-text">「囲んで切り抜く」「塗る」を追加</span></span></a></li>
+        <li><a href="../wp-contact-inbox/"><time datetime="2026-11-11">11/11</time><span class="updates-kind is-new">公開</span><span><b>Contact Inbox</b><span class="updates-text">WordPress の問い合わせフォームと受信箱（解説ページを公開）</span></span></a></li>
+        <li><a href="../wp-sns-post/"><time datetime="2026-11-11">11/11</time><span class="updates-kind is-new">公開</span><span><b>SNS Post</b><span class="updates-text">WordPress の記事を SNS へ自動投稿（解説ページを公開）</span></span></a></li>
+        <li><a href="../tree/"><time datetime="2026-11-10">11/10</time><span class="updates-kind is-new">公開</span><span><b>フォルダツリーメーカー</b><span class="updates-text">フォルダから ├── のツリー図を作成</span></span></a></li>
+        <li><a href="../overlay/index.html"><time datetime="2026-11-06">11/6</time><span class="updates-kind">追加</span><span><b>配信オーバーレイテーマ</b><span class="updates-text">テーマ「MINIMAL」「MINIMAL BLACK」を追加</span></span></a></li>
+        <li><a href="../overlay/index.html"><time datetime="2026-11-05">11/5</time><span class="updates-kind">追加</span><span><b>配信オーバーレイテーマ</b><span class="updates-text">すべてのテーマに待機画面を追加</span></span></a></li>
+      </ul>
+    </div>
+    <h2 class="updates-month">2026年10月</h2>
+    <div class="updates-box">
+      <ul class="updates-list">
+        <li><a href="../chat-css-generator/"><time datetime="2026-10-12">10/12</time><span class="updates-kind">追加</span><span><b>チャットCSSジェネレーター</b><span class="updates-text">デザインテンプレートを追加</span></span></a></li>
+        <li><a href="../diff/"><time datetime="2026-10-07">10/7</time><span class="updates-kind is-new">公開</span><span><b>テキスト比較（diff）</b><span class="updates-text">2つの文章の違いを色分け</span></span></a></li>
+        <li><a href="../ranking/"><time datetime="2026-10-07">10/7</time><span class="updates-kind is-new">公開</span><span><b>スコアアタック集計</b><span class="updates-text">点数やタイムを入れるだけで順位を集計</span></span></a></li>
+        <li><a href="../chapter/"><time datetime="2026-10-07">10/7</time><span class="updates-kind is-new">公開</span><span><b>YouTube チャプターメーカー</b><span class="updates-text">YouTube の概要欄に貼るチャプターを作成</span></span></a></li>
+        <li><a href="../thumbnail/"><time datetime="2026-10-07">10/7</time><span class="updates-kind">追加</span><span><b>サムネイルメーカー</b><span class="updates-text">縦書きを追加</span></span></a></li>
+        <li><a href="../schedule/"><time datetime="2026-10-06">10/6</time><span class="updates-kind is-new">公開</span><span><b>配信スケジュールメーカー</b><span class="updates-text">SNS に載せる配信予定の画像を作成</span></span></a></li>
+        <li><a href="../markdown/"><time datetime="2026-10-06">10/6</time><span class="updates-kind is-new">公開</span><span><b>マークダウンメーカー</b><span class="updates-text">プレビューしながら編集、Excel の表も変換</span></span></a></li>
+        <li><a href="../clock/"><time datetime="2026-10-05">10/5</time><span class="updates-kind is-new">公開</span><span><b>時計・経過時間</b><span class="updates-text">配信の経過時間や時計を OBS に表示</span></span></a></li>
+        <li><a href="../psd/"><time datetime="2026-10-05">10/5</time><span class="updates-kind is-new">公開</span><span><b>PSD レイヤー書き出し</b><span class="updates-text">Photoshop なしで PSD のレイヤーを保存</span></span></a></li>
+        <li><a href="../meishi/"><time datetime="2026-10-05">10/5</time><span class="updates-kind is-new">公開</span><span><b>名刺メーカー</b><span class="updates-text">QRコード入りの名刺を PDF・PNG で作成</span></span></a></li>
+        <li><a href="../image-compress/"><time datetime="2026-10-05">10/5</time><span class="updates-kind is-new">公開</span><span><b>画像の圧縮・変換</b><span class="updates-text">JPEG・PNG・WebP をまとめて変換・圧縮</span></span></a></li>
+        <li><a href="../ogp-checker/"><time datetime="2026-10-05">10/5</time><span class="updates-kind is-new">公開</span><span><b>OGPチェッカー</b><span class="updates-text">SNS に貼ったときの見え方を確認</span></span></a></li>
+        <li><a href="../robots-checker/"><time datetime="2026-10-05">10/5</time><span class="updates-kind is-new">公開</span><span><b>robots.txt チェッカー</b><span class="updates-text">検索や AI のクローラーに見えるかを確認</span></span></a></li>
+        <li><a href="../qr/"><time datetime="2026-10-04">10/4</time><span class="updates-kind is-new">公開</span><span><b>QRコードメーカー</b><span class="updates-text">URL・Wi-Fi・連絡先の QRコードを作成</span></span></a></li>
+      </ul>
+    </div>
+    <!-- /shared:updates -->
+
+    <p class="back-top"><a href="../">← ツールの一覧へ</a></p>
+  </main>
+
+  <!-- shared:footer root="../" -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a class="footer-logo" href="https://donnma.com/" target="_blank" rel="noopener"><img src="../image/logo.webp?v=20260929" alt="どんまうんど" width="720" height="182"></a>
+        <div class="footer-copy">
+          <span>© 2020-2026 <a href="https://donnma.com/" target="_blank" rel="noopener">donnma.com</a></span>
+          <span>どんま / <a href="https://twitter.com/donnma777" target="_blank" rel="noopener">@donnma777</a></span>
+          <span><a href="../terms/">利用規約</a></span>
+        </div>
+      </div>
+      <nav class="footer-menu" aria-label="donnma.com のメニュー">
+        <a href="https://donnma.com/blog/" target="_blank" rel="noopener">BLOG</a>
+        <a href="https://donnma.com/profile/" target="_blank" rel="noopener">PROFILE</a>
+        <a href="https://donnma.com/link/" target="_blank" rel="noopener">LINK</a>
+        <a href="https://donnma.com/form/" target="_blank" rel="noopener">FORM</a>
+        <a href="https://donnma.com/policy/" target="_blank" rel="noopener">POLICY</a>
+      </nav>
+    </div>
+  </footer>
+  <!-- /shared:footer -->
+</body>
+
+</html>

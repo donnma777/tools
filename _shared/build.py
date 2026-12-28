@@ -30,6 +30,10 @@ tools.json の書き方:
             obs  "専用"（OBS で使うもの）か "対応"（ブラウザでも OBS でも使えるもの）
             pc   true で「PC向け」を付ける
 
+更新の一覧は _shared/updates.json から作る（新しいものを上に。トップには先頭の5件、updates/ には全部が出る）:
+  date  2026-12-21 の形    tool  tools.json のカードの id    kind  new（新しく公開）か add（機能の追加）    text  1行の説明
+  <!-- shared:updates root="../" --> <!-- /shared:updates -->（updates/index.html）
+
 テンプレートの書き方:
   {{名前}}         設定の値に置き換える
   {{#名前}}行      設定があるときだけ、その行を出す
@@ -80,6 +84,50 @@ def attr(t):
     return html.escape(str(t), quote=True)
 
 
+def updates_data():
+    """更新の一覧。ツールの名前と開く先は tools.json から取る"""
+    data = json.loads((SHARED / 'tools.json').read_text(encoding='utf-8'))
+    cards = {c['id']: c for s in data['sections'] for c in s['cards']}
+    ups = json.loads((SHARED / 'updates.json').read_text(encoding='utf-8'))['updates']
+    for u in ups:
+        if u['tool'] not in cards:
+            raise SystemExit(f'updates.json の tool が tools.json にありません: {u["tool"]}')
+        if u['kind'] not in ('new', 'add') or not re.fullmatch(r'\d{4}-\d\d-\d\d', u['date']):
+            raise SystemExit(f'updates.json の kind か date が正しくありません: {u}')
+        c = cards[u['tool']]
+        u['name'] = c['name']
+        # ページのないものは、サイトの中の解説ページ → 外のページの順に開く
+        links = c.get('links', [])
+        u['href'] = c.get('href') or next((l['href'] for l in links if not l.get('external')), links[0]['href'] if links else '')
+    if [u['date'] for u in ups] != sorted((u['date'] for u in ups), reverse=True):
+        raise SystemExit('updates.json は新しい日付が上になるように並べてください')
+    return ups
+
+
+def updates_items(ups, root):
+    out = ['<ul class="updates-list">']
+    for u in ups:
+        _, m, d = u['date'].split('-')
+        href = u['href'] if u['href'].startswith('http') else root + u['href']
+        kind = '<span class="updates-kind is-new">公開</span>' if u['kind'] == 'new' else '<span class="updates-kind">追加</span>'
+        out.append(f'  <li><a href="{attr(href)}"><time datetime="{u["date"]}">{int(m)}/{int(d)}</time>{kind}'
+                   f'<span><b>{esc(u["name"])}</b><span class="updates-text">{esc(u["text"])}</span></span></a></li>')
+    return out + ['</ul>']
+
+
+def updates_all(opts):
+    """updates/index.html の中身（月ごと）"""
+    months = {}
+    for u in updates_data():
+        months.setdefault(u['date'][:7], []).append(u)
+    out = []
+    for ym, ups in months.items():
+        y, m = ym.split('-')
+        out += [f'<h2 class="updates-month">{y}年{int(m)}月</h2>', '<div class="updates-box">']
+        out += ['  ' + x for x in updates_items(ups, opts.get('root', ''))] + ['</div>']
+    return out
+
+
 def tools_list(opts):
     """トップページのツール一覧を _shared/tools.json から作る（行のリストで返す）"""
     data = json.loads((SHARED / 'tools.json').read_text(encoding='utf-8'))
@@ -87,6 +135,10 @@ def tools_list(opts):
     out = ['<!-- 見出しへ飛ぶ -->', '<nav class="jump-nav" aria-label="このページの見出し">']
     out += [f'  <a href="#{s["id"]}">{esc(s["title"])}</a>' for s in secs]
     out.append('</nav>')
+    out += ['', '<!-- 最近の更新（_shared/updates.json の先頭の5件） -->',
+            '<section class="updates-box" id="updates" aria-labelledby="updates-title">',
+            '  <div class="updates-head"><h2 id="updates-title">最近の更新</h2><a class="updates-more" href="updates/">すべての更新 →</a></div>']
+    out += ['  ' + x for x in updates_items(updates_data()[:5], '')] + ['</section>']
     for s in secs:
         out.append('')
         if s.get('alias'):
@@ -225,7 +277,7 @@ def toolmenu_lines(root, rel):
 
 
 # テンプレートのファイルではなく、プログラムで中身を作る目印
-GENERATORS = {'tools': tools_list}
+GENERATORS = {'tools': tools_list, 'updates': updates_all}
 
 
 def build(text, rel=None):
