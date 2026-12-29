@@ -259,6 +259,12 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://donnma.com/tool/overlay/aurora/</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://donnma.com/tool/authenticator-autofill/</loc>
     <lastmod>2026-11-04</lastmod>
     <changefreq>monthly</changefreq>
