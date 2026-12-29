@@ -1,6 +1,6 @@
 {
   "updates": [
-    {"date": "2026-12-30", "tool": "overlay", "kind": "add", "text": "「和」と「ロリータ」のテーマに、動く柄の背景を追加"},
+    {"date": "2026-12-30", "tool": "overlay", "kind": "add", "text": "「和」と「ロリータ」のテーマと待機画面に、動く柄の背景を追加"},
     {"date": "2026-12-21", "tool": "htaccess", "kind": "new", "text": "https の統一・転送・キャッシュの設定を、チェックだけで作成"},
     {"date": "2026-12-21", "tool": "image-edit", "kind": "add", "text": "スタンプ・虫眼鏡・枠・画像を並べる機能、明るさや色の調整を追加"},
     {"date": "2026-12-21", "tool": "thumbnail", "kind": "add", "text": "集中線・吹き出し・絵文字などのスタンプを追加"},

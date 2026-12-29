@@ -8,11 +8,11 @@
   <atom:link href="https://donnma.com/tool/updates/feed.xml" rel="self" type="application/rss+xml"/>
   <lastBuildDate>Wed, 30 Dec 2026 18:00:00 +0900</lastBuildDate>
   <item>
-    <title>【追加】配信オーバーレイテーマ：「和」と「ロリータ」のテーマに、動く柄の背景を追加</title>
+    <title>【追加】配信オーバーレイテーマ：「和」と「ロリータ」のテーマと待機画面に、動く柄の背景を追加</title>
     <link>https://donnma.com/tool/overlay/</link>
     <guid isPermaLink="false">donnma-tools:2026-12-30:overlay</guid>
     <pubDate>Wed, 30 Dec 2026 18:00:00 +0900</pubDate>
-    <description>「和」と「ロリータ」のテーマに、動く柄の背景を追加</description>
+    <description>「和」と「ロリータ」のテーマと待機画面に、動く柄の背景を追加</description>
   </item>
   <item>
     <title>【公開】.htaccess メーカー：https の統一・転送・キャッシュの設定を、チェックだけで作成</title>
