@@ -6,7 +6,14 @@
   <description>新しく公開したツールと、追加した機能のお知らせ</description>
   <language>ja</language>
   <atom:link href="https://donnma.com/tool/updates/feed.xml" rel="self" type="application/rss+xml"/>
-  <lastBuildDate>Mon, 21 Dec 2026 18:00:00 +0900</lastBuildDate>
+  <lastBuildDate>Wed, 30 Dec 2026 18:00:00 +0900</lastBuildDate>
+  <item>
+    <title>【追加】配信オーバーレイテーマ：「和」と「ロリータ」のテーマに、動く柄の背景を追加</title>
+    <link>https://donnma.com/tool/overlay/</link>
+    <guid isPermaLink="false">donnma-tools:2026-12-30:overlay</guid>
+    <pubDate>Wed, 30 Dec 2026 18:00:00 +0900</pubDate>
+    <description>「和」と「ロリータ」のテーマに、動く柄の背景を追加</description>
+  </item>
   <item>
     <title>【公開】.htaccess メーカー：https の統一・転送・キャッシュの設定を、チェックだけで作成</title>
     <link>https://donnma.com/tool/htaccess/</link>
@@ -139,13 +146,6 @@
     <guid isPermaLink="false">donnma-tools:2026-11-30:kanade</guid>
     <pubDate>Mon, 30 Nov 2026 18:00:00 +0900</pubDate>
     <description>PC の中だけで動く音楽プレイヤー</description>
-  </item>
-  <item>
-    <title>【公開】鼻歌 MIDI 変換：鼻歌や楽器の音を MIDI に変換</title>
-    <link>https://donnma.com/tool/hum-midi/</link>
-    <guid isPermaLink="false">donnma-tools:2026-11-19:hum-midi</guid>
-    <pubDate>Thu, 19 Nov 2026 18:00:00 +0900</pubDate>
-    <description>鼻歌や楽器の音を MIDI に変換</description>
   </item>
 </channel>
 </rss>
