@@ -267,6 +267,34 @@
       align-items: start;
     }
 
+    /* スクロールバー：メニューの色に合わせた細い丸棒。Firefox は ::-webkit-scrollbar が無いので標準の指定で */
+    .toolmenu-body::-webkit-scrollbar {
+      width: 12px;
+    }
+
+    .toolmenu-body::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .toolmenu-body::-webkit-scrollbar-thumb {
+      background: var(--border-strong, #5e2340);
+      background-clip: padding-box;
+      border: 3px solid transparent;
+      border-radius: 999px;
+    }
+
+    .toolmenu-body::-webkit-scrollbar-thumb:hover,
+    .toolmenu-body::-webkit-scrollbar-thumb:active {
+      background-color: var(--accent, #ff85a1);
+    }
+
+    @supports not selector(::-webkit-scrollbar) {
+      .toolmenu-body {
+        scrollbar-width: thin;
+        scrollbar-color: var(--border-strong, #5e2340) transparent;
+      }
+    }
+
     .toolmenu-sec h2 {
       display: flex;
       align-items: center;
