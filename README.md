@@ -83,6 +83,7 @@
 - GitHub Pages 用のコピーは、すべての HTML の `<head>` に `<meta name="robots" content="noindex">` を自動で追加しています。検索結果には本番（donnma.com）だけが出るようにするためです。
 - 本番・GitHub Pages とも、`.git/`・`.github/`・`_shared/`・`CNAME`（本番のみ。GitHub Pages 専用）と、すべての階層の `README.md` を除外しています。
 - 本番への rsync は `--delete` 付きです。リポジトリから削除・移動したファイルは、サーバーからも自動で消えます。
+- Xserver に SSH でつながらないときは、1分ほどで別の GitHub のサーバーに交代します（`deploy` → `deploy2` → `deploy3`）。3台ともだめなときだけ失敗になります。
 - サーバーに手動で置いたファイル（`overlay/donnma/`）は、`deploy.yml` の `--filter='P ...'` で削除対象から外しています。サーバーに直接ファイルを置くときは、ここに追記してください。追記しないと、次のデプロイで消えます。
 - 新しいページを追加したら `sitemap.xml` にも追記してください（`robots.txt` から参照しています）。 更新日（`<lastmod>`）は `python _shared/build.py` が入れるので、書かなくて大丈夫です（文章が変わった日か `updates.json` の日付。控えは `_shared/lastmod.json`）。
 - ツールの公開や機能の追加をしたら、`_shared/updates.json` の先頭に1行足して `python _shared/build.py` を実行してください（トップの「最近の更新」・`updates/`・RSS の `updates/feed.xml` に出ます）。

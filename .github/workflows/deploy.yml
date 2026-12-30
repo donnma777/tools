@@ -1,5 +1,6 @@
 # main への push で2か所へ公開します（詳しくは README の「公開・デプロイ」）
 #   deploy        … 本番 https://donnma.com/tool/（Xserver・検索エンジンにインデックスさせる）
+#                   Xserver につながらなければ deploy2 → deploy3 と、別のサーバー（別の IP）でやり直す
 #   publish-pages … GitHub Pages https://tools.donnma.com/（gh-pages ブランチ・noindex 付き）
 name: Deploy to Xserver
 
@@ -16,9 +17,18 @@ jobs:
   # 本番（Xserver）: main をそのままアップロード。noindex は付けない。
   # --delete 付きのため、リポジトリで削除したファイルはサーバーからも消える。
   # サーバーに手動で置いているファイルは P（protect）で削除対象から外すこと。
+  #
+  # GitHub のサーバーによっては Xserver に SSH でつながらない（2026-12 は Amazon の IP で2回）。
+  # 同じサーバーで待っても通らないので、1分ほどでやめて、次の job（別のサーバー）に交代する。
+  # 3台ともつながらないときだけ失敗になる（Discord に通知される）。
   deploy:
     runs-on: ubuntu-latest
-    steps:
+    outputs:
+      connected: ${{ steps.ssh.outputs.connected }}
+    env:
+      WAITS: 5 15 0
+      LAST: 'false'
+    steps: &deploy-steps
       - name: Checkout
         uses: actions/checkout@v7
 
@@ -28,26 +38,33 @@ jobs:
         run: curl -s --max-time 10 https://ipinfo.io/json | grep -E '"(ip|country|region|org)"' || echo "IP を調べられませんでした"
 
       - name: Set up SSH key
+        id: ssh
         run: |
           mkdir -p ~/.ssh
           echo "${{ secrets.XSERVER_SSH_KEY }}" > ~/.ssh/xserver_key
           chmod 600 ~/.ssh/xserver_key
-          # ssh-keyscan はときどき失敗する（数分つながらないこともある）ので、待つ時間を延ばしながらやり直す（合計5分半ほど）
+          # WAITS は、失敗したときに待つ秒数（0 で終わり）
           i=0
-          for wait in 10 20 40 60 90 120 0; do
+          for wait in $WAITS; do
             i=$((i + 1))
             if ssh-keyscan -T 15 -p ${{ secrets.XSERVER_PORT }} ${{ secrets.XSERVER_HOST }} > /tmp/keyscan 2>/dev/null && [ -s /tmp/keyscan ]; then
               cat /tmp/keyscan >> ~/.ssh/known_hosts
+              echo "connected=true" >> "$GITHUB_OUTPUT"
               exit 0
             fi
             [ "$wait" -eq 0 ] && break
             echo "ssh-keyscan に失敗（${i}回目）。${wait}秒後にやり直します"
             sleep "$wait"
           done
-          echo "ssh-keyscan が${i}回とも失敗しました" >&2
-          exit 1
+          if [ "$LAST" = "true" ]; then
+            echo "ssh-keyscan が${i}回とも失敗しました" >&2
+            exit 1
+          fi
+          echo "connected=false" >> "$GITHUB_OUTPUT"
+          echo "::warning::Xserver につながらないので、別のサーバーでやり直します"
 
       - name: Deploy via rsync
+        if: steps.ssh.outputs.connected == 'true'
         run: |
           # --delete の誤爆防止: 転送先が tool ディレクトリでなければ中止
           case "${{ secrets.XSERVER_REMOTE_PATH }}" in
@@ -67,6 +84,28 @@ jobs:
       - name: Clean up SSH key
         if: always()
         run: rm -f ~/.ssh/xserver_key
+
+  # 2台目（1台目がつながらなかったときだけ動く）
+  deploy2:
+    needs: deploy
+    if: needs.deploy.outputs.connected != 'true'
+    runs-on: ubuntu-latest
+    outputs:
+      connected: ${{ steps.ssh.outputs.connected }}
+    env:
+      WAITS: 5 15 0
+      LAST: 'false'
+    steps: *deploy-steps
+
+  # 3台目（最後なので長めに待つ。だめなら失敗にする）
+  deploy3:
+    needs: deploy2
+    if: needs.deploy2.outputs.connected != 'true'
+    runs-on: ubuntu-latest
+    env:
+      WAITS: 10 20 40 60 90 120 0
+      LAST: 'true'
+    steps: *deploy-steps
 
   # GitHub Pages: 全HTMLに noindex を入れたコピーを gh-pages ブランチへ強制 push する。
   # 検索結果に本番（donnma.com）だけが出るようにするため。gh-pages は直接編集しないこと。
