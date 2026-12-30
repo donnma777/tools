@@ -1913,8 +1913,15 @@ if (!MB || !window.VideoDecoder) { DonnmaAsk.notice('このブラウザでは動
       // 静かな所と声の境目（その動画の、静かなときと大きいときの間）
       function threshold(s, adj = 0) {
         if (s.thr == null) {
-          const v = Array.from(s.env).map(x => Math.max(-70, x)).sort((a, b) => a - b), q = p => v[Math.floor((v.length - 1) * p)];
-          const lo = q(.12), hi = q(.95); s.thr = lo + (hi - lo) * .4; s.spread = hi - lo;
+          // 0.15 秒ぶんならして、BGM や効果音の細かい山を消す
+          const n = s.env.length, m = s.sm = new Float32Array(n); let sum = 0;
+          for (let i = -7; i < n; i++) { if (i + 7 < n) sum += Math.max(-70, s.env[i + 7]); if (i - 8 >= 0) sum -= Math.max(-70, s.env[i - 8]); if (i >= 0) m[i] = sum / (Math.min(n - 1, i + 7) - Math.max(0, i - 7) + 1); }
+          // 「静かな山」と「声の山」がいちばんはっきり分かれる所（大津の方法）
+          const H = new Float64Array(141); for (const v of m) H[clamp(Math.round((v + 70) * 2), 0, 140)]++;
+          let W = 0, M0 = 0; H.forEach((h, i) => { W += h; M0 += h * i; });
+          let w = 0, mm = 0, best = -1, k = 0, gap = 0;
+          for (let i = 0; i < 140; i++) { w += H[i]; mm += H[i] * i; if (!w || w === W) continue; const d = (M0 - mm) / (W - w) - mm / w, v = w * (W - w) * d * d; if (v > best) { best = v; k = i; gap = d / 2; } }
+          s.thr = k / 2 - 70 + .25; s.spread = gap;
         }
         return s.thr + adj;
       }
@@ -1923,7 +1930,7 @@ if (!MB || !window.VideoDecoder) { DonnmaAsk.notice('このブラウザでは動
         if (!s.env) return [];
         const thr = threshold(s, adj), out = [];
         for (let i = Math.floor(a * 100), e = Math.min(s.env.length, Math.ceil(b * 100)); i < e; i++) {
-          if (s.env[i] < thr) continue;
+          if (s.sm[i] < thr) continue;
           const p = out[out.length - 1];
           if (p && i / 100 - p[1] <= gap) p[1] = (i + 1) / 100; else out.push([Math.max(a, i / 100), (i + 1) / 100]);
         }
@@ -2419,7 +2426,7 @@ for (const c of timed) { const { who, txt } = speaker(c.txt); S.caps.push({ id: 
       // 声のある所に、文字の数の割合で割り当てる。境目は、近くの「間」に合わせる
       function autoPlace(caps) {
         let runs = [], weak = false;
-        for (const x of model().tl) { const s = srcs.get(x.seg.src); if (!s.env) continue; for (const r of loud(s, x.seg.a, x.seg.b, .18)) runs.push([x.T0 + r[0] - x.seg.a, x.T0 + r[1] - x.seg.a]); if (s.spread < 12) weak = true; }
+        for (const x of model().tl) { const s = srcs.get(x.seg.src); if (!s.env) continue; for (const r of loud(s, x.seg.a, x.seg.b, .18)) runs.push([x.T0 + r[0] - x.seg.a, x.T0 + r[1] - x.seg.a]); if (s.spread < 18) weak = true; }
         const m = []; for (const r of runs) { const p = m[m.length - 1]; if (p && r[0] - p[1] < .12) p[1] = r[1]; else m.push([...r]); } runs = m;
         if (!runs.length) { runs = [[0, total()]]; weak = true; }
         const V = []; let L = 0; for (const r of runs) { V.push(L); L += r[1] - r[0]; }          // V：声だけをつないだ時間
