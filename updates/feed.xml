@@ -8,6 +8,13 @@
   <atom:link href="https://donnma.com/tool/updates/feed.xml" rel="self" type="application/rss+xml"/>
   <lastBuildDate>Wed, 30 Dec 2026 18:00:00 +0900</lastBuildDate>
   <item>
+    <title>【追加】チャットCSSジェネレーター：おそろいのデザインに「AURORA」を追加（登録者数・時計にも）</title>
+    <link>https://donnma.com/tool/chat-css-generator/</link>
+    <guid isPermaLink="false">donnma-tools:2026-12-30:chat-css-generator</guid>
+    <pubDate>Wed, 30 Dec 2026 18:00:00 +0900</pubDate>
+    <description>おそろいのデザインに「AURORA」を追加（登録者数・時計にも）</description>
+  </item>
+  <item>
     <title>【追加】配信オーバーレイテーマ：新テーマ「AURORA」を公開、ほか4テーマに動く柄の背景を追加</title>
     <link>https://donnma.com/tool/overlay/</link>
     <guid isPermaLink="false">donnma-tools:2026-12-30:overlay</guid>
@@ -139,13 +146,6 @@
     <guid isPermaLink="false">donnma-tools:2026-12-15:kasane</guid>
     <pubDate>Tue, 15 Dec 2026 18:00:00 +0900</pubDate>
     <description>写真・動画の整理アプリの β 版</description>
-  </item>
-  <item>
-    <title>【公開】Kanade（奏）：PC の中だけで動く音楽プレイヤー</title>
-    <link>https://donnma.com/tool/kanade/</link>
-    <guid isPermaLink="false">donnma-tools:2026-11-30:kanade</guid>
-    <pubDate>Mon, 30 Nov 2026 18:00:00 +0900</pubDate>
-    <description>PC の中だけで動く音楽プレイヤー</description>
   </item>
 </channel>
 </rss>

@@ -388,6 +388,29 @@
       vertical-align: 0.1em;
     }
 
+    /* AURORA：夜空の板に、紫と青緑の光。細い枠 */
+    .t-aurora #stage,
+    .t-aurora .face {
+      font-family: 'Outfit', 'Zen Kaku Gothic New', sans-serif;
+      font-weight: 700;
+      color: #fff;
+      background:
+        radial-gradient(90% 130% at 0% 0%, rgba(124, 58, 237, 0.5), transparent 65%),
+        radial-gradient(90% 130% at 100% 100%, rgba(20, 184, 166, 0.38), transparent 65%),
+        rgba(7, 6, 15, 0.86);
+      border: calc(1px * var(--k)) solid color-mix(in srgb, var(--a) 35%, transparent);
+      border-radius: calc(18px * var(--k));
+      --sep: rgba(255, 255, 255, 0.2);
+    }
+
+    .t-aurora .lab,
+    .t-aurora .date {
+      font-family: 'Outfit', 'Zen Kaku Gothic New', sans-serif;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--a);
+    }
+
     /* ── 円（アナログ）：1つずつ丸い文字盤にする。台の見た目は .face に移す ── */
     .f-dial #stage {
       align-items: center;
@@ -644,13 +667,13 @@
         dial: get('f', '') === 'dial',  // 円（アナログ）
         nums: get('n', 'q'),            // 文字盤の数字：all（12個）/ q（4つ）/ none
       };
-      const THEMES = ['simple', 'gaming', 'cyber', 'neon', 'rose', 'wa', 'pop', 'city', 'minimal', 'mblack'];
+      const THEMES = ['simple', 'gaming', 'cyber', 'neon', 'rose', 'wa', 'pop', 'city', 'minimal', 'mblack', 'aurora'];
       document.body.classList.add('t-' + (THEMES.includes(C.theme) ? C.theme : 'simple'), 'al-' + C.align);
       if (C.panel) document.body.classList.add('panel');
       if (C.layout === 'col') $('stage').classList.add('col');
       document.body.style.setProperty('--k', C.size / 100);
       if (/^[0-9a-f]{6}$/i.test(C.accent)) document.body.style.setProperty('--a', '#' + C.accent);
-      else document.body.style.setProperty('--a', { simple: '#ff85a1', gaming: '#00fff7', cyber: '#ff007f', neon: '#ff6ec7', rose: '#ea92c1', wa: '#b5627e', pop: '#7ec8e3', city: '#f59e0b', minimal: '#141414', mblack: '#f1efea' }[C.theme] || '#ff85a1');
+      else document.body.style.setProperty('--a', { simple: '#ff85a1', gaming: '#00fff7', cyber: '#ff007f', neon: '#ff6ec7', rose: '#ea92c1', wa: '#b5627e', pop: '#7ec8e3', city: '#f59e0b', minimal: '#141414', mblack: '#f1efea', aurora: '#cfc6ff' }[C.theme] || '#ff85a1');
 
       $('b-clock').hidden = !C.clock;
       $('b-tz').hidden = !C.tz;
