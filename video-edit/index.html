@@ -2036,16 +2036,23 @@ if (!MB || !window.VideoDecoder) { DonnmaAsk.notice('このブラウザでは動
         for (const para of txt.split('\n')) {
           const full = g.measureText(para).width;
           if (full <= max) { out.push(para); continue; }
-          const lim = Math.min(max, full / Math.ceil(full / max) * 1.12);   // 最後の行だけ短くならないように
+          
           const tok = [];
           for (const w of segm ? [...segm.segment(para)].map(x => x.segment) : [...para]) {
-            if (tok.length && /^[、。，．！？!?）」』…ーっゃゅょぁぃぅぇぉのはがをにでともへやねよなだ]+$/.test(w)) tok[tok.length - 1] += w;
-            else if (g.measureText(w).width > lim) tok.push(...w); else tok.push(w);
+            if (tok.length && /^[、。，．！？!?）」』…ーっゃゅょぁぃぅぇぉのはがをにでともへやねよなだ]+$|^(です|ます|でした|ました|ない|から|けど|って|よね)$/.test(w)) tok[tok.length - 1] += w;
+          else if (tok.length && /^[ァ-ヶー]+$/.test(w) && /[ァ-ヶー]$/.test(tok[tok.length - 1])) tok[tok.length - 1] += w;
+            else tok.push(w);
           }
-          let line = '';
-          for (const w of tok) { if (line && g.measureText(line + w).width > lim) { out.push(line.trim()); line = w; } else line += w; }
-          if (line.trim()) out.push(line.trim());
-        }
+          const fold = lim => {
+          const L = []; let line = '';
+          for (const t of tok) for (const w of g.measureText(t).width > lim ? [...t] : [t]) { if (line && g.measureText(line + w).width > lim) { L.push(line.trim()); line = w; } else line += w; }
+          if (line.trim()) L.push(line.trim()); return L;
+        };
+        // 行の数を増やさずに、できるだけ同じ長さの行にする
+        let L = fold(max); const n = L.length;
+        for (let lim = full / n; lim < max; lim += max * .03) { const q = fold(lim); if (q.length <= n) { L = q; break; } }
+        out.push(...L);
+      }
         if (wrapMemo.size > 800) wrapMemo.clear();
         wrapMemo.set(key, out); return out;
       }
