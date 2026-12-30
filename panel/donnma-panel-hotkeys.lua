@@ -8,6 +8,10 @@
   javascript_event で donnmaPanelHotkey を送ります。中身を変えて保存するのは、そのページです
   （保存すると、ほかのパネルや OBS のドックにも伝わります）。
 
+  キーを1つずつ決めるのが面倒なときは、スクリプトの画面の「演出のおすすめキーを入れる」を押します。
+    演出1〜12  Ctrl＋Alt＋1〜9, 0, Q, W ／ 止める  Ctrl＋Alt＋Backspace
+    （もう決めてあるキーは変えません）
+
   番号の数え方（作るページの「⌨ ホットキー」にも出ます）
     カウンター     カウンターのパネルを上から順に、その中のカウンターを 1, 2, 3…
     チェックリスト チェックリストのパネルを上から 1, 2, 3
@@ -92,17 +96,53 @@ local function send(act)
   obs.obs_source_release(src)
 end
 
+-- 演出のおすすめキー（Ctrl＋Alt＋○）。まだキーを決めていないものだけに入れる
+local EASY = { '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', 'Q', 'W' }
+local function easy_keys()
+  local want = { donnma_panel_fx_stop = 'OBS_KEY_BACKSPACE' }
+  for i, k in ipairs(EASY) do want['donnma_panel_fx' .. i] = 'OBS_KEY_' .. k end
+  local n = 0
+  for _, h in ipairs(HK) do
+    if want[h.name] and h.id then
+      local now = obs.obs_hotkey_save(h.id)
+      local count = obs.obs_data_array_count(now)
+      obs.obs_data_array_release(now)
+      if count == 0 then
+        local arr, d = obs.obs_data_array_create(), obs.obs_data_create()
+        obs.obs_data_set_string(d, 'key', want[h.name])
+        obs.obs_data_set_bool(d, 'control', true)
+        obs.obs_data_set_bool(d, 'alt', true)
+        obs.obs_data_array_push_back(arr, d)
+        obs.obs_hotkey_load(h.id, arr)
+        obs.obs_data_release(d)
+        obs.obs_data_array_release(arr)
+        n = n + 1
+      end
+    end
+  end
+  obs.script_log(obs.LOG_INFO, '演出のおすすめキーを ' .. n .. ' 個入れました')
+end
+
 function script_description()
   return [[<b>配信パネルメーカーのホットキー</b><br>
 「設定 → ホットキー」の「配信パネル：〜」にキーを決めて使います。<br>
+演出は、下の「おすすめキーを入れる」で Ctrl＋Alt＋1〜9, 0, Q, W（止める：Ctrl＋Alt＋Backspace）をまとめて入れられます。<br>
 番号は、作るページ（donnma.com/tool/panel/）の「⌨ ホットキー」で確かめられます。]]
 end
 
 function script_properties()
   local props = obs.obs_properties_create()
   obs.obs_properties_add_text(props, 'target', '送り先のブラウザソースの名前（空なら自動）', obs.OBS_TEXT_DEFAULT)
+  obs.obs_properties_add_button(props, 'easy', '演出のおすすめキーを入れる（Ctrl＋Alt＋1 など）', function()
+    easy_keys()
+    return false
+  end)
   obs.obs_properties_add_button(props, 'test', 'ためす（カウンター1 を＋）', function()
     send('{"a":"ct","n":1,"d":1')
+    return false
+  end)
+  obs.obs_properties_add_button(props, 'test_fx', 'ためす（演出1 を流す）', function()
+    send('{"a":"fx","n":1')
     return false
   end)
   return props

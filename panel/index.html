@@ -2122,6 +2122,28 @@
       line-height: 1.2;
     }
 
+    .fx-go {
+      position: relative;
+    }
+
+    .fx-go kbd {
+      position: absolute;
+      top: 4px;
+      left: 6px;
+      min-width: 16px;
+      font: 700 11px sans-serif;
+      text-align: center;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 3px;
+    }
+
+    .fx-go.hit {
+      border-color: var(--accent-2);
+      transform: scale(0.96);
+    }
+
     .fx-go:hover {
       border-color: var(--accent-2);
     }
@@ -2748,11 +2770,11 @@
 
       <div class="obs-sec" id="hk-sec">
         <h3>⌨ ホットキー（キーボードで操作）</h3>
-        <p class="field-note">ゲーム中でも、キーを押すだけでカウンターの＋1、チェック、タイマーの開始・停止、パネルを出す・隠す、演出を流すができます。Stream Deck などは、キーを送る「ホットキー」のボタンで同じように使えます。</p>
+        <p class="field-note">ゲーム中でも、キーを押すだけでカウンターの＋1、チェック、タイマーの開始・停止、パネルを出す・隠す、演出を流すができます。<b>Stream Deck</b> でも、「ホットキー」のボタンに同じキー（例：Ctrl＋Alt＋1）を入れれば使えます。</p>
         <ol class="field-note hk-steps">
-          <li><a id="hk-dl" href="donnma-panel-hotkeys.lua" download>⬇ donnma-panel-hotkeys.lua</a> を保存します。</li>
+          <li><a id="hk-dl" href="donnma-panel-hotkeys.lua?v=20261231b" download="donnma-panel-hotkeys.lua">⬇ donnma-panel-hotkeys.lua</a> を保存します。</li>
           <li>OBS の「ツール → スクリプト」の「＋」で、保存したファイルを読み込みます。</li>
-          <li>OBS の「設定 → ホットキー」で、「配信パネル：〜」にキーを決めます。</li>
+          <li>OBS の「設定 → ホットキー」で、「配信パネル：〜」にキーを決めます。<br><b>演出だけなら、スクリプトの画面の「演出のおすすめキーを入れる」を押すだけ</b>です（Ctrl＋Alt＋1〜9・0・Q・W、止めるは Ctrl＋Alt＋Backspace。もう決めてあるキーは変えません）。</li>
         </ol>
         <p class="field-note">配信パネルのブラウザソース（上の URL のどれか）が OBS に入っていると動きます。ホットキーで変えた中身は OBS のドックにも届きますが、Chrome で開いたこのページには届かないので、<b>ホットキーはドック（ドック用 URL）と一緒に</b>使ってください。番号は次のとおりです。</p>
         <div class="hk-map" id="hk-map"></div>
@@ -3571,13 +3593,15 @@
         p.text = e.target.value.slice(0, K.LIMITS.memo); changed();
       });
 
-      // 演出
+      // 演出（FX_KEYS：このページを選んでいるときのキー。OBS のおすすめキーは、これに Ctrl＋Alt）
+      const FX_KEYS = [...'1234567890QW'];
       const seOpts = v => '<option value="">音なし</option>' + Object.entries(F.SE).map(([k, n]) => `<option value="${k}"${k === v ? ' selected' : ''}>${n}</option>`).join('');
       ED.fx = {
         build(p) {
           $('editor').innerHTML = `
-            <div class="fx-grid">${p.items.map((x, i) => `<button class="fx-go" type="button" data-fire="${i}"><i>${F.KINDS[x.k].icon}</i>${esc(x.name || F.KINDS[x.k].name)}</button>`).join('')}
-              <button class="fx-go stop" type="button" data-fire="-1"><i>⏹</i>止める</button></div>
+            <div class="fx-grid">${p.items.map((x, i) => `<button class="fx-go" type="button" data-fire="${i}">${FX_KEYS[i] ? `<kbd>${FX_KEYS[i]}</kbd>` : ''}<i>${F.KINDS[x.k].icon}</i>${esc(x.name || F.KINDS[x.k].name)}</button>`).join('')}
+              <button class="fx-go stop" type="button" data-fire="-1"><kbd>Esc</kbd><i>⏹</i>止める</button></div>
+            <p class="field-note no-dock" style="margin-top:6px">このページ（OBS のドックも）を選んでいるときは、<b>1〜9・0・Q・W</b> のキーで流れ、Esc で止まります。ゲーム中に使うときは、下の「⌨ ホットキー」を設定します。</p>
             <div class="no-dock">
               <div class="tools-row">
                 <select id="fx-kind" style="width:auto" aria-label="足す演出の種類">${Object.entries(F.KINDS).map(([k, d]) => `<option value="${k}">${d.icon} ${d.name}</option>`).join('')}</select>
@@ -3601,7 +3625,7 @@
                 </div>`;
               }).join('') || '<p class="field-note">演出がありません。上の「＋ 足す」で作ります。</p>'}</div>
             </div>`;
-          edNote('押すと流れます');
+          edNote('押すか、キーで流れます');
         },
       };
       $('editor').addEventListener('click', e => {
@@ -3631,6 +3655,19 @@
         if (k === 'c') row.querySelector('[data-fx=color0]').hidden = false;
         if (k === 'name') { const b = $('editor').querySelector(`[data-fire="${i}"]`); b.lastChild.textContent = x.name || F.KINDS[x.k].name; buildHkMap(); }
         changed();
+      });
+
+      addEventListener('keydown', e => {
+        const p = cur(); if (!p || p.type !== 'fx' || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey || e.repeat || e.isComposing) return;
+        // 打っている欄の中・確認やメニューを開いているときは、何もしない
+        const a = document.activeElement;
+        if (a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.closest('dialog, [role=dialog], .toolmenu'))) return;
+        if (document.querySelector('.toolmenu:not([hidden])')) return;
+        const i = e.key === 'Escape' ? -1 : FX_KEYS.indexOf(e.code.replace(/^(Digit|Numpad|Key)/, ''));
+        if (i < 0 && e.key !== 'Escape') return;
+        const b = $('editor').querySelector(`[data-fire="${i}"]`); if (!b) return;
+        e.preventDefault(); b.click();
+        b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 150);
       });
 
       // 効果音だけの保存
@@ -3860,7 +3897,7 @@
         K.counterSlots(S).slice(0, HK_MAX.ct).forEach((s, i) => rows.push([`カウンター${i + 1} ＋／−`, `${nm(s.p, S.panels.indexOf(s.p))} の「${s.p.items[s.i].label || (s.i + 1) + 'つ目'}」`]));
         K.typeSlots(S, 'check').slice(0, HK_MAX.chk).forEach((p, i) => rows.push([`チェックリスト${i + 1}`, `${nm(p, S.panels.indexOf(p))}（次をチェック／1つ戻す）`]));
         K.typeSlots(S, 'timer').slice(0, HK_MAX.tm).forEach((p, i) => rows.push([`タイマー${i + 1}`, `${nm(p, S.panels.indexOf(p))}（始める・止める／リセット／ラップ）`]));
-        K.fxSlots(S).slice(0, HK_MAX.fx).forEach((s, i) => rows.push([`演出${i + 1} を流す`, `${nm(s.p, S.panels.indexOf(s.p))} の「${s.p.items[s.i].name || F.KINDS[s.p.items[s.i].k].name}」`]));
+        K.fxSlots(S).slice(0, HK_MAX.fx).forEach((s, i) => rows.push([`演出${i + 1}（おすすめ Ctrl＋Alt＋${FX_KEYS[i]}）`, `${nm(s.p, S.panels.indexOf(s.p))} の「${s.p.items[s.i].name || F.KINDS[s.p.items[s.i].k].name}」`]));
         S.panels.slice(0, HK_MAX.show).forEach((p, i) => rows.push([`パネル${i + 1} 出す・隠す`, nm(p, i)]));
         $('hk-map').innerHTML = rows.length ? rows.map(([a, b]) => `<b>${esc(a)}</b><span>${esc(b)}</span>`).join('') : '<span class="none">パネルを作ると、ここに番号が出ます</span>';
       }
