@@ -38,6 +38,7 @@
 | サムネイルメーカー | [thumbnail/](thumbnail/README.md) | アイキャッチ・サムネイル・SNS共有画像を作る（スタンプ：集中線・吹き出し・絵文字など） |
 | 背景透過ツール | [bg-remove/](bg-remove/README.md) | 画像の背景を色で抜いて透明にする |
 | かんたん画像編集 | [image-edit/](image-edit/README.md) | モザイク・ぼかし・塗りつぶし・切り抜き（丸・角丸・ハート）・回転・大きさ・枠・並べる・明るさ・色・虫眼鏡・スポットライト・文字・図形・ペン・消しゴム・スタンプ（顔かくし・吹き出し・飾り・マイスタンプ）・画像を重ねる・背景の色・シルエット、エモート・スタンプの大きさで書き出し（送信しない） |
+| かんたん動画編集 | [video-edit/](video-edit/README.md) | 配信の切り抜き：切る・縦動画・貼り付け字幕・VOICEVOX・画像と PSD・BGM・容量に合わせた MP4（Mediabunny を同梱。送信しない） |
 | GIFアニメメーカー | [gif/](gif/README.md) | 画像を並べたり動画から切り出したりして GIF アニメを作る。Discord 絵文字・Twitch エモートなどの大きさ・容量に自動で合わせる（自前の GIF 書き出し `gif/gif-enc.js`。送信しない） |
 | 名刺メーカー | [meishi/](meishi/README.md) | 名前・SNS・QRコードの名刺を作り、A4・10面 PDF や印刷所向けの PDF・PNG で保存（`qr/qr-core.js` を使う） |
 | PSD レイヤー書き出し | [psd/](psd/README.md) | PSD を開いて、レイヤーの表示を切り替えたり、レイヤー・フォルダを PNG／ZIP で書き出したりする（ag-psd を使う） |

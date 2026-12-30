@@ -1130,8 +1130,8 @@
     /* ── かんたん動画編集 ── */
     .workspace.ve { grid-template-columns: 440px minmax(0, 1fr); padding-top: 12px; }
     .workspace.ve .main { top: 64px; }
-    .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-    .tabs button { font: inherit; font-size: 12px; white-space: nowrap; font-weight: 700; padding: 9px 4px; border-radius: 10px; cursor: pointer; color: var(--label); background: var(--surface-2); border: 1px solid var(--border-strong); }
+    .tabs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+    .tabs button { font: inherit; font-size: 11.5px; white-space: nowrap; font-weight: 700; padding: 9px 4px; border-radius: 10px; cursor: pointer; color: var(--label); background: var(--surface-2); border: 1px solid var(--border-strong); }
     .tabs button:hover { border-color: var(--accent); }
     .tabs button[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
     .tab { display: flex; flex-direction: column; gap: 12px; }
@@ -1308,7 +1308,11 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M7 7h3v3H7zM10 10h3v3h-3zM7 13h3v3H7z" /><path d="M15 14l4 4M19 14l-4 4" /></svg>
               <span><b>かんたん画像編集</b><small>モザイク・切り抜き・エモート</small></span>
             </a>
-            <a class="toolmenu-item on" href="../gif/" data-q="GIFアニメメーカー Discord 絵文字・Twitch エモート 画像づくり 画像を並べたり動画から切り出したりして、GIFアニメを作れます。表情差分・コマ絵・切り抜き動画から、Discord の絵文字や Twitch のエモートの大きさ・容量に合わせて自動で軽くします。GIF のコマ分け・並べ替え・コマごとの時間・行って戻るにも対応。画像はどこにも送信しません。" aria-current="page">
+            <a class="toolmenu-item on" href="../video-edit/" data-q="かんたん動画編集 切り抜き・縦動画・字幕・VOICEVOX 画像づくり 配信の切り抜きを、ブラウザだけで作れます。いらない所を切る・縦動画にする・文章を貼り付けて字幕にする・ずんだもんなど VOICEVOX の声で読み上げる・立ち絵（PSD も）や BGM を付ける・Discord に貼れる容量の MP4 にする。字幕は AI に直してもらうこともできます。動画はどこにも送信しません。" aria-current="page">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2" /><path d="M10 8v5l4.5-2.5z" /><path d="M2 21h20M8 19.5v3M17 19.5v3" /></svg>
+              <span><b>かんたん動画編集</b><small>切り抜き・縦動画・字幕・VOICEVOX</small></span>
+            </a>
+            <a class="toolmenu-item" href="../gif/" data-q="GIFアニメメーカー Discord 絵文字・Twitch エモート 画像づくり 画像を並べたり動画から切り出したりして、GIFアニメを作れます。表情差分・コマ絵・切り抜き動画から、Discord の絵文字や Twitch のエモートの大きさ・容量に合わせて自動で軽くします。GIF のコマ分け・並べ替え・コマごとの時間・行って戻るにも対応。画像はどこにも送信しません。">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2" /><path d="M2 9h20M2 15h20M7 5v4M12 5v4M17 5v4M7 15v4M12 15v4M17 15v4" /><path d="M10.5 10.5v3l2.5-1.5z" /></svg>
               <span><b>GIFアニメメーカー</b><small>Discord 絵文字・Twitch エモート</small></span>
             </a>
@@ -1516,6 +1520,7 @@
         <button type="button" role="tab" data-tab="shape" aria-selected="false">📱 形</button>
         <button type="button" role="tab" data-tab="pic" aria-selected="false">🖼 画像</button>
         <button type="button" role="tab" data-tab="text" aria-selected="false">💬 字幕</button>
+        <button type="button" role="tab" data-tab="snd" aria-selected="false">🎵 音</button>
         <button type="button" role="tab" data-tab="out" aria-selected="false">⬇ 保存</button>
       </div>
 
@@ -1651,11 +1656,25 @@
           <p class="hint" id="vv-info"></p>
         </div></div>
 
+      </div>
+
+      <!-- 音 -->
+      <div class="tab" id="tab-snd" hidden>
         <div class="panel"><div class="panel-body">
           <div class="panel-title"><span class="sec-icon">🎚</span>音の大きさ</div>
           <label class="opt-row"><span>元の動画の音</span><input type="range" data-num="volOrg" min="0" max="200" step="5"><span class="v" data-out="volOrg"></span></label>
           <label class="opt-row"><span>読み上げの声</span><input type="range" data-num="volVoice" min="0" max="200" step="5"><span class="v" data-out="volVoice"></span></label>
           <label class="opt-row"><span>声の間の元の音</span><input type="range" data-num="duck" min="0" max="100" step="5"><span class="v" data-out="duck"></span></label>
+        </div></div>
+        <div class="panel"><div class="panel-body">
+          <div class="panel-title"><span class="sec-icon">🎵</span>BGM</div>
+          <div class="btn-row"><button class="btn btn-sm" type="button" id="bgm-add">＋ 音楽ファイルを選ぶ</button><button class="btn btn-sm" type="button" id="bgm-del">外す</button></div>
+          <p class="hint" id="bgm-name"></p>
+          <div id="bgm-opt">
+            <label class="opt-row"><span>BGM の大きさ</span><input type="range" data-num="bgmVol" min="0" max="100" step="1"><span class="v" data-out="bgmVol"></span></label>
+            <label class="toggle"><span>終わりの 2 秒で小さくする</span><input type="checkbox" data-bool="bgmFade"><span class="sw"></span></label>
+          </div>
+          <p class="hint">動画より短い曲は、くり返します。読み上げの間は、元の音と同じように小さくなります。動画に使ってよい曲か、配布元の決まりを確かめてください。</p>
         </div></div>
       </div>
 
@@ -1687,7 +1706,7 @@
       <div class="stage" id="stage">
         <canvas id="cv" width="1280" height="720" hidden></canvas>
         <div id="tapbar" hidden></div>
-        <div class="drop" id="drop"><b>ここに動画を落としてください</b><span>MP4・MOV・WebM・MKV（OBS の録画もそのまま）</span><button class="btn btn-primary" type="button" id="open">動画を選ぶ</button><span id="load-info"></span></div>
+        <div class="drop" id="drop"><b>ここに動画を落としてください</b><span>MP4・MOV・WebM・MKV（OBS の録画もそのまま）</span><button class="btn btn-primary" type="button" id="open">動画を選ぶ</button><span id="load-info"></span><div id="resume" hidden><p id="resume-t" style="margin-bottom:8px"></p><button class="btn btn-sm btn-primary" type="button" id="resume-go">続きから</button> <button class="btn btn-sm" type="button" id="resume-del">前回の分を消す</button></div></div>
       </div>
       <div class="bar">
         <button class="btn btn-sm btn-primary" type="button" id="play" title="スペース" disabled>▶ 再生</button>
@@ -1703,6 +1722,7 @@
       <canvas id="tl" aria-label="タイムライン"></canvas>
       <input type="range" id="tl-scroll" min="0" max="1000" value="0" aria-label="タイムラインの位置" hidden>
       <input type="file" id="file" accept="video/*,.mkv,.mov,.ts" multiple hidden>
+      <input type="file" id="bgm-file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac" hidden>
       <input type="file" id="pic-file" accept="image/*,.psd,.psb" multiple hidden>
 </div>
   </div>
@@ -1721,12 +1741,12 @@
       <li>「<b>📱 形</b>」で、ショート用の縦動画などにします。</li>
       <li>「<b>💬 字幕</b>」に話している文章を貼り付けて、字幕にします。VOICEVOX につなぐと、ずんだもんたちに読ませられます。</li>
       <li>「<b>🖼 画像</b>」で、1 枚絵を間に入れたり、立ち絵やロゴ（PNG・PSD など）を重ねたりできます。</li>
-      <li>「<b>⬇ 保存</b>」で MP4 にします。</li>
+      <li>「<b>⬇ 保存</b>」で MP4 にします。BGM は「<b>🎵 音</b>」で付けられます。</li>
     </ol></div></details>
     <details class="sec"><summary><span class="sec-icon">💡</span>ヒント・注意点</summary><div class="panel-body"><ul class="notes">
       <li>数分〜十数分の動画向けです。Windows の Chrome か Edge で使ってください。</li>
       <li>字幕と声は元の動画の時間に結びついているので、あとから切ってもずれません。</li>
-      <li>編集の途中は保存されません。ページを閉じると消えます。</li>
+      <li>編集の途中は、このブラウザに自動で残ります（最後の 1 つだけ）。続きをするときは、同じ動画をもう一度選んでください。動画そのものは保存しません。読み上げの声は、もう一度作ります。</li>
       <li>VOICEVOX の声を使った動画を公開するときは、「VOICEVOX:ずんだもん」のようなクレジットなど、各キャラの利用規約を守ってください。</li>
       <li>動画はこのブラウザの中だけで使い、どこにも送りません。読み上げの文章は、あなたのパソコンの VOICEVOX にだけ送ります。</li>
       <li>「AI に手伝ってもらう」は、お願いの文をコピーするだけで、このページから AI に送ることはありません。貼った文章や音声は、その AI のサービスに送られます。</li>
@@ -1795,7 +1815,7 @@
         segs: [], caps: [], pics: [],
 ratio: 'src', layout: 'cover', split: 38, views: [{ x: .5, y: .5, z: 1 }, { x: .5, y: .5, z: 1 }],
         font: 'Zen Maru Gothic', size: 7, y: 92, stroke: 16, color: '#ffffff', strokeColor: '#2a1020', whoColor: true, band: false,
-        vSpeed: 1.1, vPitch: 0, vInto: 1, vFit: true, volOrg: 100, volVoice: 100, duck: 40,
+        vSpeed: 1.1, vPitch: 0, vInto: 1, vFit: true, volOrg: 100, volVoice: 100, duck: 40, bgm: null, bgmVol: 20, bgmFade: true,
         goal: 'hq', mb: 25, res: '1080', fps: 'auto',
       };
       let sel = { seg: null, cap: null };
@@ -1807,11 +1827,11 @@ ratio: 'src', layout: 'cover', split: 38, views: [{ x: .5, y: .5, z: 1 }, { x: .
       function mark(key = '') {
         const now = performance.now();
         if (!(key && key === lastKey && now - lastAt < 1200)) { hist.push(JSON.stringify(S)); if (hist.length > 100) hist.shift(); }
-        lastKey = key; lastAt = now; future.length = 0; M = null;
+        lastKey = key; lastAt = now; future.length = 0; M = null; saveSoon();
       }
       function travel(from, to) {
         if (!from.length || X.busy) return;
-        to.push(JSON.stringify(S)); S = JSON.parse(from.pop()); lastKey = ''; changed(true);
+        to.push(JSON.stringify(S)); S = JSON.parse(from.pop()); lastKey = ''; saveSoon(); changed(true);
       }
       function model() {
         if (M) return M;
@@ -1862,6 +1882,10 @@ ratio: 'src', layout: 'cover', split: 38, views: [{ x: .5, y: .5, z: 1 }, { x: .
         return;
       }
 if (!MB || !window.VideoDecoder) { DonnmaAsk.notice('このブラウザでは動画を編集できません。Windows の Chrome か Edge で開いてください。'); return; }
+        const snds = files.filter(f => /^audio\//.test(f.type) || /\.(mp3|m4a|wav|ogg|opus|flac|aac)$/i.test(f.name)); files = files.filter(f => !snds.includes(f));
+        if (snds.length) { if (files.length) await openFiles(files); await setBgm(snds[0]); return; }
+        if (!S.segs.length && RS.last && !(await tryResume(files))) return;
+        if (!files.length || S.segs.length && RS.used) { RS.used = false; return; }
         stop();
         for (const file of files) {
           $('load-info').textContent = `「${file.name}」を読んでいます…`;
@@ -1873,6 +1897,11 @@ if (!MB || !window.VideoDecoder) { DonnmaAsk.notice('このブラウザでは動
         $('load-info').textContent = '';
       }
       async function openOne(file) {
+        const s = await makeSrc(file); mark();
+        S.segs.push({ id: uid++, src: s.id, a: 0, b: s.dur }); showStage(); changed(true);
+      }
+      function showStage() { M = null; $('drop').hidden = true; $('cv').hidden = false; $('play').disabled = false; }
+      async function makeSrc(file, id) {
         const input = new MB.Input({ formats: MB.ALL_FORMATS, source: new MB.BlobSource(file) });
         const v = await input.getPrimaryVideoTrack();
         let a = await input.getPrimaryAudioTrack();
@@ -1884,15 +1913,12 @@ if (!MB || !window.VideoDecoder) { DonnmaAsk.notice('このブラウザでは動
         if (!(dur > .1)) throw new Error('empty');
         const st = await v.computePacketStats(200);
         const s = {
-          id: uid++, name: file.name, input, off, dur, w: await v.getDisplayWidth(), h: await v.getDisplayHeight(), fps: st.averagePacketRate || 30,
+          id: id || uid++, name: file.name, size: file.size, input, off, dur, w: await v.getDisplayWidth(), h: await v.getDisplayHeight(), fps: st.averagePacketRate || 30,
           vs: new MB.VideoSampleSink(v), as: a ? new MB.AudioBufferSink(a) : null, sr: a ? await a.getSampleRate() : 0, env: a ? new Float32Array(Math.ceil(dur * 100) + 2).fill(-90) : null, envN: 0,
         };
         srcs.set(s.id, s);
-        mark();
-        S.segs.push({ id: uid++, src: s.id, a: 0, b: dur });
-        M = null; $('drop').hidden = true; $('cv').hidden = false; $('play').disabled = false;
-        changed(true);
         if (a) s.ready = analyze(s).catch(e => { console.error(e); s.envN = s.env.length; }); else s.ready = Promise.resolve();
+        return s;
       }
       // 音の大きさを 0.01 秒ごとに（波形・静かな所・声の位置に使う）
       async function analyze(s) {
@@ -2117,6 +2143,11 @@ if (!MB || !window.VideoDecoder) { DonnmaAsk.notice('このブラウザでは動
           if (!s.as || b - a < 1e-4 || !(S.volOrg || all)) continue;
           parts.push({ T: a, buf: await gather(s, x.seg.a + a - x.T0, x.seg.a + b - x.T0, a === x.T0, b === x.T1) });
         }
+        const B = !all && S.bgmVol && S.bgm && srcs.get(S.bgm);
+        if (B) for (let t = T0; T1 - t > .002;) {
+          const pos = t % B.dur, len = Math.min(T1 - t, B.dur - pos); if (len > .002) parts.push({ T: t, bgm: true, buf: await gather(B, pos, pos + len, pos < .002, pos + len > B.dur - .002) });
+          t += Math.max(len, .001);
+        }
         return parts;
       }
       function duckAt(iv, T) {
@@ -2135,7 +2166,10 @@ if (!MB || !window.VideoDecoder) { DonnmaAsk.notice('このブラウザでは動
           const n = ctx.createBufferSource(); n.buffer = buf; n.connect(to);
           const off = Math.max(0, T0 - T), at = when + Math.max(0, T - T0); n.start(at, off, Math.max(0, Math.min(buf.duration - off, T1 - Math.max(T, T0)))); nodes.push(n);
         };
-        for (const p of parts) put(p.buf, p.T, d);
+        const end = total(), fade = t => S.bgmFade ? clamp((end - t) / Math.min(2, end / 2), 0, 1) : 1, bv = t => S.bgmVol / 100 * duckAt(iv, t) * fade(t);
+        const bg = ctx.createGain(); bg.connect(ctx.destination); bg.gain.setValueAtTime(bv(T0), when);
+        for (const t of [...bp, end - 2, T1].filter(t => t > T0 && t <= T1).sort((a, b) => a - b)) bg.gain.linearRampToValueAtTime(bv(t), when + t - T0);
+        for (const p of parts) put(p.buf, p.T, p.bgm ? bg : d);
         for (const v of voicesIn(T0, T1)) put(v.buf, v.T, voice);
         return nodes;
       }
@@ -2626,7 +2660,7 @@ for (const c of timed) { const { who, txt } = speaker(c.txt); S.caps.push({ id: 
         const out = new MB.Output({ format: new MB.Mp4OutputFormat({ fastStart: 'in-memory' }), target: new MB.BufferTarget() });
         const vsrc = new MB.CanvasSource(c, { codec: 'avc', bitrate: Math.round(vbr), keyFrameInterval: 2, latencyMode: 'quality' });
         out.addVideoTrack(vsrc, { frameRate: p.fps });
-        const need = S.segs.some(s => srcs.get(s.src).as) || voicesIn(0, p.D).length, first = S.segs.map(s => srcs.get(s.src)).find(s => s.as);
+        const need = S.segs.some(s => srcs.get(s.src).as) || voicesIn(0, p.D).length || S.bgm, first = S.segs.map(s => srcs.get(s.src)).find(s => s.as);
         const sr = first && first.sr === 44100 ? 44100 : 48000; let asrc = null;
         if (need) { asrc = new MB.AudioBufferSource({ codec: 'aac', bitrate: p.abr }); out.addAudioTrack(asrc); }
         let ta = 0; const CH = 10;
@@ -2696,8 +2730,8 @@ for (const c of timed) { const { who, txt } = speaker(c.txt); S.caps.push({ id: 
       const w = c.width || c.naturalWidth, h = c.height || c.naturalHeight, k = Math.min(1, max / Math.max(w, h)), o = document.createElement('canvas');
       o.width = Math.max(1, Math.round(w * k)); o.height = Math.max(1, Math.round(h * k)); const g = o.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(c, 0, 0, o.width, o.height); return o;
     }
-    async function loadAsset(file) {
-      const a = { id: uid++, name: file.name, psd: null, img: null };
+    async function loadAsset(file, id) {
+      const a = { id: id || uid++, name: file.name, file, psd: null, img: null };
       if (/\.ps[db]$/i.test(file.name)) { toast('PSD を読んでいます…'); await sleep(30); a.psd = await VePsd.open(file); }
       else { const b = await createImageBitmap(file); a.img = shrink(b); b.close(); }
       assets.set(a.id, a); return a;
@@ -2714,8 +2748,17 @@ for (const c of timed) { const { who, txt } = speaker(c.txt); S.caps.push({ id: 
       if (!s) stillMemo.set(img, s = { img, displayWidth: img.width, displayHeight: img.height, draw(g, ...r) { g.drawImage(img, ...r); }, close() { } });
       return s;
     }
+    function makeStill(a, vis, id) {
+      const c = assetImg(a.id, vis), dummy = (timestamp, duration = 0) => ({ timestamp, duration, displayWidth: c.width, displayHeight: c.height, close() { }, draw() { } });
+      const s = {
+        id: id || uid++, name: a.name, still: a.id, off: 0, dur: STILL0 * 2, w: c.width, h: c.height, fps: 0, as: null, sr: 0, env: null, envN: 0, ready: Promise.resolve(),
+        vs: { getSample: async () => dummy(0), async *samples(t, e) { yield dummy(t, e - t); }, async *samplesAtTimestamps(ts) { for (const t of ts) yield dummy(t); } },
+      };
+      srcs.set(s.id, s); return s;
+    }
     async function addPics(files, over) {
       if (X.busy) return; if (over && !S.segs.length) { toast('先に動画を開いてください'); return; }
+      if (!S.segs.length && RS.last) { if (!(await tryResume([]))) return; if (RS.used) { RS.used = false; return; } }
       stop();
       for (const f of files) {
         let a; try { a = await loadAsset(f); } catch (e) { console.error(e); await DonnmaAsk.notice(`「${f.name}」を開けませんでした（壊れているか、対応していない形式です）`); continue; }
@@ -2727,15 +2770,10 @@ for (const c of timed) { const { who, txt } = speaker(c.txt); S.caps.push({ id: 
           const q = { id: uid++, asset: a.id, vis: v.vis || null, asset2: v.vis2 ? a.id : null, vis2: v.vis2 || null, lip: 'voice', x: 1 - (w / 2 + W * .02) / W, y: 1 - h / 2 / H, size, flip: false, alpha: 100, all: true };
           Object.assign(q, anchor(P.T, P.T + 5)); S.pics.push(q); sel = { seg: null, cap: null, pic: q.id };
         } else {
-          const c = assetImg(a.id, v.vis), s = {
-            id: uid++, name: f.name, still: a.id, off: 0, dur: STILL0 * 2, w: c.width, h: c.height, fps: 0, as: null, sr: 0, env: null, envN: 0, ready: Promise.resolve(),
-            vs: { getSample: async () => dummy(0), async *samples(t, e) { yield dummy(t, e - t); }, async *samplesAtTimestamps(ts) { for (const t of ts) yield dummy(t); } },
-          };
-          const dummy = (timestamp, duration = 0) => ({ timestamp, duration, displayWidth: c.width, displayHeight: c.height, close() { }, draw() { } });
-          srcs.set(s.id, s);
+          const s = makeStill(a, v.vis);
           const seg = { id: uid++, src: s.id, a: STILL0, b: STILL0 + 4, fit: 'blur', v: { x: .5, y: .5, z: 1 }, vis: v.vis || null }, i = S.segs.findIndex(g => g.id === sel.seg);
           S.segs.splice(i < 0 ? S.segs.length : i + 1, 0, seg); M = null; sel = { seg: seg.id, cap: null }; P.T = model().tl.find(x => x.seg === seg).T0 + .01;
-          $('drop').hidden = true; $('cv').hidden = false; $('play').disabled = false;
+          showStage();
         }
         changed(true); setTab('pic');
       }
@@ -2959,9 +2997,68 @@ ${rows.map(x => JSON.stringify(x)).join(',\n')}
     };
     aiMode();
 
+    // ══ BGM ══
+    async function makeBgm(file, id) {
+      const input = new MB.Input({ formats: MB.ALL_FORMATS, source: new MB.BlobSource(file) }), a = await input.getPrimaryAudioTrack();
+      if (!a || !(await a.canDecode())) throw new Error('audio');
+      const off = await a.getFirstTimestamp(), s = { id: id || uid++, name: file.name, file, bgm: true, input, off, dur: (await a.computeDuration()) - off, as: new MB.AudioBufferSink(a), sr: await a.getSampleRate(), env: null, envN: 0, fps: 0, ready: Promise.resolve() };
+      if (!(s.dur > .5)) throw new Error('short'); srcs.set(s.id, s); return s;
+    }
+    async function setBgm(file) {
+      if (!S.segs.length) { toast('先に動画を開いてください'); return; }
+      try { const s = await makeBgm(file); mark(); S.bgm = s.id; changed(); setTab('snd'); toast('BGM を付けました'); } catch (e) { console.error(e); DonnmaAsk.notice(`「${file.name}」を読めませんでした。MP3・M4A・WAV などの音楽ファイルを選んでください。`); }
+    }
+    $('bgm-add').onclick = () => $('bgm-file').click();
+    $('bgm-file').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) setBgm(f); };
+    $('bgm-del').onclick = () => { mark(); S.bgm = null; changed(); };
+
+    // ══ 途中の保存（このブラウザの中。動画そのものは入れず、名前と大きさだけ） ══
+    const RS = { last: null, used: false, saved: new Set(), t: 0 };
+    let dbP = null;
+    const db = () => dbP || (dbP = new Promise((res, rej) => { const q = indexedDB.open('donnma-video-edit', 1); q.onupgradeneeded = () => q.result.createObjectStore('kv'); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }));
+    const kv = async (mode, fn) => { const t = (await db()).transaction('kv', mode), q = fn(t.objectStore('kv')); return new Promise((res, rej) => { t.oncomplete = () => res(q && q.result); t.onerror = t.onabort = () => rej(t.error); }); };
+    function saveSoon() { clearTimeout(RS.t); RS.t = setTimeout(() => saveNow().catch(e => console.warn('途中の保存に失敗', e)), 1200); }
+    async function saveNow() {
+      if (!S.segs.length || RS.last) return;
+      const ids = new Set([...S.segs, ...S.caps].map(g => g.src)), L = [...ids].map(id => srcs.get(id)).filter(Boolean), B = S.bgm && srcs.get(S.bgm);
+      const as = [...new Set([...L.filter(s => s.still).map(s => s.still), ...S.pics.flatMap(q => [q.asset, q.asset2])])].filter(Boolean), files = new Map(as.map(i => ['a' + i, assets.get(i).file])); if (B) files.set('a' + B.id, B.file);
+      const rec = { v: 1, at: Date.now(), uid, S: JSON.parse(JSON.stringify(S)), srcs: L.map(s => ({ id: s.id, name: s.name, size: s.size, still: s.still || 0 })), assets: as, bgm: B ? B.id : 0 };
+      const old = await kv('readonly', o => o.getAllKeys());
+      await kv('readwrite', o => { for (const k of old) if (k !== 'last' && !files.has(k)) { o.delete(k); RS.saved.delete(k); } for (const [k, f] of files) if (!RS.saved.has(k)) { o.put(f, k); RS.saved.add(k); } o.put(rec, 'last'); });
+    }
+    const forget = async () => { RS.last = null; $('resume').hidden = true; await kv('readwrite', o => o.clear()); };
+    const needFiles = R => R.srcs.filter(s => !s.still);
+    // true：このまま新しく開く（または続きを開いた）、false：やめた
+    async function tryResume(files) {
+      const R = RS.last, need = needFiles(R), pick = need.map(n => files.find(f => f.name === n.name && f.size === n.size));
+      if (pick.every(Boolean)) {
+        const y = await DonnmaAsk.ask('前回の続きから始めますか？', { yes: '続きから', no: '新しく始める', danger: false }); if (y == null) return false;
+        if (y) { await resume(R, pick); return true; }
+      } else if (!(await DonnmaAsk.ask(`前回の編集（${need.map(n => '「' + n.name + '」').join('')}）が残っています。\n続きをするには、${need.length > 1 ? 'この動画をまとめて' : 'この動画を'}選んでください。\n新しく始めると、前回の分は消えます。`, { yes: '新しく始める', no: 'やめる', danger: true }))) return false;
+      await forget(); return true;
+    }
+    async function resume(R, files) {
+      $('load-info').textContent = '前回の続きを開いています…';
+      try {
+        uid = Math.max(uid, R.uid);
+        for (const id of R.assets) await loadAsset(await kv('readonly', o => o.get('a' + id)), id);
+        if (R.bgm) await makeBgm(await kv('readonly', o => o.get('a' + R.bgm)), R.bgm);
+        let i = 0; for (const n of R.srcs) if (n.still) makeStill(assets.get(n.still), null, n.id); else await makeSrc(files[i++], n.id);
+        S = { ...S, ...R.S }; hist.length = future.length = 0; RS.saved = new Set([...R.assets, R.bgm].filter(Boolean).map(i => 'a' + i)); RS.last = null; RS.used = true; $('resume').hidden = true;
+        showStage(); changed(true); toast('前回の続きを開きました');
+      } catch (e) { console.error(e); RS.used = true; RS.last = null; await DonnmaAsk.notice('前回の続きを開けませんでした。'); }
+      $('load-info').textContent = '';
+    }
+    $('resume-go').onclick = async () => { if (needFiles(RS.last).length) $('file').click(); else { await resume(RS.last, []); RS.used = false; } };
+    $('resume-del').onclick = async () => { if (await DonnmaAsk.ask('前回の編集を消しますか？', { yes: '消す' })) forget(); };
+    kv('readonly', o => o.get('last')).then(R => {
+      if (!R || S.segs.length) return; RS.last = R; const n = needFiles(R), d = new Date(R.at);
+      $('resume-t').textContent = `前回の続きがあります（${d.getMonth() + 1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}）。${n.length ? n.map(x => `「${x.name}」`).join('') + 'をもう一度選ぶと、続きから始められます。' : ''}`; $('resume').hidden = false;
+    }).catch(() => { });
+
     // ══ 画面をそろえる ══
-function setTab(t) { document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t)); for (const k of ['cut', 'shape', 'pic', 'text', 'out']) $('tab-' + k).hidden = k !== t; if (t === 'text') $('caps').querySelectorAll('textarea').forEach(grow); }
-      const UNIT = { split: '%', size: '', y: '%', stroke: '', vSpeed: '倍', vPitch: '', vInto: '', volOrg: '%', volVoice: '%', duck: '%' };
+function setTab(t) { document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t)); for (const k of ['cut', 'shape', 'pic', 'text', 'snd', 'out']) $('tab-' + k).hidden = k !== t; if (t === 'text') $('caps').querySelectorAll('textarea').forEach(grow); }
+      const UNIT = { split: '%', size: '', y: '%', stroke: '', vSpeed: '倍', vPitch: '', vInto: '', volOrg: '%', volVoice: '%', duck: '%', bgmVol: '%' };
       function refresh() {
         document.querySelectorAll('[data-seg]').forEach(b => b.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === S[b.dataset.seg])));
         document.querySelectorAll('[data-num],[data-str]').forEach(i => { if (document.activeElement !== i || i.type === 'range') i.value = S[i.dataset.num || i.dataset.str]; });
@@ -2971,6 +3068,7 @@ function setTab(t) { document.querySelectorAll('[data-tab]').forEach(b => b.setA
         document.querySelectorAll('[data-split]').forEach(e => { e.hidden = S.layout !== 'split'; }); $('z0-l').textContent = S.layout === 'split' ? '上の大きさ' : '大きさ';
         $('mb-row').hidden = S.goal !== 'mb'; $('undo').disabled = !hist.length; $('redo').disabled = !future.length;
         const cr = credits(); $('credit').disabled = !cr; $('credit-t').textContent = cr ? `動画の説明などに書いてください：${cr.replace(/\n/g, '、')}` : ''; $('srt').disabled = !S.caps.length;
+      const B = S.bgm && srcs.get(S.bgm); $('bgm-opt').hidden = $('bgm-del').hidden = !B; $('bgm-name').textContent = B ? `♪ ${B.name}（${fmt(B.dur).slice(0, -2)}）` : '';
         showPlan(); voiceInfo();
       }
       function changed(list) {
