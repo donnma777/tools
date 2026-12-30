@@ -229,7 +229,7 @@ def toolmenu_lines(root, rel):
             on = not ext and here and link.split('/')[0] == here
             q = ' '.join([c['name'], c.get('tag', ''), c.get('kind', ''), c.get('desc', '')])
             extra = (' aria-current="page"' if on else '') + (' target="_blank" rel="noopener"' if ext else '')
-            out += [f'          <a class="toolmenu-item{" on" if on else ""}" href="{attr(href)}" data-q="{attr(q)}"{extra}>',
+            out += [f'          <a class="toolmenu-item{" on" if on else ""}" href="{attr(href)}" data-q="{attr(q)}" title="{attr(c.get("tag", ""))}"{extra}>',
                     '            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ''.join(c['icon']) + '</svg>',
                     f'            <span><b>{esc(c["name"])}{" ↗" if ext else ""}</b><small>{esc(c.get("tag", ""))}</small></span>',
                     '          </a>']

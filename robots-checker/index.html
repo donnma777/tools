@@ -405,6 +405,61 @@
       padding: 16px 4px;
     }
 
+    /* 高さが足りない画面では、説明を残したまま行の高さと間を詰める（スクロールしなくても全部見えるように） */
+    @media (min-width: 601px) and (max-height: 1020px) {
+      .toolmenu-body {
+        grid-template-columns: repeat(auto-fill, minmax(205px, 1fr));
+        gap: 0 14px;
+        padding-bottom: 12px;
+      }
+
+      .toolmenu-sec h2 {
+        margin: 10px 4px 4px;
+      }
+
+      .toolmenu-grid {
+        gap: 1px;
+      }
+
+      .toolmenu-item {
+        padding: 3px 10px;
+      }
+
+      .toolmenu-item b {
+        line-height: 1.25;
+      }
+
+      .toolmenu-item svg {
+        width: 18px;
+        height: 18px;
+      }
+
+      .toolmenu-item small {
+        line-height: 1.3;
+      }
+    }
+
+    @media (min-width: 960px) and (max-height: 1020px) {
+      .toolmenu-body {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    /* 低い画面（小さいノート PC）は、説明の行をしまって名前だけに（説明はマウスを乗せると出る） */
+    @media (min-width: 601px) and (max-height: 750px) {
+      .toolmenu-item small {
+        display: none;
+      }
+
+      .toolmenu-item {
+        padding: 2px 10px;
+      }
+
+      .toolmenu-sec h2 {
+        margin: 6px 4px 2px;
+      }
+    }
+
     @media (max-width: 600px) {
       .toolmenu {
         padding: 0;
@@ -1358,31 +1413,31 @@
         <section class="toolmenu-sec">
           <h2>配信の便利ツール</h2>
           <div class="toolmenu-grid">
-            <a class="toolmenu-item" href="../overlay/" data-q="配信オーバーレイテーマ OBS Studio オーバーレイ 配信向け サイバーパンク、ゲーミング、和風などOBS用オーバーレイテーマを公開中。テーマ一覧・使い方は専用ページで確認できます。">
+            <a class="toolmenu-item" href="../overlay/" data-q="配信オーバーレイテーマ OBS Studio オーバーレイ 配信向け サイバーパンク、ゲーミング、和風などOBS用オーバーレイテーマを公開中。テーマ一覧・使い方は専用ページで確認できます。" title="OBS Studio オーバーレイ">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2" /><path d="M8 21h8M12 17v4M10 8.5v5l4-2.5z" /></svg>
               <span><b>配信オーバーレイテーマ</b><small>OBS Studio オーバーレイ</small></span>
             </a>
-            <a class="toolmenu-item" href="../chat-css-generator/" data-q="チャットCSSジェネレーター YouTube / Twitch チャット 配信向け YouTubeライブ・Twitchのチャット欄をOBSでおしゃれに表示。プレビューを見ながらフォント・縁取り・吹き出し・スパチャ/Bits・アニメーションを設定できます。">
+            <a class="toolmenu-item" href="../chat-css-generator/" data-q="チャットCSSジェネレーター YouTube / Twitch チャット 配信向け YouTubeライブ・Twitchのチャット欄をOBSでおしゃれに表示。プレビューを見ながらフォント・縁取り・吹き出し・スパチャ/Bits・アニメーションを設定できます。" title="YouTube / Twitch チャット">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z" /><path d="M8.5 12h.01M12 12h.01M15.5 12h.01" /></svg>
               <span><b>チャットCSSジェネレーター</b><small>YouTube / Twitch チャット</small></span>
             </a>
-            <a class="toolmenu-item" href="../youtube-subscribers/" data-q="登録者数カウンター・目標ゲージ YouTube 登録者数 配信向け YouTubeの登録者数を自動で取得して、OBSでおしゃれに表示。「目標まであと○人」の目標ゲージも出せます。グラデーション・縁取り・見出しや単位・背景の箱を、プレビューを見ながら設定できます。">
+            <a class="toolmenu-item" href="../youtube-subscribers/" data-q="登録者数カウンター・目標ゲージ YouTube 登録者数 配信向け YouTubeの登録者数を自動で取得して、OBSでおしゃれに表示。「目標まであと○人」の目標ゲージも出せます。グラデーション・縁取り・見出しや単位・背景の箱を、プレビューを見ながら設定できます。" title="YouTube 登録者数">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M19 8v6M22 11h-6" /></svg>
               <span><b>登録者数カウンター・目標ゲージ</b><small>YouTube 登録者数</small></span>
             </a>
-            <a class="toolmenu-item" href="../clock/" data-q="時計・経過時間 時計・配信時間 配信向け OBS のブラウザソースで使える時計です。配信・録画を始めてからの時間を自動で数え、海外の時刻も並べられます。選んで URL をコピーするだけです。">
+            <a class="toolmenu-item" href="../clock/" data-q="時計・経過時間 時計・配信時間 配信向け OBS のブラウザソースで使える時計です。配信・録画を始めてからの時間を自動で数え、海外の時刻も並べられます。選んで URL をコピーするだけです。" title="時計・配信時間">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.5 2.5" /><path d="M9 2h6" /></svg>
               <span><b>時計・経過時間</b><small>時計・配信時間</small></span>
             </a>
-            <a class="toolmenu-item" href="../schedule/" data-q="配信スケジュールメーカー 週・月・時間割・進行表 配信向け 配信予定を入れるだけで、X などに載せるスケジュール画像を作れます。1週間・1か月のカレンダー・週の時間割・1日の進行表から選べて、キャラの画像も置けます。OBS に入れると、今日の予定や今の枠（残り時間つき）を目立たせて配信画面にも出せます。">
+            <a class="toolmenu-item" href="../schedule/" data-q="配信スケジュールメーカー 週・月・時間割・進行表 配信向け 配信予定を入れるだけで、X などに載せるスケジュール画像を作れます。1週間・1か月のカレンダー・週の時間割・1日の進行表から選べて、キャラの画像も置けます。OBS に入れると、今日の予定や今の枠（残り時間つき）を目立たせて配信画面にも出せます。" title="週・月・時間割・進行表">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2" /><path d="M8 2v4M16 2v4M3 9h18M7 13h4M7 17h8" /></svg>
               <span><b>配信スケジュールメーカー</b><small>週・月・時間割・進行表</small></span>
             </a>
-            <a class="toolmenu-item" href="../panel/" data-q="配信パネルメーカー 表・カウンター・演出など 配信向け 表・チェックリスト・カウンター・タイマー・テロップ・メモ・効果音つきの派手な演出を OBS に出せます。戦績表、今日のやること、デス数や勝率、休憩タイマー、流れるお知らせなどに。配信中は OBS のドックやホットキー（キーボード）で書き換えられます。">
+            <a class="toolmenu-item" href="../panel/" data-q="配信パネルメーカー 表・カウンター・演出など 配信向け 表・チェックリスト・カウンター・タイマー・テロップ・メモ・効果音つきの派手な演出を OBS に出せます。戦績表、今日のやること、デス数や勝率、休憩タイマー、流れるお知らせなどに。配信中は OBS のドックやホットキー（キーボード）で書き換えられます。" title="表・カウンター・演出など">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 9h18M9 9v11" /><path d="M13 13l1.5 1.5L18 11" /></svg>
               <span><b>配信パネルメーカー</b><small>表・カウンター・演出など</small></span>
             </a>
-            <a class="toolmenu-item" href="../chapter/" data-q="YouTube チャプターメーカー YouTube・アーカイブ・目次 配信向け 概要欄に入れるチャプター（目次）を作れます。メモのタイムスタンプを貼るだけで整えて、0:00 から始まる・10秒以上などの YouTube の条件を確かめて直せます。動画を見ながらボタンで区切ることもできます。">
+            <a class="toolmenu-item" href="../chapter/" data-q="YouTube チャプターメーカー YouTube・アーカイブ・目次 配信向け 概要欄に入れるチャプター（目次）を作れます。メモのタイムスタンプを貼るだけで整えて、0:00 から始まる・10秒以上などの YouTube の条件を確かめて直せます。動画を見ながらボタンで区切ることもできます。" title="YouTube・アーカイブ・目次">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3" /><path d="M10 9v6l5-3z" /><path d="M6 17h12" /><path d="M9 16v2M14 16v2" /></svg>
               <span><b>YouTube チャプターメーカー</b><small>YouTube・アーカイブ・目次</small></span>
             </a>
@@ -1391,27 +1446,27 @@
         <section class="toolmenu-sec">
           <h2>大会・抽選</h2>
           <div class="toolmenu-grid">
-            <a class="toolmenu-item" href="../tournament/" data-q="トーナメント表メーカー 大会・配信・会場 大会・イベント 参加者を入れるだけで、トーナメント・ダブルエリミネーション・総当たり・スイスドローの表を自動で作成。点数（音ゲーのスコア）や団体戦、敗者復活、課題曲のピック・BAN・ルーレットにも対応。配信（OBS）・会場のモニター・画像保存で使えます。">
+            <a class="toolmenu-item" href="../tournament/" data-q="トーナメント表メーカー 大会・配信・会場 大会・イベント 参加者を入れるだけで、トーナメント・ダブルエリミネーション・総当たり・スイスドローの表を自動で作成。点数（音ゲーのスコア）や団体戦、敗者復活、課題曲のピック・BAN・ルーレットにも対応。配信（OBS）・会場のモニター・画像保存で使えます。" title="大会・配信・会場">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h5v4H3zM3 16h5v4H3z" /><path d="M8 6h3v12H8M11 12h4" /><path d="M15 9h6v6h-6z" /></svg>
               <span><b>トーナメント表メーカー</b><small>大会・配信・会場</small></span>
             </a>
-            <a class="toolmenu-item" href="../ranking/" data-q="スコアアタック集計 予選・スコアアタック・音ゲー 大会・イベント 参加者ごとの点数（タイム）を入れると、合計・曲ごとの順位の合計・理論値比で順位を自動で出します。本戦に進む人の線、Excel からの貼り付け、PNG 保存つき。OBS に入れると、点数を入れるたびに順位表がその場で変わります。">
+            <a class="toolmenu-item" href="../ranking/" data-q="スコアアタック集計 予選・スコアアタック・音ゲー 大会・イベント 参加者ごとの点数（タイム）を入れると、合計・曲ごとの順位の合計・理論値比で順位を自動で出します。本戦に進む人の線、Excel からの貼り付け、PNG 保存つき。OBS に入れると、点数を入れるたびに順位表がその場で変わります。" title="予選・スコアアタック・音ゲー">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21V11h8v10M3 21v-6h5M16 21v-8h5" /><path d="M2 21h20" /><path d="M12 3l1.2 2.4 2.6.4-1.9 1.8.5 2.6L12 9l-2.4 1.2.5-2.6-1.9-1.8 2.6-.4z" /></svg>
               <span><b>スコアアタック集計</b><small>予選・スコアアタック・音ゲー</small></span>
             </a>
-            <a class="toolmenu-item" href="../roulette/" data-q="ルーレット 抽選・罰ゲーム・順番決め 抽選・ゲーム 項目・当たりやすさ・色を自由に決めて回せるルーレット。ブラウザでそのまま使えて、OBSの配信画面にも出せます（ドック・Chromeから操作、透過背景・履歴表示・効果音つき）。罰ゲーム・順番決め・抽選に。">
+            <a class="toolmenu-item" href="../roulette/" data-q="ルーレット 抽選・罰ゲーム・順番決め 抽選・ゲーム 項目・当たりやすさ・色を自由に決めて回せるルーレット。ブラウザでそのまま使えて、OBSの配信画面にも出せます（ドック・Chromeから操作、透過背景・履歴表示・効果音つき）。罰ゲーム・順番決め・抽選に。" title="抽選・罰ゲーム・順番決め">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8" /><path d="M12 13V5M12 13l6.9 4M12 13l-6.9 4" /><path d="M10 2h4l-2 3z" /></svg>
               <span><b>ルーレット</b><small>抽選・罰ゲーム・順番決め</small></span>
             </a>
-            <a class="toolmenu-item" href="../amida/" data-q="あみだくじ 順番決め・チーム分け・罰ゲーム 抽選・ゲーム 参加者と結果を入れるだけで作れるあみだくじ。横線を足してから始めたり、結果を隠して1人ずつ・全員まとめて開けたりできます。ブラウザでそのまま使えて、OBSの配信画面にも出せます（画像保存・効果音つき）。">
+            <a class="toolmenu-item" href="../amida/" data-q="あみだくじ 順番決め・チーム分け・罰ゲーム 抽選・ゲーム 参加者と結果を入れるだけで作れるあみだくじ。横線を足してから始めたり、結果を隠して1人ずつ・全員まとめて開けたりできます。ブラウザでそのまま使えて、OBSの配信画面にも出せます（画像保存・効果音つき）。" title="順番決め・チーム分け・罰ゲーム">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3v18M12 3v18M19 3v18" /><path d="M5 7h7M12 11h7M5 15h7M12 18h7" /></svg>
               <span><b>あみだくじ</b><small>順番決め・チーム分け・罰ゲーム</small></span>
             </a>
-            <a class="toolmenu-item" href="../team/" data-q="チーム分けメーカー ランダムでチーム分け 抽選・ゲーム 名前を貼るだけでランダムにチームを分けます。チームの数・1チームの人数を選べて、★の人（リーダー）を各チームに散らす・「A = B」で同じチームにする、もできます。文字でコピー・画像で保存、OBSの配信画面にも出せます。">
+            <a class="toolmenu-item" href="../team/" data-q="チーム分けメーカー ランダムでチーム分け 抽選・ゲーム 名前を貼るだけでランダムにチームを分けます。チームの数・1チームの人数を選べて、★の人（リーダー）を各チームに散らす・「A = B」で同じチームにする、もできます。文字でコピー・画像で保存、OBSの配信画面にも出せます。" title="ランダムでチーム分け">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="3" /><circle cx="16" cy="8" r="3" /><path d="M3 20c0-3 2.2-5 5-5s5 2 5 5M11 20c0-3 2.2-5 5-5s5 2 5 5" /></svg>
               <span><b>チーム分けメーカー</b><small>ランダムでチーム分け</small></span>
             </a>
-            <a class="toolmenu-item" href="../bingo/" data-q="ビンゴカードメーカー 数字・言葉・オフ会・配信企画 抽選・ゲーム 数字や言葉のビンゴカードを作って、印刷・スマホの URL で配れます。抽選は玉が回る演出つきで、OBS の配信画面や会場のモニターにも出せます。当たりはカードの番号で確かめられ、配信あるあるビンゴのような言葉のビンゴも作れます。">
+            <a class="toolmenu-item" href="../bingo/" data-q="ビンゴカードメーカー 数字・言葉・オフ会・配信企画 抽選・ゲーム 数字や言葉のビンゴカードを作って、印刷・スマホの URL で配れます。抽選は玉が回る演出つきで、OBS の配信画面や会場のモニターにも出せます。当たりはカードの番号で確かめられ、配信あるあるビンゴのような言葉のビンゴも作れます。" title="数字・言葉・オフ会・配信企画">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M9 3v18M15 3v18M3 9h18M3 15h18" /><circle cx="12" cy="12" r="1.6" /></svg>
               <span><b>ビンゴカードメーカー</b><small>数字・言葉・オフ会・配信企画</small></span>
             </a>
@@ -1420,35 +1475,31 @@
         <section class="toolmenu-sec">
           <h2>画像づくり</h2>
           <div class="toolmenu-grid">
-            <a class="toolmenu-item" href="../thumbnail/" data-q="サムネイルメーカー ブログ・YouTube・SNS 画像づくり ブログのアイキャッチ、YouTubeのサムネイル、SNSの共有画像をブラウザだけで作れます。文字を入れて、背景の柄と画像を選ぶだけ。集中線・吹き出しなどのスタンプも。長い文字は自動で収まります。画像はどこにも送信しません。">
+            <a class="toolmenu-item" href="../thumbnail/" data-q="サムネイルメーカー ブログ・YouTube・SNS 画像づくり ブログのアイキャッチ、YouTubeのサムネイル、SNSの共有画像をブラウザだけで作れます。文字を入れて、背景の柄と画像を選ぶだけ。集中線・吹き出しなどのスタンプも。長い文字は自動で収まります。画像はどこにも送信しません。" title="ブログ・YouTube・SNS">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="8.5" cy="10" r="1.5" /><path d="M21 15l-5-5L5 19" /></svg>
               <span><b>サムネイルメーカー</b><small>ブログ・YouTube・SNS</small></span>
             </a>
-            <a class="toolmenu-item" href="../bg-remove/" data-q="背景透過ツール イラスト・写真・商品画像 画像づくり 背景の色をクリックして透明に。写真は残したいものを囲むだけで切り抜けます。色の塗りつぶし・背景色をつけての保存（JPG も）にも対応。画像はどこにも送信しません。">
+            <a class="toolmenu-item" href="../bg-remove/" data-q="背景透過ツール イラスト・写真・商品画像 画像づくり 背景の色をクリックして透明に。写真は残したいものを囲むだけで切り抜けます。色の塗りつぶし・背景色をつけての保存（JPG も）にも対応。画像はどこにも送信しません。" title="イラスト・写真・商品画像">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3" /><circle cx="6" cy="18" r="3" /><line x1="20" y1="4" x2="8.12" y2="15.88" /><line x1="14.47" y1="14.48" x2="20" y2="20" /><line x1="8.12" y1="8.12" x2="12" y2="12" /></svg>
               <span><b>背景透過ツール</b><small>イラスト・写真・商品画像</small></span>
             </a>
-            <a class="toolmenu-item" href="../image-edit/" data-q="かんたん画像編集 モザイク・切り抜き・エモート 画像づくり スクリーンショットや写真に、モザイク・ぼかし・塗りつぶしをかけたり、切り抜き（丸・ハートも）・回転・大きさ・枠・並べる・明るさ・白黒・文字・矢印・虫眼鏡・スタンプ（顔かくし・吹き出しなど）・ロゴなどの画像を入れたりできます。Twitch エモート・Discord 絵文字などの大きさでまとめて書き出すことも。貼り付けてすぐ編集、そのままコピーして X や Discord に貼れます。画像はどこにも送信しません。">
+            <a class="toolmenu-item" href="../image-edit/" data-q="かんたん画像編集 モザイク・切り抜き・エモート 画像づくり スクリーンショットや写真に、モザイク・ぼかし・塗りつぶしをかけたり、切り抜き（丸・ハートも）・回転・大きさ・枠・並べる・明るさ・白黒・文字・矢印・虫眼鏡・スタンプ（顔かくし・吹き出しなど）・ロゴなどの画像を入れたりできます。Twitch エモート・Discord 絵文字などの大きさでまとめて書き出すことも。貼り付けてすぐ編集、そのままコピーして X や Discord に貼れます。画像はどこにも送信しません。" title="モザイク・切り抜き・エモート">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M7 7h3v3H7zM10 10h3v3h-3zM7 13h3v3H7z" /><path d="M15 14l4 4M19 14l-4 4" /></svg>
               <span><b>かんたん画像編集</b><small>モザイク・切り抜き・エモート</small></span>
             </a>
-            <a class="toolmenu-item" href="../video-edit/" data-q="かんたん動画編集 切り抜き・縦動画・字幕・VOICEVOX 画像づくり 配信の切り抜きを、ブラウザだけで作れます。いらない所を切る・縦動画にする・文章を貼り付けて字幕にする・ずんだもんなど VOICEVOX の声で読み上げる・立ち絵（PSD も）や BGM を付ける・Discord に貼れる容量の MP4 にする。字幕は AI に直してもらうこともできます。動画はどこにも送信しません。">
+            <a class="toolmenu-item" href="../video-edit/" data-q="かんたん動画編集 切り抜き・縦動画・字幕・VOICEVOX 画像づくり 配信の切り抜きを、ブラウザだけで作れます。いらない所を切る・縦動画にする・文章を貼り付けて字幕にする・ずんだもんなど VOICEVOX の声で読み上げる・立ち絵（PSD も）や BGM を付ける・Discord に貼れる容量の MP4 にする。字幕は AI に直してもらうこともできます。動画はどこにも送信しません。" title="切り抜き・縦動画・字幕・VOICEVOX">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2" /><path d="M10 8v5l4.5-2.5z" /><path d="M2 21h20M8 19.5v3M17 19.5v3" /></svg>
               <span><b>かんたん動画編集</b><small>切り抜き・縦動画・字幕・VOICEVOX</small></span>
             </a>
-            <a class="toolmenu-item" href="../gif/" data-q="GIFアニメメーカー Discord 絵文字・Twitch エモート 画像づくり 画像を並べたり動画から切り出したりして、GIFアニメを作れます。表情差分・コマ絵・切り抜き動画から、Discord の絵文字や Twitch のエモートの大きさ・容量に合わせて自動で軽くします。GIF のコマ分け・並べ替え・コマごとの時間・行って戻るにも対応。画像はどこにも送信しません。">
+            <a class="toolmenu-item" href="../gif/" data-q="GIFアニメメーカー Discord 絵文字・Twitch エモート 画像づくり 画像を並べたり動画から切り出したりして、GIFアニメを作れます。表情差分・コマ絵・切り抜き動画から、Discord の絵文字や Twitch のエモートの大きさ・容量に合わせて自動で軽くします。GIF のコマ分け・並べ替え・コマごとの時間・行って戻るにも対応。画像はどこにも送信しません。" title="Discord 絵文字・Twitch エモート">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2" /><path d="M2 9h20M2 15h20M7 5v4M12 5v4M17 5v4M7 15v4M12 15v4M17 15v4" /><path d="M10.5 10.5v3l2.5-1.5z" /></svg>
               <span><b>GIFアニメメーカー</b><small>Discord 絵文字・Twitch エモート</small></span>
             </a>
-            <a class="toolmenu-item" href="../meishi/" data-q="名刺メーカー 名前・SNS・QRコード 画像づくり 名前・SNS・QRコードを入れるだけで名刺を作れます。配信者のイベントや交流会に。4つのレイアウト、色・フォント・写真を選んで、家で印刷できる A4・10面の PDF や、印刷所に出せる PDF・PNG で保存。画像はどこにも送信しません。">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2" /><circle cx="8" cy="11" r="2" /><path d="M5 16c.6-1.4 1.7-2 3-2s2.4.6 3 2" /><path d="M14 10h5M14 13h4" /></svg>
-              <span><b>名刺メーカー</b><small>名前・SNS・QRコード</small></span>
-            </a>
-            <a class="toolmenu-item" href="../psd/" data-q="PSD レイヤー書き出し 立ち絵のパーツ分け・差分 画像づくり PSD をブラウザで開いて、レイヤーを選んで PNG で保存できます。表示を切り替えた見た目を1枚で、レイヤーやフォルダを1枚ずつ、全部まとめて ZIP でも。Photoshop がなくても使えて、ファイルはどこにも送信しません。">
+            <a class="toolmenu-item" href="../psd/" data-q="PSD レイヤー書き出し 立ち絵のパーツ分け・差分 画像づくり PSD をブラウザで開いて、レイヤーを選んで PNG で保存できます。表示を切り替えた見た目を1枚で、レイヤーやフォルダを1枚ずつ、全部まとめて ZIP でも。Photoshop がなくても使えて、ファイルはどこにも送信しません。" title="立ち絵のパーツ分け・差分">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z" /><path d="M3 12l9 5 9-5" /><path d="M3 16l9 5 9-5" /></svg>
               <span><b>PSD レイヤー書き出し</b><small>立ち絵のパーツ分け・差分</small></span>
             </a>
-            <a class="toolmenu-item" href="../palette/" data-q="カラーパレットメーカー 配色・コントラスト・色の見え方 画像づくり 画像から色を取り出したり、補色・類似色などの配色を作ったりできます。濃淡のスケール、文字の読みやすさ（コントラスト）、色の見え方のちがいも確かめられ、CSS・Tailwind・PNG・共有 URL で書き出せます。">
+            <a class="toolmenu-item" href="../palette/" data-q="カラーパレットメーカー 配色・コントラスト・色の見え方 画像づくり 画像から色を取り出したり、補色・類似色などの配色を作ったりできます。濃淡のスケール、文字の読みやすさ（コントラスト）、色の見え方のちがいも確かめられ、CSS・Tailwind・PNG・共有 URL で書き出せます。" title="配色・コントラスト・色の見え方">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.9 1.2-1.8l-.4-.9c-.5-1.1.3-2.3 1.5-2.3H17a4 4 0 0 0 4-4c0-5-4-9-9-9z" /><circle cx="7.5" cy="11" r="1.2" /><circle cx="10" cy="7" r="1.2" /><circle cx="15" cy="7.5" r="1.2" /></svg>
               <span><b>カラーパレットメーカー</b><small>配色・コントラスト・色の見え方</small></span>
             </a>
@@ -1457,27 +1508,31 @@
         <section class="toolmenu-sec">
           <h2>便利ツール</h2>
           <div class="toolmenu-grid">
-            <a class="toolmenu-item" href="../markdown/" data-q="マークダウンメーカー GitHub・ブログ・メモ 便利ツール Markdown を書きながら、すぐ見た目を確かめられます。ボタンで見出し・太字・リスト・表を入れられて、表は Excel から貼っても作れます。Web ページや Word の文章を貼ると Markdown に変換。.md・HTML で保存できます。文字数（X・原稿用紙換算も）も数えられます。">
+            <a class="toolmenu-item" href="../markdown/" data-q="マークダウンメーカー GitHub・ブログ・メモ 便利ツール Markdown を書きながら、すぐ見た目を確かめられます。ボタンで見出し・太字・リスト・表を入れられて、表は Excel から貼っても作れます。Web ページや Word の文章を貼ると Markdown に変換。.md・HTML で保存できます。文字数（X・原稿用紙換算も）も数えられます。" title="GitHub・ブログ・メモ">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2" /><path d="M6 15V9l2.5 3L11 9v6" /><path d="M16 9v6M13.5 12.5L16 15l2.5-2.5" /></svg>
               <span><b>マークダウンメーカー</b><small>GitHub・ブログ・メモ</small></span>
             </a>
-            <a class="toolmenu-item" href="../diff/" data-q="テキスト比較（diff） 原稿・規約・設定ファイル 便利ツール 2つの文章を貼ると、違うところを色分けして見せます。変わった行の中では、どの文字が変わったかまで出します。空白・全角半角・大文字小文字の違いを無視したり、差分をコピーしたりもできます。文章はどこにも送信しません。">
+            <a class="toolmenu-item" href="../diff/" data-q="テキスト比較（diff） 原稿・規約・設定ファイル 便利ツール 2つの文章を貼ると、違うところを色分けして見せます。変わった行の中では、どの文字が変わったかまで出します。空白・全角半角・大文字小文字の違いを無視したり、差分をコピーしたりもできます。文章はどこにも送信しません。" title="原稿・規約・設定ファイル">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="18" rx="1.5" /><rect x="14" y="3" width="7" height="18" rx="1.5" /><path d="M5.5 8h2M5.5 12h2M16.5 12h2M17.5 7v2M16.5 16h2" /></svg>
               <span><b>テキスト比較（diff）</b><small>原稿・規約・設定ファイル</small></span>
             </a>
-            <a class="toolmenu-item" href="../tree/" data-q="フォルダツリーメーカー README・ブログ・構成図 便利ツール 字下げで書いた一覧や、パソコンのフォルダから「├──」のフォルダツリーをテキストで作ります。線の形（全角・記号だけも）、並べ方、コメントの位置そろえ、.gitignore に従う読み込みつき。Markdown 用にコピー、画像（PNG）でも保存できます。ファイルはどこにも送信しません。">
+            <a class="toolmenu-item" href="../tree/" data-q="フォルダツリーメーカー README・ブログ・構成図 便利ツール 字下げで書いた一覧や、パソコンのフォルダから「├──」のフォルダツリーをテキストで作ります。線の形（全角・記号だけも）、並べ方、コメントの位置そろえ、.gitignore に従う読み込みつき。Markdown 用にコピー、画像（PNG）でも保存できます。ファイルはどこにも送信しません。" title="README・ブログ・構成図">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6a1 1 0 0 1 1-1h4l2 2h5a1 1 0 0 1 1 1v1" /><path d="M6 9v9h5M6 13h5" /><rect x="12" y="11" width="8" height="4" rx="1" /><rect x="12" y="16" width="8" height="4" rx="1" /></svg>
               <span><b>フォルダツリーメーカー</b><small>README・ブログ・構成図</small></span>
             </a>
-            <a class="toolmenu-item" href="../qr/" data-q="QRコードメーカー URL・Wi-Fi・連絡先 便利ツール URL・Wi-Fi・連絡先・メールなどのQRコードを、期限なし・登録なしで作れます。ドットや角の形、色・グラデーション、まん中のロゴを変えて、PNG・SVG・JPG で保存。画像からの読み取りもできます。入れた内容はどこにも送信しません。">
+            <a class="toolmenu-item" href="../qr/" data-q="QRコードメーカー URL・Wi-Fi・連絡先 便利ツール URL・Wi-Fi・連絡先・メールなどのQRコードを、期限なし・登録なしで作れます。ドットや角の形、色・グラデーション、まん中のロゴを変えて、PNG・SVG・JPG で保存。画像からの読み取りもできます。入れた内容はどこにも送信しません。" title="URL・Wi-Fi・連絡先">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3" /></svg>
               <span><b>QRコードメーカー</b><small>URL・Wi-Fi・連絡先</small></span>
             </a>
-            <a class="toolmenu-item" href="../hum-midi/" data-q="鼻歌 MIDI 変換 DAW・作曲・メロディの打ち込み 便利ツール マイクで歌った鼻歌や楽器の音から音の高さを読み取って、MIDI ファイル（.mid）にします。メトロノームに合わせて録音、ピアノロールで手直し、クオンタイズ・スケール補正つき。トラックを重ねて音色を選んだり、ドラムやコード伴奏・ハモリを作ったり、歌詞を付けて歌わせたり、楽譜にしたりもできます。Cakewalk などの DAW に読み込めます。音はどこにも送信しません。">
+            <a class="toolmenu-item" href="../hum-midi/" data-q="鼻歌 MIDI 変換 DAW・作曲・メロディの打ち込み 便利ツール マイクで歌った鼻歌や楽器の音から音の高さを読み取って、MIDI ファイル（.mid）にします。メトロノームに合わせて録音、ピアノロールで手直し、クオンタイズ・スケール補正つき。トラックを重ねて音色を選んだり、ドラムやコード伴奏・ハモリを作ったり、歌詞を付けて歌わせたり、楽譜にしたりもできます。Cakewalk などの DAW に読み込めます。音はどこにも送信しません。" title="DAW・作曲・メロディの打ち込み">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="17" cy="16" r="3" /></svg>
               <span><b>鼻歌 MIDI 変換</b><small>DAW・作曲・メロディの打ち込み</small></span>
             </a>
-            <a class="toolmenu-item" href="../rirekisho/" data-q="履歴書メーカー 履歴書・職務経歴書・スキルシート 便利ツール 入力するだけで履歴書・職務経歴書・エンジニアのスキルシートを作れます。履歴書は厚生労働省の様式・転職用・アルバイト用・学生用・JIS 風の5つから。スキルシートはイニシャル表示・案件ごとの技術と工程つきで、出す項目や名前も選べます。AI に頼むプロンプトを作れて、答えを貼るだけで反映。PDF・Excel で保存、スプレッドシートにも貼れます。写真は証明写真の大きさで L判に並べて印刷用にも。入力した内容はどこにも送信しません。">
+            <a class="toolmenu-item" href="../meishi/" data-q="名刺メーカー 名前・SNS・QRコード 便利ツール 名前・SNS・QRコードを入れるだけで名刺を作れます。配信者のイベントや交流会に。4つのレイアウト、色・フォント・写真を選んで、家で印刷できる A4・10面の PDF や、印刷所に出せる PDF・PNG で保存。画像はどこにも送信しません。" title="名前・SNS・QRコード">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2" /><circle cx="8" cy="11" r="2" /><path d="M5 16c.6-1.4 1.7-2 3-2s2.4.6 3 2" /><path d="M14 10h5M14 13h4" /></svg>
+              <span><b>名刺メーカー</b><small>名前・SNS・QRコード</small></span>
+            </a>
+            <a class="toolmenu-item" href="../rirekisho/" data-q="履歴書メーカー 履歴書・職務経歴書・スキルシート 便利ツール 入力するだけで履歴書・職務経歴書・エンジニアのスキルシートを作れます。履歴書は厚生労働省の様式・転職用・アルバイト用・学生用・JIS 風の5つから。スキルシートはイニシャル表示・案件ごとの技術と工程つきで、出す項目や名前も選べます。AI に頼むプロンプトを作れて、答えを貼るだけで反映。PDF・Excel で保存、スプレッドシートにも貼れます。写真は証明写真の大きさで L判に並べて印刷用にも。入力した内容はどこにも送信しません。" title="履歴書・職務経歴書・スキルシート">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2" /><rect x="13" y="5" width="4" height="5" rx=".5" /><path d="M7 6h4M7 9h4M7 13h10M7 16h10M7 19h6" /></svg>
               <span><b>履歴書メーカー</b><small>履歴書・職務経歴書・スキルシート</small></span>
             </a>
@@ -1486,23 +1541,23 @@
         <section class="toolmenu-sec">
           <h2>サイトづくり</h2>
           <div class="toolmenu-grid">
-            <a class="toolmenu-item" href="../favicon/" data-q="ファビコンメーカー favicon.ico・スマホのアイコン サイトづくり 画像・文字・絵文字から、favicon.ico・iPhone / Android のホーム画面用アイコン・site.webmanifest をまとめて作って ZIP で保存。HTML に貼るコードつきで、ブラウザのタブやホーム画面での見え方も確かめられます。画像はどこにも送りません。">
+            <a class="toolmenu-item" href="../favicon/" data-q="ファビコンメーカー favicon.ico・スマホのアイコン サイトづくり 画像・文字・絵文字から、favicon.ico・iPhone / Android のホーム画面用アイコン・site.webmanifest をまとめて作って ZIP で保存。HTML に貼るコードつきで、ブラウザのタブやホーム画面での見え方も確かめられます。画像はどこにも送りません。" title="favicon.ico・スマホのアイコン">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 9h18" /><rect x="6" y="12" width="4" height="4" rx="1" /></svg>
               <span><b>ファビコンメーカー</b><small>favicon.ico・スマホのアイコン</small></span>
             </a>
-            <a class="toolmenu-item" href="../image-compress/" data-q="画像の圧縮・変換 JPEG・PNG・WebP サイトづくり 画像を軽くしたり、JPEG・PNG・WebP に変換したりできます。何枚でもまとめて変換、画質・大きさ・「○KB 以下」を選べて、変換前と見比べられます。撮影場所の情報も消えます。画像はどこにも送信しません。">
+            <a class="toolmenu-item" href="../image-compress/" data-q="画像の圧縮・変換 JPEG・PNG・WebP サイトづくり 画像を軽くしたり、JPEG・PNG・WebP に変換したりできます。何枚でもまとめて変換、画質・大きさ・「○KB 以下」を選べて、変換前と見比べられます。撮影場所の情報も消えます。画像はどこにも送信しません。" title="JPEG・PNG・WebP">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="9" cy="9" r="2" /><path d="M21 15l-5-5L5 21" /><path d="M15 3v4M15 7l-2-2M15 7l2-2" /></svg>
               <span><b>画像の圧縮・変換</b><small>JPEG・PNG・WebP</small></span>
             </a>
-            <a class="toolmenu-item" href="../htaccess/" data-q=".htaccess メーカー https・www・リダイレクト・キャッシュ サイトづくり Apache（Xserver など）の .htaccess を、チェックを入れるだけで作れます。https への統一、www のあり・なし、ページやドメインの引っ越し、キャッシュ・圧縮、見られたくないファイルを守る・IP で制限・パスワードも。URL を入れて、どう転送されるかを試せます。">
+            <a class="toolmenu-item" href="../htaccess/" data-q=".htaccess メーカー https・www・リダイレクト・キャッシュ サイトづくり Apache（Xserver など）の .htaccess を、チェックを入れるだけで作れます。https への統一、www のあり・なし、ページやドメインの引っ越し、キャッシュ・圧縮、見られたくないファイルを守る・IP で制限・パスワードも。URL を入れて、どう転送されるかを試せます。" title="https・www・リダイレクト・キャッシュ">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5" /><path d="M9 13h6M9 17h4" /></svg>
               <span><b>.htaccess メーカー</b><small>https・www・リダイレクト・キャッシュ</small></span>
             </a>
-            <a class="toolmenu-item" href="../ogp-checker/" data-q="OGPチェッカー X・Discord・LINE・Facebook サイトづくり URL を入れるだけで、OGP の画像やページの情報を調べられます。X・LINE・Discord などに貼ったときの見え方と直し方、http・www の転送やセキュリティのヘッダーも確認。貼る OGP・meta タグも作れます。">
+            <a class="toolmenu-item" href="../ogp-checker/" data-q="OGPチェッカー X・Discord・LINE・Facebook サイトづくり URL を入れるだけで、OGP の画像やページの情報を調べられます。X・LINE・Discord などに貼ったときの見え方と直し方、http・www の転送やセキュリティのヘッダーも確認。貼る OGP・meta タグも作れます。" title="X・Discord・LINE・Facebook">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2" /><path d="M3 13l4-4 4 4 3-3 4 4" /><circle cx="17" cy="17" r="3.2" fill="var(--surface, #2e1224)" /><line x1="19.3" y1="19.3" x2="22" y2="22" /></svg>
               <span><b>OGPチェッカー</b><small>X・Discord・LINE・Facebook</small></span>
             </a>
-            <a class="toolmenu-item on" href="../robots-checker/" data-q="robots.txt チェッカー Google・AI・X・AdSense サイトづくり URL を入れるだけで、Google・AI（ChatGPT・Claude など）・X・AdSense などのクローラーがそのページを読めるかを調べます。どの行で止められているか、noindex、サイトマップの中身も確かめられ、sitemap.xml を作ることもできます。" aria-current="page">
+            <a class="toolmenu-item on" href="../robots-checker/" data-q="robots.txt チェッカー Google・AI・X・AdSense サイトづくり URL を入れるだけで、Google・AI（ChatGPT・Claude など）・X・AdSense などのクローラーがそのページを読めるかを調べます。どの行で止められているか、noindex、サイトマップの中身も確かめられ、sitemap.xml を作ることもできます。" title="Google・AI・X・AdSense" aria-current="page">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="16" height="12" rx="2" /><path d="M12 3v4M9 12h.01M15 12h.01M9 16h6" /><path d="M2 12v3M22 12v3" /></svg>
               <span><b>robots.txt チェッカー</b><small>Google・AI・X・AdSense</small></span>
             </a>
@@ -1511,11 +1566,11 @@
         <section class="toolmenu-sec">
           <h2>Windows アプリ</h2>
           <div class="toolmenu-grid">
-            <a class="toolmenu-item" href="../kanade/" data-q="Kanade（奏） Windows アプリ Windows PC の中だけで動く無料の音楽プレイヤー。タグの編集と候補出し、ミュージックビデオ、CD の取り込み、形式の変換、AI からの操作まで。インストール不要で、ZIP を展開してすぐ使えます。">
+            <a class="toolmenu-item" href="../kanade/" data-q="Kanade（奏） Windows アプリ Windows PC の中だけで動く無料の音楽プレイヤー。タグの編集と候補出し、ミュージックビデオ、CD の取り込み、形式の変換、AI からの操作まで。インストール不要で、ZIP を展開してすぐ使えます。" title="Windows アプリ">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="18" cy="16" r="3" /></svg>
               <span><b>Kanade（奏）</b><small>Windows アプリ</small></span>
             </a>
-            <a class="toolmenu-item" href="../kasane/" data-q="Kasane（重） Windows アプリ Windows PC の中だけで動く無料の写真・動画の整理アプリ。撮った日ごとのタイムライン、★・ラベル・アルバム、フォルダごと隠す、スマホやテレビで見る。インストール不要で、ZIP を展開してすぐ使えます。">
+            <a class="toolmenu-item" href="../kasane/" data-q="Kasane（重） Windows アプリ Windows PC の中だけで動く無料の写真・動画の整理アプリ。撮った日ごとのタイムライン、★・ラベル・アルバム、フォルダごと隠す、スマホやテレビで見る。インストール不要で、ZIP を展開してすぐ使えます。" title="Windows アプリ">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="14" height="13" rx="2" /><path d="M7 4h12a2 2 0 0 1 2 2v10" /><path d="M3 17l4-4 4 4 2-2 4 4" /></svg>
               <span><b>Kasane（重）</b><small>Windows アプリ</small></span>
             </a>
@@ -1524,11 +1579,11 @@
         <section class="toolmenu-sec">
           <h2>Chrome 拡張機能</h2>
           <div class="toolmenu-grid">
-            <a class="toolmenu-item" href="../benri-tools/" data-q="便利ツール拡張機能まとめ Chrome 拡張機能 Chrome拡張 広告ブロック・強制ダークモード・スクリーンショットなどを単体または統合版でまとめたChrome拡張機能リポジトリ。">
+            <a class="toolmenu-item" href="../benri-tools/" data-q="便利ツール拡張機能まとめ Chrome 拡張機能 Chrome拡張 広告ブロック・強制ダークモード・スクリーンショットなどを単体または統合版でまとめたChrome拡張機能リポジトリ。" title="Chrome 拡張機能">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4a2 2 0 1 1 4 0v2h4a1 1 0 0 1 1 1v4h-2a2 2 0 1 0 0 4h2v4a1 1 0 0 1-1 1h-4v-2a2 2 0 1 0-4 0v2H6a1 1 0 0 1-1-1v-4h2a2 2 0 1 0 0-4H5V7a1 1 0 0 1 1-1h4z" /></svg>
               <span><b>便利ツール拡張機能まとめ</b><small>Chrome 拡張機能</small></span>
             </a>
-            <a class="toolmenu-item" href="../authenticator-autofill/" data-q="Authenticator Autofill Chrome 拡張機能 Chrome拡張 2段階認証のコード・ログイン情報・住所などの個人情報・カード・メモを、端末内で暗号化して保存するChrome拡張機能。Google認証システムのQRや、Chrome・Bitwardenのパスワードを取り込めます。通信はしません。">
+            <a class="toolmenu-item" href="../authenticator-autofill/" data-q="Authenticator Autofill Chrome 拡張機能 Chrome拡張 2段階認証のコード・ログイン情報・住所などの個人情報・カード・メモを、端末内で暗号化して保存するChrome拡張機能。Google認証システムのQRや、Chrome・Bitwardenのパスワードを取り込めます。通信はしません。" title="Chrome 拡張機能">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /><path d="M12 15v2" /></svg>
               <span><b>Authenticator Autofill</b><small>Chrome 拡張機能</small></span>
             </a>
@@ -1537,23 +1592,23 @@
         <section class="toolmenu-sec">
           <h2>WordPress プラグイン</h2>
           <div class="toolmenu-grid">
-            <a class="toolmenu-item" href="https://github.com/donnma777/smart-access-control/releases/latest" data-q="Smart Access Control WordPress プラグイン WordPress クローラー・User-Agent・IPアドレスを組み合わせてアクセスを精密に制御するWPプラグイン。AIクローラーやスクレイピングツールの許可/拒否、AIへの画像非表示やテキスト最適化表示に対応。" target="_blank" rel="noopener">
+            <a class="toolmenu-item" href="https://github.com/donnma777/smart-access-control/releases/latest" data-q="Smart Access Control WordPress プラグイン WordPress クローラー・User-Agent・IPアドレスを組み合わせてアクセスを精密に制御するWPプラグイン。AIクローラーやスクレイピングツールの許可/拒否、AIへの画像非表示やテキスト最適化表示に対応。" title="WordPress プラグイン" target="_blank" rel="noopener">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z" /><path d="M8.5 12l2.5 2.5 4.5-5" /></svg>
               <span><b>Smart Access Control ↗</b><small>WordPress プラグイン</small></span>
             </a>
-            <a class="toolmenu-item" href="../wp-contact-inbox/" data-q="Contact Inbox WordPress プラグイン WordPress お問い合わせフォームを管理画面で作り、送られた内容を受信一覧で見て、そのまま返信できるWPプラグイン。ブロックで置けて、迷惑メール対策・CSV 書き出し・Discord 通知にも対応。">
+            <a class="toolmenu-item" href="../wp-contact-inbox/" data-q="Contact Inbox WordPress プラグイン WordPress お問い合わせフォームを管理画面で作り、送られた内容を受信一覧で見て、そのまま返信できるWPプラグイン。ブロックで置けて、迷惑メール対策・CSV 書き出し・Discord 通知にも対応。" title="WordPress プラグイン">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2" /><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" /></svg>
               <span><b>Contact Inbox</b><small>WordPress プラグイン</small></span>
             </a>
-            <a class="toolmenu-item" href="../wp-sns-post/" data-q="SNS Post WordPress プラグイン WordPress 記事を公開すると、Bluesky・Threads・X・Facebook ページ・Discord へ自動で投稿するWPプラグイン。送り先ごとのひな形・ハッシュタグ・プレビュー、フォームやコメントの Discord 通知にも対応。">
+            <a class="toolmenu-item" href="../wp-sns-post/" data-q="SNS Post WordPress プラグイン WordPress 記事を公開すると、Bluesky・Threads・X・Facebook ページ・Discord へ自動で投稿するWPプラグイン。送り先ごとのひな形・ハッシュタグ・プレビュー、フォームやコメントの Discord 通知にも対応。" title="WordPress プラグイン">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13" /><path d="M22 2 15 22l-4-9-9-4 20-7z" /></svg>
               <span><b>SNS Post</b><small>WordPress プラグイン</small></span>
             </a>
-            <a class="toolmenu-item" href="../wp-folder-upload/" data-q="Folder Upload WordPress プラグイン WordPress uploads の中の好きなフォルダへ、ファイルやフォルダごとアップロードできるWPプラグイン。メディアライブラリへの登録や、記事の URL ごとまとめてのファイル名変更にも対応。">
+            <a class="toolmenu-item" href="../wp-folder-upload/" data-q="Folder Upload WordPress プラグイン WordPress uploads の中の好きなフォルダへ、ファイルやフォルダごとアップロードできるWPプラグイン。メディアライブラリへの登録や、記事の URL ごとまとめてのファイル名変更にも対応。" title="WordPress プラグイン">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1h-8l-2-3H4a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1z" /><path d="M12 17v-6" /><path d="M9 13.5l3-3 3 3" /></svg>
               <span><b>Folder Upload</b><small>WordPress プラグイン</small></span>
             </a>
-            <a class="toolmenu-item" href="../wp-webp-upload/" data-q="WebP Upload WordPress プラグイン WordPress アップロードした JPEG / PNG を自動で WebP に変換して軽くするWPプラグイン。元の画像を残しておけば、あとから JPEG / PNG に戻せる。">
+            <a class="toolmenu-item" href="../wp-webp-upload/" data-q="WebP Upload WordPress プラグイン WordPress アップロードした JPEG / PNG を自動で WebP に変換して軽くするWPプラグイン。元の画像を残しておけば、あとから JPEG / PNG に戻せる。" title="WordPress プラグイン">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="9" cy="9" r="2" /><path d="M21 15l-3.1-3.1a2 2 0 0 0-2.8 0L6 21" /></svg>
               <span><b>WebP Upload</b><small>WordPress プラグイン</small></span>
             </a>
