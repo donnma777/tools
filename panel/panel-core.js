@@ -3,7 +3,7 @@
  *
  *   PanelCore.load() / save(data)      localStorage（STORE_KEY）
  *   PanelCore.normalize(src)           読み込んだ中身を、使える形にそろえる
- *   PanelCore.newPanel(type)           新しいパネル（table・check・counter・telop・timer・memo）
+ *   PanelCore.newPanel(type)           新しいパネル（table・check・counter・telop・timer・memo・fx）
  *   PanelCore.mount(host, opts)        host の中にパネルを出す。.update(data, panelId) で描き直す
  *   PanelCore.mountAll(host, opts)     全部のパネルを、それぞれの位置にまとめて出す。.update(data)
  *   PanelCore.applyAction(data, act)   ホットキーの操作（カウンター＋1 など）を data に当てる。変わったら true
@@ -23,6 +23,7 @@
     telop: { name: 'テロップ', icon: '💬' },
     timer: { name: 'タイマー', icon: '⏱' },
     memo: { name: 'メモ', icon: '📝' },
+    fx: { name: '演出', icon: '🎆' },
   };
   const THEMES = {
     simple: { name: 'シンプル', font: 'Zen Kaku Gothic New', title: 'Zen Kaku Gothic New', tw: 900, bw: 700, bg: '#14141c', fg: '#ffffff', sub: 'rgba(255,255,255,0.62)', line: 'rgba(255,255,255,0.14)', head: 'rgba(255,255,255,0.08)', accent: '#4f8cff', radius: 0.45, border: '1px solid rgba(255,255,255,0.12)', shadow: '0 8px 30px rgba(0,0,0,0.35)' },
@@ -51,7 +52,7 @@
     k: { name: 'グレー', rgb: [140, 140, 150] },
   };
   const POS = ['tl', 'tc', 'tr', 'cl', 'cc', 'cr', 'bl', 'bc', 'br'];
-  const LIMITS = { panels: 30, rows: 60, cols: 20, cell: 200, items: 100, counters: 12, lines: 30, laps: 50, memo: 4000, img: 60000 };
+  const LIMITS = { panels: 30, rows: 60, cols: 20, cell: 200, items: 100, counters: 12, lines: 30, laps: 50, memo: 4000, img: 60000, fx: 24 };
 
   const newId = () => 'p' + Math.random().toString(36).slice(2, 8) + (Date.now() % 1296).toString(36);
   const str = (v, max) => (typeof v === 'string' ? v : v == null ? '' : String(v)).slice(0, max);
@@ -60,6 +61,22 @@
   const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   // 小さな画像（アイコン）。data URL だけ
   const img = v => (typeof v === 'string' && /^data:image\/(png|webp|jpeg|gif);base64,[A-Za-z0-9+/=]+$/.test(v) && v.length <= LIMITS.img ? v : '');
+
+  // ── 演出（絵と音は fx-core.js） ──
+  const F = global.FxCore;
+  function newFx(k) {
+    const d = F.KINDS[k] || F.KINDS.ok;
+    return { k: F.KINDS[k] ? k : 'ok', name: d.name, t: d.t, ...(d.t2 != null ? { t2: d.t2 } : {}), c: '', se: d.se };
+  }
+  function normFx(src) {
+    const d = newFx(src && src.k);
+    if (!src) return d;
+    const o = { k: d.k, name: str(src.name == null ? d.name : src.name, 20), t: str(src.t == null ? d.t : src.t, 40), c: /^#[0-9a-f]{6}$/i.test(src.c || '') ? src.c.toLowerCase() : '', se: src.se === '' || F.SE[src.se] ? src.se : d.se };
+    if (d.t2 != null) o.t2 = str(src.t2 == null ? d.t2 : src.t2, 40);
+    return o;
+  }
+  // 流す合図。中身と一緒に保存・送信され、OBS のページは id が変わったら1回だけ流す。i が -1 なら止める
+  const fireFx = (p, i, now) => { p.fire = { i, id: newId(), at: now || Date.now() }; };
 
   // ── 新しいパネル ──
   function newPanel(type) {
@@ -87,6 +104,9 @@
     }
     if (type === 'memo') {
       return { ...base, title: 'メモ', text: '', private: false };
+    }
+    if (type === 'fx') {
+      return { ...base, title: '演出', showTitle: false, pos: 'cc', items: Object.keys(F.KINDS).map(newFx), font: 'Mochiy Pop One', size: 100, dim: 100, amt: 100, vol: 70 };
     }
     return { ...base, title: '', showTitle: false, fs: 30, width: -1, pos: 'bl', lines: ['ここにお知らせを書きます'], badge: 'INFO', mode: 'scroll', speed: 120, interval: 6 };
   }
@@ -170,6 +190,14 @@
     } else if (p.type === 'memo') {
       o.text = str(p.text, LIMITS.memo);
       o.private = !!p.private;
+    } else if (p.type === 'fx') {
+      o.items = (Array.isArray(p.items) ? p.items : d.items).slice(0, LIMITS.fx).map(normFx);
+      o.font = F.FONTS[p.font] ? p.font : d.font;
+      o.size = Math.round(num(p.size, d.size, 50, 130));
+      o.dim = Math.round(num(p.dim, d.dim, 0, 100));
+      o.amt = Math.round(num(p.amt, d.amt, 20, 100));
+      o.vol = Math.round(num(p.vol, d.vol, 0, 100));
+      if (p.fire && typeof p.fire === 'object') o.fire = { i: Math.round(num(p.fire.i, -1, -1, LIMITS.fx)), id: str(p.fire.id, 20), at: num(p.fire.at, 0, 0, 1e14) };
     } else {
       o.lines = (Array.isArray(p.lines) ? p.lines : d.lines).slice(0, LIMITS.lines).map(t => str(t, LIMITS.cell));
       o.badge = p.badge == null ? d.badge : str(p.badge, 20);
@@ -513,6 +541,11 @@
 .dp-grp{position:absolute;inset:14px;display:flex;flex-direction:column;gap:12px;pointer-events:none}
 .dp-grp[data-pos^=t]{justify-content:flex-start}.dp-grp[data-pos^=c]{justify-content:center}.dp-grp[data-pos^=b]{justify-content:flex-end}
 .dp-grp>.dp-host{overflow:visible;flex:none}
+/* 演出：画面いっぱい（ほかのパネルより手前。押せるものの邪魔はしない） */
+.dp-fx{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.dp-host.dp-fx-all{position:absolute;inset:0;z-index:5;pointer-events:none}
+.dp-host.dp-fx-pv{aspect-ratio:16/9;width:100%}
+.dp-fx-hint{font:700 13px sans-serif;color:#fff;background:rgba(0,0,0,.55);border-radius:8px;padding:6px 12px}
 `;
   function injectCss(doc) {
     doc = doc || document;
@@ -526,6 +559,11 @@
   // ── フォント（Google Fonts を読み終わるまで少し待つ） ──
   async function ensureFonts(data, p) {
     if (!document.fonts || !document.fonts.load) return;
+    if (p && p.type === 'fx') {
+      const w = F.FONTS[p.font].w, all = p.items.map(x => x.t + (x.t2 || '')).join('') + '123…!';
+      try { await Promise.race([document.fonts.load(`${w} 40px "${p.font}"`, all), new Promise(r => setTimeout(r, 4000))]); } catch (e) { }
+      return;
+    }
     data = lookOf(data, p);
     const th = THEMES[data.theme] || THEMES.simple;
     const fams = new Set([data.font || th.font, data.font || th.title]);
@@ -541,6 +579,7 @@
 
   // ── 出す（OBS・見本） ──
   // opts.maxH: 入りきらないときに小さくする高さ（関数）。省くと host の高さ
+  // opts.sound: 演出の音を鳴らすか（関数）。省くと鳴らす
   function mount(host, opts = {}) {
     injectCss(host.ownerDocument);
     host.classList.add('dp-host');
@@ -549,9 +588,45 @@
     let timers = [];
     let anim = null;
     let tick = 0;
+    let fx = null;        // 演出のパネルのとき：{ canvas, player, id, fire }
     const clear = () => { timers.forEach(t => clearInterval(t)); timers = []; clearInterval(tick); tick = 0; if (anim) { anim.cancel(); anim = null; } };
 
+    // 演出：ふだんは何も出さず、合図（fire）の id が変わったら1回だけ流す
+    function updateFx(p, off) {
+      if (!fx) {
+        clear(); prevKey = ''; prev = null;
+        host.style.flexDirection = ''; host.innerHTML = ''; host.dataset.pos = 'cc';
+        if (opts.preview) {
+          host.classList.add('dp-fx-pv');
+          host.insertAdjacentHTML('beforeend', '<div class="dp-fx-hint"></div>');
+        }
+        const canvas = document.createElement('canvas');
+        canvas.className = 'dp-fx';
+        host.appendChild(canvas);
+        fx = { canvas, player: F.player(canvas), id: null, fire: '' };
+      }
+      const f = p.fire, fid = f ? f.id : '';
+      const same = fx.id === p.id;
+      const isNew = same && fid && fid !== fx.fire;
+      if (!same) fx.player.stop();
+      fx.id = p.id; fx.fire = fid;
+      if (opts.preview) host.querySelector('.dp-fx-hint').textContent = off ? '隠しています（OBS には出ません）' : 'ボタンを押すと、ここに流れます';
+      const mute = opts.sound && !opts.sound();
+      // すぐ鳴らせるように、音を先に読んでおく
+      if (!mute && !opts.preview && p.vol > 0) p.items.forEach(it => F.sound(it.se));
+      if (off && !opts.preview) { fx.player.stop(); return; }
+      if (!isNew || Date.now() - f.at > 5000) return; // 開いたとき・古い合図では流さない
+      const it = p.items[f.i];
+      if (it) fx.player.play(it, { font: p.font, size: p.size, dim: p.dim, amt: p.amt, vol: mute ? 0 : p.vol });
+      else fx.player.stop();
+    }
+    function endFx() {
+      if (!fx) return;
+      fx.player.stop(); fx = null; host.innerHTML = ''; host.classList.remove('dp-fx-pv');
+    }
+
     function fit() {
+      if (fx) return;
       const el = host.firstElementChild;
       if (!el) return;
       el.style.zoom = '';
@@ -648,6 +723,8 @@
       lastData = data; lastId = id;
       const p = data.panels.find(x => x.id === id) || (id ? null : data.panels[0]);
       const off = p && offAir(p);
+      if (p && p.type === 'fx') { updateFx(p, off); return p; }
+      endFx();
       const key = p ? JSON.stringify([p, lookOf(data, p), off && opts.preview]) : '';
       if (key === prevKey) return p;
       prevKey = key;
@@ -670,7 +747,7 @@
 
     const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => fit()) : null;
     if (ro) ro.observe(host); else addEventListener('resize', fit);
-    return { update, fit, refresh() { prevKey = ''; }, destroy() { clear(); if (ro) ro.disconnect(); host.remove(); } };
+    return { update, fit, refresh() { prevKey = ''; }, destroy() { clear(); endFx(); if (ro) ro.disconnect(); host.remove(); } };
   }
 
   // ── 全部のパネルを、それぞれの位置にまとめて出す（同じ位置のパネルは縦に並べる） ──
@@ -698,12 +775,14 @@
           const h = document.createElement('div');
           h.dataset.id = p.id;
           const g = groups[p.pos];
-          m = mount(h, { maxH: () => g.clientHeight });
+          m = mount(h, { maxH: () => g.clientHeight, sound: opts.sound });
           m.el = h;
           mounts.set(p.id, m);
         }
-        const g = groups[p.width < 0 ? p.pos[0] + 'l' : p.pos];
-        g.appendChild(m.el); // 並び順もパネルの順に
+        const isFx = p.type === 'fx';
+        m.el.classList.toggle('dp-fx-all', isFx);
+        const g = isFx ? wrap : groups[p.width < 0 ? p.pos[0] + 'l' : p.pos];
+        if (!isFx || m.el.parentElement !== wrap) g.appendChild(m.el); // 並び順もパネルの順に
         m.update(data, p.id);
         m.el.classList.toggle('cur', p.id === opts.cur);
       }
@@ -714,16 +793,25 @@
   // ── ホットキーの番号（OBS の Lua スクリプトと同じ数え方） ──
   // カウンター：カウンターのパネルを上から、その中のカウンターを順に 1, 2, 3…
   const counterSlots = data => data.panels.filter(p => p.type === 'counter').flatMap(p => p.items.map((x, i) => ({ p, i })));
+  // 演出：演出のパネルを上から、その中の演出を順に 1, 2, 3…
+  const fxSlots = data => data.panels.filter(p => p.type === 'fx').flatMap(p => p.items.map((x, i) => ({ p, i })));
   const typeSlots = (data, type) => data.panels.filter(p => p.type === type);
 
   // act: { a: 'ct', n, d } カウンター n を d 回（＋1／−1）
   //      { a: 'chk', n, d } チェックリスト n の次をチェック（d=1）／最後のチェックを外す（d=-1）
   //      { a: 'tm', n, op } タイマー n を toggle（始める・止める）／reset／lap
   //      { a: 'show', n }   パネル n（一覧の順）を出す・隠す
+  //      { a: 'fx', n }     演出 n を流す（n が 0 なら全部止める）
   function applyAction(data, act, now) {
     now = now || Date.now();
     if (!act || typeof act !== 'object') return false;
     const n = Math.floor(Number(act.n)) - 1;
+    if (act.a === 'fx') {
+      if (n === -1) { const ps = typeSlots(data, 'fx'); ps.forEach(p => fireFx(p, -1, now)); return ps.length > 0; }
+      const s = fxSlots(data)[n]; if (!s) return false;
+      fireFx(s.p, s.i, now);
+      return true;
+    }
     if (!(n >= 0)) return false;
     if (act.a === 'ct') {
       const s = counterSlots(data)[n]; if (!s) return false;
@@ -766,5 +854,5 @@
     return false;
   }
 
-  global.PanelCore = { STORE_KEY, normLook, lookOf, mountAll, applyAction, timerOp, timerMs, timerText, timerElapsed, fmtMs, counterSlots, typeSlots, offAir, TYPES, THEMES, FONTS, CELL_COLORS, POS, LIMITS, newId, newPanel, defaults, normalize, load, save, html, mount, ensureFonts, countText, injectCss, cellBg };
+  global.PanelCore = { STORE_KEY, normLook, lookOf, mountAll, applyAction, timerOp, timerMs, timerText, timerElapsed, fmtMs, counterSlots, typeSlots, fxSlots, fireFx, newFx, offAir, TYPES, THEMES, FONTS, CELL_COLORS, POS, LIMITS, newId, newPanel, defaults, normalize, load, save, html, mount, ensureFonts, countText, injectCss, cellBg };
 })(window);

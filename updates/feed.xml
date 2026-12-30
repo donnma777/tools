@@ -8,6 +8,13 @@
   <atom:link href="https://donnma.com/tool/updates/feed.xml" rel="self" type="application/rss+xml"/>
   <lastBuildDate>Wed, 30 Dec 2026 18:00:00 +0900</lastBuildDate>
   <item>
+    <title>【追加】配信パネルメーカー：「正解！」「CLEAR!!」など、効果音つきの派手な演出12種類を追加</title>
+    <link>https://donnma.com/tool/panel/</link>
+    <guid isPermaLink="false">donnma-tools:2026-12-30:panel</guid>
+    <pubDate>Wed, 30 Dec 2026 18:00:00 +0900</pubDate>
+    <description>「正解！」「CLEAR!!」など、効果音つきの派手な演出12種類を追加</description>
+  </item>
+  <item>
     <title>【追加】チャットCSSジェネレーター：おそろいのデザインに「AURORA」を追加（登録者数・時計にも）</title>
     <link>https://donnma.com/tool/chat-css-generator/</link>
     <guid isPermaLink="false">donnma-tools:2026-12-30:chat-css-generator</guid>
@@ -139,13 +146,6 @@
     <guid isPermaLink="false">donnma-tools:2026-12-17:kasane</guid>
     <pubDate>Thu, 17 Dec 2026 18:00:00 +0900</pubDate>
     <description>正式版（0.6.0）になりました</description>
-  </item>
-  <item>
-    <title>【公開】Kasane（重）：写真・動画の整理アプリの β 版</title>
-    <link>https://donnma.com/tool/kasane/</link>
-    <guid isPermaLink="false">donnma-tools:2026-12-15:kasane</guid>
-    <pubDate>Tue, 15 Dec 2026 18:00:00 +0900</pubDate>
-    <description>写真・動画の整理アプリの β 版</description>
   </item>
 </channel>
 </rss>

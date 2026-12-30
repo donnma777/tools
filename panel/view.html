@@ -15,7 +15,7 @@
   -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Shippori+Mincho+B1:wght@500;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Mochiy+Pop+One&family=Shippori+Mincho+B1:wght@500;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
   <style>
     html,
     body {
@@ -46,7 +46,8 @@
 
 <body>
   <div id="host"></div>
-  <script src="panel-core.js?v=20261217c"></script>
+  <script src="fx-core.js?v=20261231a"></script>
+  <script src="panel-core.js?v=20261231a"></script>
   <script>
     (() => {
       'use strict';
@@ -79,6 +80,7 @@
         const p = paint();
         // 文字の幅が変わるので、大きさだけ合わせ直す（描き直すと、はねる・光るが消える）
         K.ensureFonts(data, p).then(() => m.fit());
+        if (all) data.panels.filter(x => x.type === 'fx').forEach(x => K.ensureFonts(data, x));
       };
 
       // 同じ OBS の中の作るページが保存したとき
