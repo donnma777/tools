@@ -1706,16 +1706,17 @@
 <div class="tab" id="tab-text" hidden>
         <div class="panel"><div class="panel-body">
           <div class="panel-title"><span class="sec-icon">💬</span>字幕（<span id="cap-n">0</span>）<span class="sp"></span><button class="btn btn-sm" type="button" id="cap-add">＋ ここに足す</button></div>
-          <div class="btn-row">
+          <div class="btn-row" data-hascap>
             <button class="btn btn-sm" type="button" id="tap">⏎ 聞きながら合わせる</button>
             <button class="btn btn-sm" type="button" id="cap-clear">全部消す</button>
           </div>
-          <p class="hint" id="cap-info">まだ字幕がありません。下の「文章を貼り付けて字幕に」か、「＋ ここに足す」で作ります。</p>
+          <p class="hint" id="cap-info">まだ字幕がありません。話している文章を貼り付けるか、「＋ ここに足す」で1行ずつ作ります。</p>
+          <div class="btn-row" id="cap-first"><button class="btn btn-primary btn-sm" type="button" id="go-paste">📋 文章を貼り付ける</button><button class="btn btn-sm" type="button" id="go-ai">🎧 文章がないとき（ほかの AI に頼む）</button></div>
           <div class="caps" id="caps"></div>
-          <p class="hint" style="margin-top:6px">Enter でカーソルの所から 2 つに分ける・行の頭で Backspace を押すと前の行とつなぐ・Shift＋Enter で改行。</p>
+          <p class="hint" data-hascap style="margin-top:6px">Enter でカーソルの所から 2 つに分ける・行の頭で Backspace を押すと前の行とつなぐ・Shift＋Enter で改行。</p>
         </div></div>
 
-        <details class="sec" id="sec-paste" open><summary><span class="sec-icon">📋</span>文章を貼り付けて字幕に</summary><div class="panel-body">
+        <details class="sec" id="sec-paste"><summary><span class="sec-icon">📋</span>文章を貼り付けて字幕に</summary><div class="panel-body">
           <textarea id="paste" placeholder="話している文章をここに貼り付け（1行が1つの字幕）&#10;&#10;・YouTube の文字起こし、SRT・VTT は、時刻もそのまま使います&#10;・「ずんだもん：こんにちはなのだ」と書くと、その行の声がずんだもんになります"></textarea>
           <label class="toggle"><span>「。」「！」「？」でも行を分ける</span><input type="checkbox" id="p-dot" checked><span class="sw"></span></label>
           <div class="btn-row">
@@ -2679,6 +2680,7 @@ for (const c of timed) { const { who, txt } = speaker(c.txt); S.caps.push({ id: 
       function drawCaps() {
         if (S.caps.length && !hadCaps && !$('paste').value.trim()) $('sec-paste').open = false; hadCaps = S.caps.length > 0;
         $('cap-n').textContent = S.caps.length;
+        $('cap-first').hidden = S.caps.length > 0; document.querySelectorAll('[data-hascap]').forEach(e => { e.hidden = !S.caps.length; });
         const ci = $('cap-info'); if (!S.caps.length) info('cap-info', NOCAP); else if (ci.textContent === NOCAP) ci.textContent = '';
         $('caps').innerHTML = S.caps.map(c => {
           const s = spans(c), v = voiceState(c);
@@ -2878,16 +2880,16 @@ for (const c of timed) { const { who, txt } = speaker(c.txt); S.caps.push({ id: 
         const [W, H] = outSize(p.short);
         if (!(await MB.canEncodeVideo('avc', { width: W, height: H, bitrate: Math.round(p.vbr) })) || !(await MB.canEncodeAudio('aac', { numberOfChannels: 2, sampleRate: 48000, bitrate: p.abr }))) { DonnmaAsk.notice('このブラウザでは MP4（H.264・AAC）を作れません。Windows の Chrome か Edge で開いてください。'); return; }
         X.cancel = false; X.blob = null; $('stop').hidden = false; $('prog').hidden = false; $('result').hidden = true; const lock = document.querySelectorAll('.settings .tab:not(#tab-out), #tab-out [data-seg], #tab-out select, #tab-out input'); lock.forEach(e => { e.inert = true; });
-        const t0 = performance.now();
+        const t0 = performance.now(); info('out-info', '動画を作っています…'); reveal($('out-info'), $('go'));
         try {
           await loadFonts(); let vbr = p.vbr, b = null;
           for (let k = 0; k < 4; k++) { b = await encode(p, vbr, k ? `容量に収まるように作り直しています（${k + 1}回目）… ` : '動画を作っています… '); if (!p.lim || b.size <= p.lim) break; vbr *= p.lim / b.size * .93; }
           const mb = (b.size / 1048576).toFixed(1), over = p.lim && b.size > p.lim;
-          X.blob = b; const name = outName(); if (!over) dl(b, name); $('save').textContent = over ? '⬇ このまま保存' : '⬇ もう一度保存';
+          X.blob = b; const name = outName(); if (!over) { dl(b, name); toast(`「${name}」を保存しました`); } $('save').textContent = over ? '⬇ このまま保存' : '⬇ もう一度保存';
           const v = $('result').querySelector('video'); if (v.src) URL.revokeObjectURL(v.src); v.src = URL.createObjectURL(b); $('result').hidden = false;
           info('out-info', over ? `できましたが、${mb}MB で上限を超えました。まだ保存していません。もう少し短く切ってください。` : `できました（${mb}MB・${((performance.now() - t0) / 1000).toFixed(0)} 秒かかりました）。「${name}」をダウンロードしました。`, over ? 'ng' : 'ok');
         } catch (e) { if (e.message !== 'cancel') console.error(e); info('out-info', e.message === 'cancel' ? 'やめました。' : `動画を作れませんでした（${e.message}）`, e.message === 'cancel' ? '' : 'ng'); }
-        finally { $('stop').hidden = true; $('prog').hidden = true; lock.forEach(e => { e.inert = false; }); }
+        finally { $('stop').hidden = true; $('prog').hidden = true; lock.forEach(e => { e.inert = false; }); reveal($('out-info'), $('go')); }
       }
       function dl(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
       function srt() {
@@ -3241,7 +3243,7 @@ ${rows.map(x => JSON.stringify(x)).join(',\n')}
       const st = document.documentElement.style; st.setProperty('--nav', n + 'px'); st.setProperty('--tabtop', top + 'px'); layout.cover = top + (tabs ? ws.querySelector('.tabs').offsetHeight : 0) + 8; st.setProperty('--cover', layout.cover + 'px');
     }
     // 貼りついた所に隠れているか、画面の外なら、見える所まで動かす
-    function reveal(el) { if (!el) return; const r = el.getBoundingClientRect(); if (r.top < layout.cover - 1 || r.bottom > innerHeight) scrollBy({ top: r.top - layout.cover }); }
+    function reveal(el, to = el) { if (!el || !el.offsetHeight) return; const r = el.getBoundingClientRect(); if (r.top < layout.cover - 1 || r.bottom > innerHeight) scrollBy({ top: to.getBoundingClientRect().top - layout.cover }); }
 
 function setTab(t) { document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t)); for (const k of ['cut', 'shape', 'pic', 'text', 'snd', 'out']) $('tab-' + k).hidden = k !== t; if (t === 'text') $('caps').querySelectorAll('textarea').forEach(grow); }
       const UNIT = { split: '%', size: '', y: '%', stroke: '', vSpeed: '倍', vPitch: '', vInto: '', volOrg: '%', volVoice: '%', duck: '%', bgmVol: '%' };
@@ -3278,6 +3280,8 @@ function setTab(t) { document.querySelectorAll('[data-tab]').forEach(b => b.setA
       $('split').onclick = split; $('del').onclick = removeSel; $('cut-before').onclick = () => cutSide(true); $('cut-after').onclick = () => cutSide(false); $('mv-l').onclick = () => moveSeg(-1); $('mv-r').onclick = () => moveSeg(1);
       $('undo').onclick = () => travel(hist, future); $('redo').onclick = () => travel(future, hist);
       $('open').onclick = $('add').onclick = () => $('file').click(); $('file').onchange = e => { openFiles(e.target.files); e.target.value = ''; };
+      $('go-paste').onclick = () => { $('sec-paste').open = true; reveal($('sec-paste')); $('paste').focus({ preventScroll: true }); };
+      $('go-ai').onclick = () => { $('sec-ai').open = true; $('ai-mode').value = 'audio'; aiMode(); reveal($('sec-ai')); };
       $('p-auto').onclick = () => paste(true); $('p-seq').onclick = () => paste(false); $('tap').onclick = startTap;
       $('cap-add').onclick = () => { if (!S.segs.length) return; mark(); const c = { id: uid++, who: '', txt: '', yomi: '' }; place(c, P.T, P.T + 2); S.caps.push(c); sortCaps(); sel = { seg: null, cap: c.id }; changed(true); focusCap(c.id, 0); };
       $('cap-clear').onclick = async () => { if (S.caps.length && await DonnmaAsk.ask('字幕を全部消しますか？', { yes: '消す' })) { mark(); S.caps = []; changed(true); } };
@@ -3307,7 +3311,7 @@ function setTab(t) { document.querySelectorAll('[data-tab]').forEach(b => b.setA
     addEventListener('beforeunload', e => { if (hist.length) e.preventDefault(); });
       new ResizeObserver(drawTL).observe(tl); new ResizeObserver(layout).observe(document.querySelector('.ve .main')); addEventListener('resize', layout);
       $('vv-setting').href = $('vv-app').value + '/setting'; $('vv-origin').textContent = location.origin === 'null' || location.protocol === 'file:' ? 'null' : location.origin; $('vv-all').innerHTML = voiceOpts('ずんだもん（ノーマル）');
-      refresh(); silInfo(); layout(); drawTL();
+      refresh(); drawCaps(); silInfo(); layout(); drawTL();
     })();
   </script>
 </body>
