@@ -91,7 +91,89 @@
         g.save(); g.scale(d, 1); lens(); g.scale(d, 1); g.clip(); g.fillStyle = '#ffffff66'; g.beginPath(); g.moveTo(-40, -90); g.lineTo(-8, -90); g.lineTo(-56, 90); g.lineTo(-88, 90); g.fill(); g.beginPath(); g.moveTo(8, -90); g.lineTo(20, -90); g.lineTo(-28, 90); g.lineTo(-40, 90); g.fill(); g.restore();
       });
     };
+    // ── お正月 ──
+    const fs = (c, w = 6) => { g.fillStyle = c; g.fill(); g.strokeStyle = INK; g.lineWidth = w; g.stroke(); };   // ぬって、線でふちどる
+    const oval = (x, y, a, b, r = 0) => { g.beginPath(); g.ellipse(x, y, a, b, r, 0, TAU); };
+    const poly = (L) => { g.beginPath(); L.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); };
+    const box = (x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
+    const flower = (x, y, r, a, c) => at(x, y, a, r / 50, () => {   // 梅
+      const P = [0, 1, 2, 3, 4].map((i) => [Math.cos(i * TAU / 5 - TAU / 4) * 28, Math.sin(i * TAU / 5 - TAU / 4) * 28]);
+      for (const [e, k] of [[6, INK], [0, c]]) { g.fillStyle = k; for (const [u, v] of P) { circ(u, v, 23 + e); g.fill(); } }
+      g.strokeStyle = p.pollen; g.lineWidth = 4; for (let i = 0; i < 10; i++) { const q = i * TAU / 10 + .3; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(q) * 22, Math.sin(q) * 22); g.stroke(); g.fillStyle = p.pollen; circ(Math.cos(q) * 23, Math.sin(q) * 23, 3.6); g.fill(); } circ(0, 0, 7); g.fill();
+    });
+    const leaf = (x, y, a, s, c) => at(x, y, a, s, () => { g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(40, -40, 100, 0); g.quadraticCurveTo(40, 40, 0, 0); g.closePath(); fs(c, 6 / s); g.beginPath(); g.moveTo(10, 0); g.lineTo(74, 0); g.lineWidth = 4 / s; g.stroke(); });
+    const mochi = (y, a, b) => {
+      const s = () => { g.beginPath(); g.moveTo(600 - a, y); g.bezierCurveTo(600 - a, y - b * 1.35, 600 + a, y - b * 1.35, 600 + a, y); g.bezierCurveTo(600 + a, y + b, 600 - a, y + b, 600 - a, y); g.closePath(); };
+      s(); g.fillStyle = p.mochi2; g.fill(); g.save(); s(); g.clip(); g.fillStyle = p.mochi; oval(600 - a * .04, y - b * .42, a * 1.02, b * .95); g.fill(); g.restore(); s(); g.strokeStyle = INK; g.lineWidth = 6; g.stroke();
+    };
+    const kagami = (smile) => {
+      for (const d of [-1, 1]) at(600 + d * 140, 640, 0, 1, () => { g.scale(d, 1); poly([[0, 0], [46, 0], [46, 34], [66, 34], [66, 76], [88, 76], [88, 128], [40, 128], [40, 84], [20, 84], [20, 42], [0, 42]]); fs('#fff', 5); });   // 紙垂
+      mochi(640, 178, 78); mochi(528, 128, 62);
+      circ(600, 432, 54); fs(p.orange); g.fillStyle = '#ffffff70'; oval(580, 412, 15, 10, -.6); g.fill();
+      at(604, 384, -.2, .62, () => leaf(0, 0, -.35, 1, p.leaf)); at(598, 384, 0, .5, () => leaf(0, 0, Math.PI + .5, 1, p.leaf));
+      if (smile) { g.strokeStyle = INK; g.lineWidth = 7; for (const d of [-1, 1]) { g.beginPath(); g.arc(600 + d * 52, 634, 13, Math.PI * 1.1, Math.PI * 1.9); g.stroke(); } g.beginPath(); g.arc(592, 648, 8, .2, 2.9); g.moveTo(608 + 8 * Math.cos(.2), 648 + 8 * Math.sin(.2)); g.arc(608, 648, 8, .2, 2.9); g.stroke(); g.fillStyle = '#ff9d9d99'; for (const d of [-1, 1]) { oval(600 + d * 90, 656, 17, 11); g.fill(); } }
+    };
+    const shishi = () => {
+      // うしろの布（うずまきの柄）
+      g.beginPath(); g.moveTo(400, 470); g.quadraticCurveTo(330, 640, 372, 800); g.quadraticCurveTo(425, 770, 470, 806); g.quadraticCurveTo(535, 772, 600, 806); g.quadraticCurveTo(665, 772, 730, 806); g.quadraticCurveTo(775, 770, 828, 800); g.quadraticCurveTo(870, 640, 800, 470); g.closePath(); fs(p.cloth);
+      g.strokeStyle = '#ffffffd0'; g.lineWidth = 6; for (const [x, y, d] of [[392, 620, 1], [410, 730, -1], [808, 620, -1], [790, 730, 1]]) { g.beginPath(); for (let i = 0; i < 30; i++) { const a = i * .33 * d, r = 3 + i * .72; g[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * r, y + Math.sin(a) * r); } g.stroke(); }
+      for (const d of [-1, 1]) at(600 + d * 178, 470, d * .35, 1, () => { g.scale(d, 1); g.beginPath(); g.moveTo(-20, 34); g.quadraticCurveTo(10, -80, 74, -72); g.quadraticCurveTo(78, 10, 6, 54); g.closePath(); fs(p.face); g.beginPath(); g.moveTo(8, 22); g.quadraticCurveTo(24, -36, 56, -48); g.quadraticCurveTo(54, 0, 16, 32); g.closePath(); g.fillStyle = p.gold; g.fill(); });
+      const f = () => { g.beginPath(); g.moveTo(424, 470); g.bezierCurveTo(424, 350, 776, 350, 776, 470); g.bezierCurveTo(800, 560, 790, 640, 762, 690); g.quadraticCurveTo(600, 730, 438, 690); g.bezierCurveTo(410, 640, 400, 560, 424, 470); g.closePath(); };
+      f(); fs(p.face, 7); g.save(); f(); g.clip(); g.fillStyle = '#ffffff22'; oval(520, 430, 120, 60, -.3); g.fill(); g.restore();
+      // 口と歯
+      box(462, 632, 276, 88, 34); fs(p.mouth); for (let i = 0; i < 6; i++) { box(478 + i * 41, 640, 39, 32, 7); fs(p.gold, 4); box(478 + i * 41, 680, 39, 32, 7); fs(p.gold, 4); }
+      // 目・まゆ・鼻
+      for (const d of [-1, 1]) { circ(600 + d * 88, 520, 50); fs(p.gold); circ(600 + d * 88, 520, 35); fs('#fff', 4); circ(600 + d * 80, 524, 17); g.fillStyle = '#2a1820'; g.fill(); g.fillStyle = '#fff'; circ(600 + d * 80 - 6, 517, 6); g.fill(); at(600 + d * 92, 452, d * .2, 1, () => { g.beginPath(); g.moveTo(-62, 12); g.quadraticCurveTo(-34, -34, 0, -10); g.quadraticCurveTo(34, -34, 62, 12); g.quadraticCurveTo(0, 26, -62, 12); g.closePath(); fs(p.gold); }); }
+      g.beginPath(); g.moveTo(546, 612); g.quadraticCurveTo(534, 570, 572, 566); g.quadraticCurveTo(600, 536, 628, 566); g.quadraticCurveTo(666, 570, 654, 612); g.quadraticCurveTo(600, 632, 546, 612); g.closePath(); fs(p.gold); for (const d of [-1, 1]) { oval(600 + d * 24, 598, 10, 7); g.fillStyle = INK; g.fill(); }
+      // たてがみ
+      const L = []; for (let i = 0; i <= 8; i++) { const a = Math.PI * (1.08 + .84 * i / 8); L.push([600 + Math.cos(a) * 172, 462 + Math.sin(a) * 92, 38 + (i % 2) * 8]); } for (let i = 0; i < 5; i++) L.push([520 + i * 40, 356 - (i % 2) * 14, 44]);
+      wool(L, 6); circ(600, 414, 20); fs(p.gold);
+    };
+    const kanzashi = () => {
+      g.lineCap = 'round'; for (const [x, n] of [[520, 5], [570, 6], [620, 4]]) { g.strokeStyle = INK; g.lineWidth = 11; g.beginPath(); g.moveTo(x, 640); g.lineTo(x, 660 + n * 34); g.stroke(); g.strokeStyle = p.cord; g.lineWidth = 5; g.stroke(); for (let i = 0; i < n; i++) flower(x, 672 + i * 34, 17, i * .5, i % 2 ? p.b : p.a); }
+      for (const [r, a0, a1] of [[88, 2.7, 5.1], [118, 2.8, 4.9], [146, 2.9, 4.75]]) { for (const [w, c] of [[13, INK], [6, p.cord]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.ellipse(690, 560, r, r * .8, .5, a0 + .6, a1 + .9); g.stroke(); } }
+      leaf(660, 560, -.35, 1.35, p.leaf); leaf(650, 610, .35, 1.2, p.leaf); leaf(500, 560, Math.PI + .5, 1.2, p.leaf);
+      flower(690, 520, 62, .3, p.b); flower(480, 610, 56, .9, p.b); flower(580, 570, 98, 0, p.a);
+    };
+    const daruma = (eyes) => {
+      const s = () => { g.beginPath(); g.moveTo(600, 380); g.bezierCurveTo(740, 380, 800, 500, 800, 620); g.bezierCurveTo(800, 770, 710, 812, 600, 812); g.bezierCurveTo(490, 812, 400, 770, 400, 620); g.bezierCurveTo(400, 500, 460, 380, 600, 380); g.closePath(); };
+      s(); g.fillStyle = p.body2; g.fill(); g.save(); s(); g.clip(); g.fillStyle = p.body; oval(590, 560, 208, 218); g.fill(); g.fillStyle = '#ffffff30'; oval(505, 440, 44, 24, -.7); g.fill();
+      g.strokeStyle = p.gold; g.lineWidth = 11; for (const d of [-1, 1]) { for (const [r, y] of [[44, 742], [76, 742]]) { g.beginPath(); g.arc(600 + d * 128, y, r, d > 0 ? 2.6 : -.9, d > 0 ? 4.1 : .55); g.stroke(); } } for (let i = -1; i <= 1; i++) { g.beginPath(); g.moveTo(600 + i * 30, 734); g.quadraticCurveTo(600 + i * 44, 766, 600 + i * 34, 796); g.stroke(); } g.restore();
+      s(); g.strokeStyle = INK; g.lineWidth = 7; g.stroke();
+      g.beginPath(); g.moveTo(600, 474); g.bezierCurveTo(650, 430, 752, 470, 744, 570); g.bezierCurveTo(738, 670, 664, 694, 600, 694); g.bezierCurveTo(536, 694, 462, 670, 456, 570); g.bezierCurveTo(448, 470, 550, 430, 600, 474); g.closePath(); fs(p.skin);
+      g.fillStyle = '#ff9d9d88'; for (const d of [-1, 1]) { oval(600 + d * 100, 632, 20, 13); g.fill(); }
+      for (const d of [-1, 1]) { circ(600 + d * 62, 570, 38); fs('#fff', 6); if (eyes > (d > 0 ? 1 : 0)) { circ(600 + d * 60, 572, 22); g.fillStyle = '#2a1820'; g.fill(); g.fillStyle = '#fff'; circ(600 + d * 60 - 8, 563, 7); g.fill(); }
+        g.fillStyle = p.hair; g.beginPath(); g.moveTo(600 + d * 14, 520); g.quadraticCurveTo(600 + d * 60, 470, 600 + d * 122, 518); g.quadraticCurveTo(600 + d * 66, 508, 600 + d * 14, 520); g.fill(); g.strokeStyle = p.hair; g.lineWidth = 7; g.stroke();
+        g.beginPath(); g.moveTo(600 + d * 12, 640); g.quadraticCurveTo(600 + d * 58, 632, 600 + d * 92, 662); g.quadraticCurveTo(600 + d * 50, 662, 600 + d * 12, 640); g.fill(); g.stroke(); }
+      g.strokeStyle = INK; g.lineWidth = 6; g.beginPath(); g.arc(600, 604, 12, .3, 2.8); g.stroke(); g.beginPath(); g.arc(600, 652, 15, .3, 2.8); g.stroke();
+    };
+    const kado = () => at(600, 780, 0, 1.2, () => {
+      for (let i = 0; i < 9; i++) { g.save(); g.translate(0, -95); g.rotate(-2.75 + i * .29 + Math.PI / 2); g.fillStyle = i % 2 ? p.pine : p.pine2; oval(0, -62, 15, 62); g.fill(); g.restore(); }
+      for (const [q, h] of [[-38, 250], [38, 215], [0, 310]]) { poly([[q - 25, -80], [q - 25, -h + 42], [q + 25, -h], [q + 25, -80]]); fs(p.bamboo, 5); oval(q, -h + 22, 12, 28, .85); fs(p.cut, 5); g.beginPath(); g.moveTo(q - 25, -h + 105); g.lineTo(q + 25, -h + 105); g.stroke(); }
+      box(-68, -100, 136, 100, 12); fs(p.tub, 5); g.fillStyle = p.band; g.fillRect(-68, -66, 136, 24); g.strokeRect(-68, -66, 136, 24); flower(-44, -110, 29, .3, p.a); flower(46, -114, 29, .8, p.b); flower(2, -100, 25, 0, p.a);
+    });
+    const fan = (sun) => {
+      const X = 600, Y = 800, A = Math.PI * 1.11, D = Math.PI * .78, n = 14, pt = (r, i) => [X + Math.cos(A + D * i / n) * r, Y + Math.sin(A + D * i / n) * r];
+      for (let i = 0; i <= n; i++) { const [x, y] = pt(214, i); for (const [w, c] of [[17, INK], [9, p.bone]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(X, Y); g.lineTo(x, y); g.stroke(); } }
+      const s = () => { g.beginPath(); for (let i = 0; i <= n; i++) g[i ? 'lineTo' : 'moveTo'](...pt(i % 2 ? 424 : 410, i)); for (let i = n; i >= 0; i--) g.lineTo(...pt(i % 2 ? 196 : 188, i)); g.closePath(); };
+      s(); g.fillStyle = p.paper; g.fill(); g.save(); s(); g.clip(); if (sun) { circ(600, 494, 80); g.fillStyle = p.sun; g.fill(); }
+      g.strokeStyle = p.edge; g.lineWidth = 44; g.beginPath(); for (let i = 0; i <= n; i++) g[i ? 'lineTo' : 'moveTo'](...pt(i % 2 ? 424 : 410, i)); g.stroke(); g.fillStyle = '#5b2a3c1c'; for (let i = 1; i < n; i += 2) { poly([pt(170, i), pt(440, i), pt(440, i + 1), pt(170, i + 1)]); g.fill(); } g.restore();
+      s(); g.strokeStyle = INK; g.lineWidth = 7; g.stroke(); circ(X, Y, 15); fs(p.edge);
+    };
+    const ema = (deco) => {
+      for (const [w, c] of [[18, INK], [10, p.cord]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(586, 456); g.bezierCurveTo(520, 330, 680, 330, 614, 456); g.stroke(); }
+      poly([[392, 512], [600, 432], [808, 512], [808, 780], [392, 780]]); fs(p.wood, 7); g.save(); g.clip(); g.strokeStyle = p.wood2; g.lineWidth = 5; for (const [y, d] of [[556, 12], [610, -10], [668, 14], [724, -8]]) { g.beginPath(); g.moveTo(380, y); g.bezierCurveTo(500, y + d, 680, y - d, 820, y + d / 2); g.stroke(); } g.restore();
+      poly([[368, 528], [600, 438], [832, 528], [832, 496], [600, 404], [368, 496]]); fs(p.edge, 7); circ(600, 466, 13); fs('#fff', 5);
+      if (deco) { flower(752, 720, 48, .2, p.a); flower(694, 750, 31, .8, p.b); leaf(716, 690, -2.5, .62, p.leaf); }
+    };
+    const pochi = () => at(600, 600, .07, 1, () => {
+      box(-140, -210, 280, 420, 16); fs(p.paper, 7); g.save(); box(-140, -210, 280, 420, 16); g.clip(); g.fillStyle = p.sun; circ(140, 210, 128); g.fill(); g.fillStyle = '#ffffff40'; circ(140, 210, 90); g.fill(); g.fillStyle = '#5b2a3c1c'; g.fillRect(-150, -150, 300, 12); g.restore();
+      box(-140, -210, 280, 66, 16); fs(p.edge, 7);
+      for (const d of [-1, 1]) for (const [w, c] of [[17, INK], [9, d < 0 ? p.cord : p.cord2]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(0, -20); g.bezierCurveTo(d * 60, -104, d * 128, -40, 0, -20); g.moveTo(0, -20); g.quadraticCurveTo(d * 46, 12, d * 84, 48); g.stroke(); }
+      for (const [w, c] of [[17, INK], [9, p.cord]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(-134, -20); g.lineTo(134, -20); g.stroke(); } flower(0, -20, 40, 0, p.a);
+    });
     return {
+      kagami: () => kagami(false), 'kagami-smile': () => kagami(true), shishi, kanzashi, 'daruma-0': () => daruma(0), 'daruma-1': () => daruma(1), 'daruma-2': () => daruma(2), kado, 'fan-sun': () => fan(true), fan: () => fan(false), ema: () => ema(false), 'ema-ume': () => ema(true), pochi,
       'sheep-hat-horns': () => { curls(); cap(); }, 'sheep-horns': curls, 'sheep-hat': cap, 'sheep-friend': friend,
       'oni-horns': () => { at(462, 436, -.42, 1, () => { g.scale(-1, 1); horn(); }); at(738, 436, .42, 1, horn); }, 'oni-horn': () => at(600, 600, 0, 1, horn),
       'oni-mask': () => mask(false), 'oni-mask-cord': () => mask(true), 'party-hat': party, sunglasses: () => glasses(false), 'sunglasses-heart': () => glasses(true),
@@ -119,6 +201,22 @@
   }
   add('party-hat-blue', 'party-hat', PARTY, {}); add('party-hat-pink', 'party-hat', PARTY, { base: '#ff9dbd', dot: '#e8487c' }); add('party-hat-yellow', 'party-hat', PARTY, { base: '#ffd23f', dot: '#3fae8f', pom: '#ff7f9f' });
   add('sunglasses-black', 'sunglasses', GLASS, {}); add('sunglasses-pink', 'sunglasses', GLASS, GP); add('sunglasses-heart-black', 'sunglasses-heart', GLASS, {}); add('sunglasses-heart-pink', 'sunglasses-heart', GLASS, GP);
+
+  // お正月（[色の表, つられる色, 選べる色]）
+  const INK = '#6b3a44', FL = { a: '#ff6f8b', b: '#ffffff', pollen: '#ffc83d' };
+  const NEW = {
+    'kagami kagami-smile': [{ mochi: '#fffdf8', mochi2: '#f0e0d8', orange: '#ff9a2e', leaf: '#4fa35e', ink: INK }, { mochi2: 'mochi' }, { mochi: 'もち', orange: 'みかん', leaf: '葉', ink: '線' }],
+    shishi: [{ face: '#e0362f', gold: '#ffc83d', wool: '#fffdf8', wool2: '#f0e0d8', cloth: '#2f8a5b', mouth: '#5c1a24', ink: INK }, { wool2: 'wool', mouth: 'face' }, { face: '顔', gold: '金の所', wool: 'たてがみ', cloth: '布', ink: '線' }],
+    kanzashi: [{ ...FL, a: '#e8344a', leaf: '#4fa35e', cord: '#ffc83d', ink: INK }, {}, { a: '花1', b: '花2', leaf: '葉', cord: 'ひも', ink: '線' }],
+    'daruma-0 daruma-1 daruma-2': [{ body: '#e0362f', body2: '#b82128', gold: '#ffc83d', skin: '#fff0e2', hair: '#3a2229', ink: INK }, { body2: 'body' }, { body: '体', gold: 'もよう', skin: '顔', hair: 'まゆ・ひげ', ink: '線' }],
+    kado: [{ ...FL, bamboo: '#7cc06a', cut: '#f3f1c4', pine: '#2f7d55', pine2: '#3f9a69', tub: '#d9a45b', band: '#d7263d', ink: INK }, { cut: 'bamboo', pine2: 'pine' }, { bamboo: '竹', pine: '松', tub: 'おけ', band: '帯', a: '花1', b: '花2', ink: '線' }],
+    'fan-sun': [{ paper: '#fffaf0', sun: '#e8344a', edge: '#ffc83d', bone: '#d9a45b', ink: INK }, {}, { paper: '紙', sun: '丸', edge: 'ふち', bone: '骨', ink: '線' }],
+    fan: [{ paper: '#e8344a', edge: '#ffc83d', bone: '#d9a45b', ink: INK }, {}, { paper: '紙', edge: 'ふち', bone: '骨', ink: '線' }],
+    ema: [{ wood: '#f0cf9a', wood2: '#e0b578', edge: '#c98a4b', cord: '#e8344a', ink: INK }, { wood2: 'wood' }, { wood: '板', edge: '屋根', cord: 'ひも', ink: '線' }],
+    'ema-ume': [{ ...FL, wood: '#f0cf9a', wood2: '#e0b578', edge: '#c98a4b', cord: '#e8344a', leaf: '#4fa35e', ink: INK }, { wood2: 'wood' }, { wood: '板', edge: '屋根', cord: 'ひも', a: '花1', b: '花2', ink: '線' }],
+    pochi: [{ ...FL, a: '#ff8fa8', paper: '#fffaf0', sun: '#ffb3c3', edge: '#e8344a', cord: '#e8344a', cord2: '#ffc83d', ink: INK }, {}, { paper: '袋', edge: 'ふた', sun: '丸', cord: '水引1', cord2: '水引2', a: '花', ink: '線' }],
+  };
+  for (const k in NEW) for (const f of k.split(' ')) add(f, f, { pal: NEW[k][0], dep: NEW[k][1] }, {}, NEW[k][2], f.startsWith('daruma') ? 'daruma-0' : undefined);
 
   const Z = 2, SIZE = 1200 * Z, boxes = {};
   const paint = (shape, p) => {
@@ -188,6 +286,36 @@
         fall(34, u, 1, (i, x, y) => put(x, y, 1, TAU * (u * int(i + 11, 1, 3) + rnd(i)), () => { g.scale(1, .6 + .4 * sn(u, int(i + 13, 2, 5), rnd(i + 8))); plum(17 + rnd(i + 7) * 12, i % 2 ? p.a : p.b); }));
       },
     };
+    const fujisan = (x, y, s, a, b, snow) => {
+      g.save(); g.translate(x, y); g.scale(s, s); const q = g.createLinearGradient(0, -400, 0, 0); q.addColorStop(0, a); q.addColorStop(1, b);
+      const m = () => { g.beginPath(); g.moveTo(-760, 0); g.quadraticCurveTo(-260, -110, -92, -400); g.quadraticCurveTo(-50, -412, 0, -404); g.quadraticCurveTo(50, -414, 92, -400); g.quadraticCurveTo(260, -110, 760, 0); g.closePath(); };
+      m(); g.fillStyle = q; g.fill(); g.save(); m(); g.clip(); g.fillStyle = snow; g.beginPath(); g.moveTo(-200, -430); [[-215, -292], [-140, -262], [-112, -206], [-66, -256], [-22, -178], [30, -250], [74, -190], [122, -262], [150, -250], [220, -300], [220, -430]].forEach((v) => g.lineTo(...v)); g.fill(); g.restore(); g.restore();
+    };
+    const lined = (r, c) => { g.fillStyle = c; for (let i = 0; i < 5; i++) { const q = i * TAU / 5 - TAU / 4; circ(Math.cos(q) * r * .56, Math.sin(q) * r * .56, r * .46); g.fill(); } g.strokeStyle = g.fillStyle = p.pollen; g.lineWidth = r * .06; for (let i = 0; i < 8; i++) { const q = i * TAU / 8; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(q) * r * .4, Math.sin(q) * r * .4); g.stroke(); circ(Math.cos(q) * r * .42, Math.sin(q) * r * .42, r * .07); g.fill(); } };
+    Object.assign(D, {
+      fuji(u) {
+        sky(p.sky1, p.sky2, p.sky3); const x = W * .5, y = H * (V ? .72 : .84), s = V ? 1.15 : 1.5, sx = x + (V ? 250 : 470), sy = y - (V ? 520 : 520);
+        rays(sx, sy, 24, u, .2); const q = g.createRadialGradient(sx, sy, 50, sx, sy, 420); q.addColorStop(0, '#fff6c8'); q.addColorStop(1, '#ffe9a000'); g.fillStyle = q; g.fillRect(0, 0, W, H); g.fillStyle = p.sun; circ(sx, sy, 104); g.fill();
+        for (let i = 0; i < 3; i++) cloud(fr(i / 3 + .1 + u) * (W + 800) - 400, H * (.1 + .09 * i), 1.1, '#ffffff8c');
+        fujisan(x, y, s, p.mt, p.mt2, p.snow); for (let i = 0; i < 5; i++) cloud(fr(i / 5 + u) * (W + 900) - 450, y - 70 + i % 2 * 60, 1.7, '#ffffffb0');
+        hill(y + 10, 22, .6, p.land); hill(y + (V ? 180 : 90), 18, 2.1, p.land2);
+        fall(16, u, 1, (i, a, b) => put(a, b, 1, TAU * (u * int(i + 11, 1, 3) + rnd(i)), () => { g.scale(1, .6 + .4 * sn(u, int(i + 13, 2, 5), rnd(i + 8))); plum(15 + rnd(i + 7) * 10, i % 2 ? p.a : p.b); }));
+      },
+      kinpaku(u) {
+        glow(W / 2, H * .45, p.sky1, p.sky2, p.sky3); g.strokeStyle = p.gold + '2e'; g.lineWidth = 4; const r = 110; for (let y = -1; y < H / r + 1; y++) for (let x = -1; x < W / r + 1; x++) if ((x + y) % 2 == 0) { circ(x * r, y * r, r); g.stroke(); }   // 七宝の柄
+        fall(110, u, 1, (i, x, y) => put(x, y, .5 + rnd(i + 3) * 1.1, TAU * (u * int(i + 11, 1, 3) * (i % 2 ? 1 : -1) + rnd(i)), () => { const k = sn(u, int(i + 13, 3, 7), rnd(i + 8)); g.scale(1, .25 + .75 * Math.abs(k)); g.globalAlpha = .55 + .45 * Math.abs(k); g.fillStyle = k > .55 ? p.gold2 : p.gold; poly5(i); g.globalAlpha = 1; }));
+      },
+      ume(u) {
+        sky(p.sky1, p.sky2); for (let i = 0; i < 12; i++) { g.fillStyle = `rgba(255,255,255,${.22 + .14 * sn(u, 1, rnd(i))})`; circ(rnd(i + 30) * W, rnd(i + 60) * H, 50 + rnd(i) * 110); g.fill(); }
+        const branch = (ox, oy, dx, dy, k) => put(ox, oy, k, sn(u, 2, ox) * .012, () => {
+          g.scale(dx, dy); g.strokeStyle = p.wood; g.lineCap = 'round'; for (const [w, ...b] of [[26, -40, -30, 160, 60, 300, 40, 520, 150], [13, 210, 48, 280, -10, 340, -20, 420, -6], [12, 330, 68, 380, 140, 400, 200, 390, 270], [9, 440, 106, 520, 90, 560, 60, 620, 64]]) { g.lineWidth = w; g.beginPath(); g.moveTo(b[0], b[1]); g.bezierCurveTo(...b.slice(2)); g.stroke(); }
+          [[90, 26, 40], [196, 74, 48], [270, 0, 36], [350, -22, 44], [430, -4, 30], [334, 92, 50], [402, 176, 40], [388, 268, 34], [470, 124, 46], [548, 78, 36], [622, 62, 28], [520, 160, 30]].forEach(([x, y, r], i) => put(x, y, 1, sn(u, 2, i * .13) * .08 + i, () => lined(r, i % 3 ? p.a : p.b)));
+        });
+        branch(0, H * .05, 1, 1, V ? 1.05 : 1.25); branch(W, H * .97, -1, -1, V ? 1 : 1.1);
+        fall(26, u, 1, (i, x, y) => put(x + (y / H - .5) * 120, y, .7 + rnd(i + 3) * .6, TAU * (u * int(i + 11, 1, 3) * (i % 2 ? 1 : -1) + rnd(i)), () => { g.scale(1, .55 + .45 * sn(u, int(i + 13, 2, 4), rnd(i + 8))); g.fillStyle = i % 3 ? p.a : p.b; circ(0, 0, 13); g.fill(); }));
+      },
+    });
+    const poly5 = (i) => { g.beginPath(); for (let k = 0; k < 5; k++) { const a = k * TAU / 5 + rnd(i * 7 + k) * .9, r = 9 + rnd(i * 3 + k) * 12; g[k ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); g.fill(); };   // 金箔のかけら
     return (n, u) => { g.setTransform(K, 0, 0, K, 0, 0); g.globalAlpha = 1; g.lineCap = 'butt'; D[n](u); };
   };
   const B = {
@@ -198,6 +326,9 @@
     party: [{ sky1: '#fffbe0', sky2: '#ffe08a', sky3: '#ff9a7a', a: '#ff5d73', a2: '#ff9fb6', b: '#ffd75e', c: '#6fb1ff', c2: '#7fd1c7' }, { a2: 'a', c2: 'c' }, { sky1: '光', sky2: 'まわり', sky3: '外がわ', a: '紙ふぶき1', b: '紙ふぶき2', c: '紙ふぶき3' }],
     setsubun: [{ sky1: '#fff4dc', sky2: '#ffe4b8', a: '#f0cd83', a2: '#c4953f', b: '#3f9a5f', b2: '#28663d' }, { a2: 'a', b2: 'b' }, { sky1: '背景', sky2: '市松', a: '豆', b: '柊' }],
     newyear: [{ sky1: '#fffbe0', sky2: '#ffe08a', sky3: '#f26a4f', sun: '#e8344a', sea: '#2f6fb0', sea2: '#7fb8dc', a: '#ff8fa8', b: '#ffffff' }, { sea2: 'sea' }, { sun: '太陽', sky1: '光', sky2: 'まわり', sky3: '外がわ', sea: '波', a: '花1', b: '花2' }],
+    fuji: [{ sky1: '#7fb2e5', sky2: '#ffd9b8', sky3: '#ffe9a8', sun: '#ff6a48', mt: '#5b74b8', mt2: '#8d8fc9', snow: '#ffffff', land: '#a9cf9a', land2: '#86b97c', a: '#ff8fa8', b: '#ffffff' }, { mt2: 'mt', land2: 'land' }, { sky1: '空の上', sky2: 'まんなか', sky3: '空の下', sun: '太陽', mt: '山', snow: '雪', land: '野原', a: '花1', b: '花2' }],
+    kinpaku: [{ sky1: '#e2404a', sky2: '#c4202f', sky3: '#7d0f20', gold: '#ffc83d', gold2: '#fff0a8' }, { sky2: 'sky1', gold2: 'gold' }, { sky1: 'まんなか', sky3: '外がわ', gold: '金' }],
+    ume: [{ sky1: '#fff6e8', sky2: '#ffe0e6', wood: '#7a5148', a: '#ff7f9d', b: '#ffffff', pollen: '#ffc83d' }, {}, { sky1: '背景の上', sky2: '背景の下', a: '花1', b: '花2', wood: '枝' }],
   };
   for (const k in B) S['back-' + k] = { kind: 'back', shape: k, pal: B[k][0], dep: B[k][1], pick: B[k][2] };
 
