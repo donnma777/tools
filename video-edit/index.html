@@ -1233,7 +1233,7 @@
     textarea:focus { outline: none; border-color: var(--accent); }
     #paste { min-height: 130px; resize: vertical; line-height: 1.6; }
 
-    .stage { position: relative; background: #120810; display: grid; place-items: center; height: calc(100vh - 400px); min-height: 240px; }
+    .stage { position: relative; background: #120810; display: grid; place-items: center; height: calc(100vh - 428px); min-height: 240px; }
     .stage canvas { position: absolute; inset: 0; margin: auto; max-width: 100%; max-height: 100%; touch-action: none; }
     .stage.over { box-shadow: inset 0 0 0 3px var(--accent); }
     .drop { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 10px; text-align: center; padding: 20px; color: var(--muted); font-size: 13px; }
@@ -1283,6 +1283,10 @@
     #result video { width: 100%; max-height: 320px; background: #000; border-radius: 10px; margin-top: 8px; }
     #tapbar { position: absolute; left: 12px; right: 12px; top: 12px; background: rgba(26, 10, 20, 0.92); border: 1px solid var(--accent); border-radius: 10px; padding: 8px 12px; font-size: 13px; z-index: 2; }
 
+    .srcinfo { display: flex; gap: 10px; padding: 4px 12px; font-size: 11.5px; color: var(--muted); border-bottom: 1px solid var(--border); white-space: nowrap; }
+    .srcinfo b { color: var(--label); min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+    .srcinfo span { flex: none; font-variant-numeric: tabular-nums; }
+    #dark { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: max-content; max-width: calc(100% - 24px); padding: 8px 14px; border-radius: 10px; background: rgba(46, 18, 36, 0.92); border: 1px solid var(--border-strong); font-size: 12.5px; text-align: center; pointer-events: none; }
     .keys { display: flex; flex-wrap: wrap; gap: 2px 14px; padding: 5px 12px 6px; border-top: 1px solid var(--border); font-size: 11px; color: var(--muted); }
     .keys span { white-space: nowrap; }
     .keys kbd { font: inherit; font-weight: 700; color: var(--label); background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: 5px; padding: 0 5px; }
@@ -1294,7 +1298,7 @@
 
     /* 動画を開くまでは、入口だけを見せる */
     .workspace.ve.empty { grid-template-columns: minmax(0, 1fr); grid-template-areas: "main"; max-width: 1100px; }
-    .ve.empty .settings, .ve.empty .bar, .ve.empty #tl, .ve.empty .keys { display: none; }
+    .ve.empty .settings, .ve.empty .bar, .ve.empty #tl, .ve.empty .keys, .ve.empty .srcinfo { display: none; }
     .ve.empty .stage { height: 52vh; min-height: 280px; max-height: 480px; }
 
     /* 上に貼りつく高さ（--nav・--tabtop・--cover）は layout() が測って入れる */
@@ -1811,9 +1815,11 @@
 
     <div class="main">
       <div id="resume" hidden><p id="resume-t"></p><button class="btn btn-sm btn-primary" type="button" id="resume-go">続きから</button> <button class="btn btn-sm" type="button" id="resume-del">前回の分を消す</button></div>
+      <div class="srcinfo" id="srcinfo"><b></b><span></span></div>
       <div class="stage" id="stage">
         <canvas id="cv" width="1280" height="720" hidden></canvas>
         <div id="tapbar" hidden></div>
+        <div id="dark" hidden>読み込めています。この動画は、始まりが黒い画面です</div>
         <div class="drop" id="drop"><b>ここに動画を落としてください</b><span>MP4・MOV・WebM・MKV（OBS の録画もそのまま）</span><button class="btn btn-primary" type="button" id="open">動画を選ぶ</button><button class="btn btn-sm" type="button" id="open-pic">画像・PSD から始める</button><span class="hint">開くと、切る・形・字幕・音・保存の道具が出ます</span><span id="load-info"></span></div>
       </div>
       <div class="bar">
@@ -2023,7 +2029,7 @@ if (!MB || !window.VideoDecoder) { DonnmaAsk.notice('このブラウザでは動
         const st = await v.computePacketStats(200);
         const s = {
           id: id || uid++, name: file.name, size: file.size, input, off, dur, w: await v.getDisplayWidth(), h: await v.getDisplayHeight(), fps: st.averagePacketRate || 30,
-          vs: new MB.VideoSampleSink(v), ts: new MB.VideoSampleSink(v), pk: new MB.EncodedPacketSink(v), as: a ? new MB.AudioBufferSink(a) : null, sr: a ? await a.getSampleRate() : 0, env: a ? new Float32Array(Math.ceil(dur * 100) + 2).fill(-90) : null, envN: 0,
+          v0: await v.getFirstTimestamp() + 1e-4, vs: new MB.VideoSampleSink(v), ts: new MB.VideoSampleSink(v), pk: new MB.EncodedPacketSink(v), as: a ? new MB.AudioBufferSink(a) : null, sr: a ? await a.getSampleRate() : 0, env: a ? new Float32Array(Math.ceil(dur * 100) + 2).fill(-90) : null, envN: 0,
         };
         srcs.set(s.id, s);
         if (a) s.ready = analyze(s).catch(e => { console.error(e); s.envN = s.env.length; }); else s.ready = Promise.resolve();
@@ -2291,7 +2297,7 @@ if (!MB || !window.VideoDecoder) { DonnmaAsk.notice('このブラウザでは動
         if (P.playing || !S.segs.length || X.busy) return;
         if (P.T > total() - .05) P.T = 0;
         const tok = ++P.tok, live = () => tok === P.tok, A = audio();
-        P.playing = true; P.want = null; $('play').textContent = '⏸ 止める';
+        P.playing = true; P.want = null; $('dark').hidden = true; $('play').textContent = '⏸ 止める';
         await A.resume(); await loadFonts();
         const T0 = P.T, CH = 3;
         let parts = await prepMix(T0, Math.min(T0 + CH, total()));
@@ -2347,19 +2353,34 @@ if (!MB || !window.VideoDecoder) { DonnmaAsk.notice('このブラウザでは動
         if (was && !keep) { play(); return; }
         P.want = P.T; pump();
       }
+      // 元の時間 t の絵を取り出す時刻。映像が音より遅れて始まる動画は、始まるまで最初の絵を出す（黒くしない）
+      const vt = (s, t) => Math.max(s.v0 || 0, t + s.off + 1e-4);
+      // 0:00 が本当に黒い動画は、読めていることを伝える
+      const dk = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+      function darkNote(sm) {
+        let on = false;
+        if (sm && !P.playing && P.T < .05 && !srcs.get(at(0).seg.src).still) { dk.canvas.width = 32; dk.canvas.height = 18; sm.draw(dk, 0, 0, 32, 18); on = true; const d = dk.getImageData(0, 0, 32, 18).data; for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] > 90) { on = false; break; } }
+        $('dark').hidden = !on;
+      }
       async function pump() {
         if (P.seeking) return; P.seeking = true;
         try {
           while (P.want != null && S.segs.length) {
             const T = Math.min(P.want, total() - .001); P.want = null;
             const tok = P.tok, x = at(T), s = srcs.get(x.seg.src);
-            const sm = await s.vs.getSample(x.seg.a + T - x.T0 + s.off + 1e-4);
+            const sm = await s.vs.getSample(vt(s, x.seg.a + T - x.T0));
             if (tok !== P.tok) { if (sm) sm.close(); continue; }
-            if (sm) setCur(sm); await loadFonts(); redraw();
+            if (sm) setCur(sm); await loadFonts(); redraw(); darkNote(sm);
           }
         } catch (e) { console.error(e); } finally { P.seeking = false; }
       }
-      const showTime = () => { $('time').textContent = `${fmt(P.T)} / ${fmt(total())}`; };
+      // 今の位置の、元の動画の名前・大きさ → 作る大きさ
+      function srcInfo() {
+        if (!S.segs.length) return; const s = srcs.get(at(P.T).seg.src), [W, H] = outSize(plan().short), n = new Set(S.segs.map(g => g.src)).size, el = $('srcinfo');
+        const a = s.name, b = `${s.w}×${s.h}${s.still ? '' : `・${Math.round(s.fps)} コマ`}${n > 1 ? `（${n} 本のうち）` : ''} → 保存 ${W}×${H}`;
+        if (el.firstChild.textContent !== a) { el.firstChild.textContent = a; el.title = a; } if (el.lastChild.textContent !== b) el.lastChild.textContent = b;
+      }
+      const showTime = () => { srcInfo(); $('time').textContent = `${fmt(P.T)} / ${fmt(total())}`; };
 
       // ══ タイムライン ══
       const tl = $('tl'), tg = tl.getContext('2d'), TLV = { z: 1, x: 0 }, Y = { clip: 22, cap: 88 }, HC = 60, HK = 34, YP = 126, HP = 26;
@@ -2373,7 +2394,7 @@ if (!MB || !window.VideoDecoder) { DonnmaAsk.notice('このブラウザでは動
         if (v === undefined) thWant.push({ s, st, n, k }); return TH.get(thKey(s, st * 2, Math.floor(n / 2))) || null;
       }
       async function thMake({ s, st, n }) {
-        let t = Math.min(s.dur - .01, (n + .5) * st) + s.off; const key = await s.pk.getKeyPacket(t);
+        let t = vt(s, Math.min(s.dur - .01, (n + .5) * st)); const key = await s.pk.getKeyPacket(t);
         if (key && t - key.timestamp <= st / 2) t = key.timestamp;      // 近くにキーフレームがあれば、そこが速い
         const sm = await s.ts.getSample(t + 1e-4); if (!sm) return false;
         const c = document.createElement('canvas'); c.height = 96; c.width = Math.max(1, Math.round(96 * sm.displayWidth / sm.displayHeight)); sm.draw(c.getContext('2d'), 0, 0, c.width, c.height); sm.close(); return c;
@@ -2654,7 +2675,9 @@ for (const c of timed) { const { who, txt } = speaker(c.txt); S.caps.push({ id: 
         return `<option value="">声なし</option>` + names.map(n => `<option${n === cur ? ' selected' : ''}>${esc(n)}</option>`).join('');
       };
       const NOCAP = $('cap-info').textContent;
+      let hadCaps = false;
       function drawCaps() {
+        if (S.caps.length && !hadCaps && !$('paste').value.trim()) $('sec-paste').open = false; hadCaps = S.caps.length > 0;
         $('cap-n').textContent = S.caps.length;
         const ci = $('cap-info'); if (!S.caps.length) info('cap-info', NOCAP); else if (ci.textContent === NOCAP) ci.textContent = '';
         $('caps').innerHTML = S.caps.map(c => {
@@ -2829,7 +2852,7 @@ for (const c of timed) { const { who, txt } = speaker(c.txt); S.caps.push({ id: 
           await out.start(); const t0 = performance.now(), N = Math.max(1, Math.round(p.D * p.fps)); let i = 0;
           for (const x of model().tl) {
             const s = srcs.get(x.seg.src), ts = []; const i0 = i;
-            while (i < N && (i / p.fps < x.T1 - 1e-6 || x.i === S.segs.length - 1)) { ts.push(Math.min(x.seg.a + i / p.fps - x.T0, x.seg.b - .001) + s.off + 1e-4); i++; }
+            while (i < N && (i / p.fps < x.T1 - 1e-6 || x.i === S.segs.length - 1)) { ts.push(vt(s, Math.min(x.seg.a + i / p.fps - x.T0, x.seg.b - .001))); i++; }
             let j = i0;
             for await (const sm of s.vs.samplesAtTimestamps(ts)) {
               if (X.cancel) { if (sm) sm.close(); throw new Error('cancel'); }
@@ -3232,7 +3255,7 @@ function setTab(t) { document.querySelectorAll('[data-tab]').forEach(b => b.setA
         $('mb-row').hidden = S.goal !== 'mb'; $('undo').disabled = !hist.length; $('redo').disabled = !future.length;
         const cr = credits(); $('credit').disabled = !cr; $('credit-t').textContent = cr ? `動画の説明などに書いてください：${cr.replace(/\n/g, '、')}` : ''; $('srt').disabled = !S.caps.length;
       const B = S.bgm && srcs.get(S.bgm); $('bgm-opt').hidden = $('bgm-del').hidden = !B; $('bgm-name').textContent = B ? `♪ ${B.name}（${fmt(B.dur).slice(0, -2)}）` : '';
-        showPlan(); voiceInfo();
+        showPlan(); srcInfo(); voiceInfo();
       }
       function changed(list) {
         M = null; const was = P.playing; stop(); P.T = clamp(P.T, 0, total());
