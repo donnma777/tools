@@ -29,6 +29,7 @@
 | 配信スケジュールメーカー | [schedule/](schedule/README.md) | 1週間・1か月・週の時間割・1日の進行表から、スケジュール画像を作る（PNG）。OBS のブラウザソースに入れると今日の予定や今の枠を目立たせる（設定は URL） |
 | 配信パネルメーカー | [panel/](panel/README.md) | 表・チェックリスト・カウンター・タイマー・テロップ・メモ・効果音つきの演出を作って OBS に出す。OBS のドックやホットキー（Lua スクリプト）で書き換えると、そのまま画面に出る |
 | YouTube チャプターメーカー | [chapter/](chapter/README.md) | タイムスタンプを貼って、概要欄のチャプターに整える。YouTube の条件を確かめて直す・動画を見ながら区切る・時刻をずらす |
+| 配信専用素材集 | [materials/](materials/README.md) | VTube Studio・OBS 用の透明 PNG（ひつじ・鬼の角・鬼のお面・パーティー帽・サングラス）。1枚ずつと ZIP |
 | トーナメント表メーカー | [tournament/](tournament/README.md) | 大会のトーナメント表・試合テロップ・選曲をOBSや画像で使う |
 | スコアアタック集計 | [ranking/](ranking/README.md) | 予選の点数・タイムから順位を出す（合計・曲ごとの順位の合計・理論値比、本戦ライン）。OBS では点数を入れるたびに変わる順位表 |
 | ルーレット | [roulette/](roulette/README.md) | OBSのドックやChromeから回せるルーレット |

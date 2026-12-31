@@ -1399,11 +1399,11 @@
     <section class="updates-box" id="updates" aria-labelledby="updates-title">
       <div class="updates-head"><h2 id="updates-title">最近の更新</h2><a class="updates-more" href="updates/">すべての更新 →</a></div>
       <ul class="updates-list">
+        <li><a href="materials/"><time datetime="2027-01-01">1/1</time><span class="updates-kind is-new">公開</span><span><b>配信専用素材集</b><span class="updates-text">VTube Studio や OBS で使える、ひつじ・鬼・サングラスなどの透明PNG</span></span></a></li>
         <li><a href="video-edit/"><time datetime="2026-12-31">12/31</time><span class="updates-kind is-new">公開</span><span><b>かんたん動画編集</b><span class="updates-text">配信の切り抜きを、縦動画・字幕・ずんだもんの読み上げつきで作成</span></span></a></li>
         <li><a href="panel/"><time datetime="2026-12-30">12/30</time><span class="updates-kind">追加</span><span><b>配信パネルメーカー</b><span class="updates-text">「正解！」「CLEAR!!」など、効果音つきの派手な演出12種類を追加</span></span></a></li>
         <li><a href="chat-css-generator/"><time datetime="2026-12-30">12/30</time><span class="updates-kind">追加</span><span><b>チャットCSSジェネレーター</b><span class="updates-text">おそろいのデザインに「AURORA」を追加（登録者数・時計にも）</span></span></a></li>
         <li><a href="overlay/"><time datetime="2026-12-30">12/30</time><span class="updates-kind">追加</span><span><b>配信オーバーレイテーマ</b><span class="updates-text">新テーマ「AURORA」を公開、ほか4テーマに動く柄の背景を追加</span></span></a></li>
-        <li><a href="htaccess/"><time datetime="2026-12-21">12/21</time><span class="updates-kind is-new">公開</span><span><b>.htaccess メーカー</b><span class="updates-text">https の統一・転送・キャッシュの設定を、チェックだけで作成</span></span></a></li>
       </ul>
     </section>
 
@@ -1561,6 +1561,28 @@
         <div class="tool-desc">概要欄に入れるチャプター（目次）を作れます。メモのタイムスタンプを貼るだけで整えて、0:00 から始まる・10秒以上などの YouTube の条件を確かめて直せます。動画を見ながらボタンで区切ることもできます。</div>
         <div class="card-actions">
           <span class="btn btn-primary">ツールを開く →</span>
+        </div>
+      </a>
+
+      <!-- materials -->
+      <a class="tool-card" href="materials/">
+        <div class="tool-head">
+          <div class="tool-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3l7.5 16h-15z" />
+              <path d="M7.5 12.6l6.4-5.5M5.6 16.8l11-6" />
+              <path d="M3 21h18" />
+            </svg>
+          </div>
+          <div>
+            <div class="tool-tag">VTube Studio・OBS 用の PNG</div>
+            <div class="tool-name">配信専用素材集</div>
+          </div>
+          <span class="kind-badge">配信向け</span>
+        </div>
+        <div class="tool-desc">VTube Studio で頭に付けたり OBS に置いたりできる、背景が透明な PNG の無料素材です。ひつじの角ともこもこ帽子、鬼の角、鬼のお面、パーティー帽、サングラス。登録もクレジット表記もいりません。</div>
+        <div class="card-actions">
+          <span class="btn btn-primary">素材を見る →</span>
         </div>
       </a>
 
@@ -2392,7 +2414,7 @@
         <a class="footer-logo" href="https://donnma.com/" target="_blank" rel="noopener"><img src="image/logo.webp?v=20260929" alt="どんまうんど" width="720" height="182"></a>
         <div class="footer-copy">
           <div class="footer-who">
-            <span>© 2020-2026 <a href="https://donnma.com/" target="_blank" rel="noopener">どんまうんど</a></span>
+            <span>© 2020-<span class="footer-year">2027</span><script>/* 年は自動で今年に（時計が狂っている PC でも、書いてある年より前にはしない） */(e => { e.textContent = Math.max(e.textContent, new Date().getFullYear()); })(document.currentScript.previousElementSibling);</script> <a href="https://donnma.com/" target="_blank" rel="noopener">どんまうんど</a></span>
             <span>どんま / <a href="https://twitter.com/donnma777" target="_blank" rel="noopener">@donnma777</a></span>
           </div>
           <span class="footer-links"><a href="updates/">更新履歴</a><a href="terms/">利用規約</a></span>

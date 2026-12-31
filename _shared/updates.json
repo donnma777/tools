@@ -1,5 +1,6 @@
 {
   "updates": [
+    {"date": "2027-01-01", "tool": "materials", "kind": "new", "text": "VTube Studio や OBS で使える、ひつじ・鬼・サングラスなどの透明PNG"},
     {"date": "2026-12-31", "tool": "video-edit", "kind": "new", "text": "配信の切り抜きを、縦動画・字幕・ずんだもんの読み上げつきで作成"},
     {"date": "2026-12-30", "tool": "panel", "kind": "add", "text": "「正解！」「CLEAR!!」など、効果音つきの派手な演出12種類を追加"},
     {"date": "2026-12-30", "tool": "chat-css-generator", "kind": "add", "text": "おそろいのデザインに「AURORA」を追加（登録者数・時計にも）"},

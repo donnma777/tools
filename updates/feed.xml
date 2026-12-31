@@ -6,7 +6,14 @@
   <description>新しく公開したツールと、追加した機能のお知らせ</description>
   <language>ja</language>
   <atom:link href="https://donnma.com/tool/updates/feed.xml" rel="self" type="application/rss+xml"/>
-  <lastBuildDate>Thu, 31 Dec 2026 18:00:00 +0900</lastBuildDate>
+  <lastBuildDate>Fri, 01 Jan 2027 18:00:00 +0900</lastBuildDate>
+  <item>
+    <title>【公開】配信専用素材集：VTube Studio や OBS で使える、ひつじ・鬼・サングラスなどの透明PNG</title>
+    <link>https://donnma.com/tool/materials/</link>
+    <guid isPermaLink="false">donnma-tools:2027-01-01:materials</guid>
+    <pubDate>Fri, 01 Jan 2027 18:00:00 +0900</pubDate>
+    <description>VTube Studio や OBS で使える、ひつじ・鬼・サングラスなどの透明PNG</description>
+  </item>
   <item>
     <title>【公開】かんたん動画編集：配信の切り抜きを、縦動画・字幕・ずんだもんの読み上げつきで作成</title>
     <link>https://donnma.com/tool/video-edit/</link>
@@ -139,13 +146,6 @@
     <guid isPermaLink="false">donnma-tools:2026-12-17:bingo</guid>
     <pubDate>Thu, 17 Dec 2026 18:00:00 +0900</pubDate>
     <description>カードの印刷・配布から抽選まで</description>
-  </item>
-  <item>
-    <title>【公開】カラーパレットメーカー：画像から色を取り出して配色を作成</title>
-    <link>https://donnma.com/tool/palette/</link>
-    <guid isPermaLink="false">donnma-tools:2026-12-17:palette</guid>
-    <pubDate>Thu, 17 Dec 2026 18:00:00 +0900</pubDate>
-    <description>画像から色を取り出して配色を作成</description>
   </item>
 </channel>
 </rss>
