@@ -39,7 +39,7 @@
   {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "どんまうんど-Tools", "item": "https://donnma.com/tool/"}, {"@type": "ListItem", "position": 2, "name": "配信の便利ツール", "item": "https://donnma.com/tool/#streamers"}, {"@type": "ListItem", "position": 3, "name": "配信専用素材集", "item": "https://donnma.com/tool/materials/"}]}
   </script>
   <script type="application/ld+json">
-  {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "モデルを改造しなくても使えますか？", "acceptedAnswer": {"@type": "Answer", "text": "使えます。画像は、VTube Studio のアイテムとして出して、頭に固定するだけです。Live2D のデータはさわりません。"}}, {"@type": "Question", "name": "収益化している配信でも使えますか？", "acceptedAnswer": {"@type": "Answer", "text": "使えます。個人でも企業でも大丈夫です。クレジットの表記もなくてかまいません。"}}, {"@type": "Question", "name": "配信のほかに、動画でも使えますか？", "acceptedAnswer": {"@type": "Answer", "text": "使えます。効果音も動く背景も、YouTube の動画・ショート・切り抜きなどに入れて大丈夫です。"}}, {"@type": "Question", "name": "色や形を変えてもいいですか？", "acceptedAnswer": {"@type": "Answer", "text": "自分で使うためなら、自由に変えてください。変えたものも含めて、素材として配ったり売ったりするのはやめてください。"}}, {"@type": "Question", "name": "頭に付ける画像は、OBS だけでも使えますか？", "acceptedAnswer": {"@type": "Answer", "text": "使えます。画像ソースで PNG を選ぶと、背景が透明のまま重なります。ただし、頭の動きにはついていきません。"}}, {"@type": "Question", "name": "「どんま」のモデルも使えますか？", "acceptedAnswer": {"@type": "Answer", "text": "このページの紹介画像に写っている「どんま」は、素材に入っていません。紹介画像から切り抜いて使うのもやめてください。"}}]}
+  {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "モデルを改造しなくても使えますか？", "acceptedAnswer": {"@type": "Answer", "text": "使えます。画像は、VTube Studio のアイテムとして出して、頭に固定するだけです。Live2D のデータはさわりません。"}}, {"@type": "Question", "name": "収益化している配信でも使えますか？", "acceptedAnswer": {"@type": "Answer", "text": "使えます。個人でも企業でも大丈夫です。クレジットの表記もなくてかまいません。"}}, {"@type": "Question", "name": "配信のほかに、動画でも使えますか？", "acceptedAnswer": {"@type": "Answer", "text": "使えます。効果音も動く背景も、YouTube の動画・ショート・切り抜きなどに入れて大丈夫です。"}}, {"@type": "Question", "name": "自分の推し色にできますか？", "acceptedAnswer": {"@type": "Answer", "text": "できます。かぶりものと動く背景は、「🎨」のボタンから色を選ぶと、その場で絵が変わって、そのまま保存できます。動く背景は、ショート用の縦長も選べます（動画を作るのは PC の Chrome か Edge がおすすめです。数秒から、パソコンによってはもう少しかかります）。"}}, {"@type": "Question", "name": "色や形を変えてもいいですか？", "acceptedAnswer": {"@type": "Answer", "text": "自分で使うためなら、自由に変えてください。変えたものも含めて、素材として配ったり売ったりするのはやめてください。"}}, {"@type": "Question", "name": "頭に付ける画像は、OBS だけでも使えますか？", "acceptedAnswer": {"@type": "Answer", "text": "使えます。画像ソースで PNG を選ぶと、背景が透明のまま重なります。ただし、頭の動きにはついていきません。"}}, {"@type": "Question", "name": "「どんま」のモデルも使えますか？", "acceptedAnswer": {"@type": "Answer", "text": "このページの紹介画像に写っている「どんま」は、素材に入っていません。紹介画像から切り抜いて使うのもやめてください。"}}]}
   </script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1254,6 +1254,7 @@
     .m-tags button, .m-row button { display: inline-flex; align-items: center; gap: 5px; font: inherit; font-size: 12px; font-weight: 700; color: var(--label); background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: 10px; padding: 7px 12px; cursor: pointer; line-height: 1.3; }
     .m-tags button:hover, .m-row button:not(:disabled):hover { border-color: var(--accent); }
     .m-tags button[aria-pressed="true"], .m-row button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+    .is-mine .m-row[aria-label="色"] button[aria-pressed="true"] { background: var(--surface-2); border-color: var(--accent); border-style: dashed; color: var(--label); }
     .m-row button:disabled { opacity: 0.4; cursor: default; }
     .mt button:focus-visible, .mt .btn:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
     .m-rule { list-style: none; font-size: 12.5px; color: var(--label); display: grid; gap: 6px; }
@@ -1284,8 +1285,18 @@
     .m-card h3 small { font-size: 11.5px; font-weight: 700; color: var(--accent-2); }
     .m-card p { font-size: 12.5px; color: var(--label); }
     .m-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-    .m-row b { width: 1.6em; font-size: 12px; color: var(--muted); }
+    .m-row b { flex: none; min-width: 1.6em; white-space: nowrap; font-size: 12px; color: var(--muted); }
     .m-row i { width: 13px; height: 13px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.5); }
+    .m-open { justify-content: center; padding: 8px 12px; font-size: 12.5px; }
+    .m-color { display: grid; gap: 8px; padding: 10px; border-radius: 10px; background: var(--surface-2); }
+    .m-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 6px 10px; }
+    .m-pick label { display: flex; align-items: center; gap: 7px; min-width: 0; font-size: 12px; font-weight: 700; color: var(--label); cursor: pointer; }
+    .m-pick input { width: 36px; height: 28px; padding: 2px; }
+    .m-color .m-row button { background: var(--bg); }
+    .m-color .m-row button[aria-pressed="true"] { background: var(--accent); }
+    .m-pic canvas { max-width: 100%; max-height: 162px; }
+    .m-mov canvas { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; background: #1c0d16; }
+    .m-dl[aria-busy="true"] { opacity: 0.85; }
     .m-card .m-info { margin-top: auto; font-size: 11.5px; color: var(--muted); }
     .m-faq { font-size: 12.5px; color: var(--muted); }
     .m-faq dt { font-weight: 700; color: var(--label); }
@@ -1614,7 +1625,7 @@
   <header class="app-title">
     <div class="app-title-text">
       <h1>配信専用素材集</h1>
-      <p title="かぶりもの・動く背景・効果音の、配信者さん向け無料素材です。登録もクレジット表記もいりません。収益化している配信でも使えます。">かぶりもの・動く背景・効果音の、配信者さん向け無料素材です。登録もクレジット表記もいりません。収益化している配信でも使えます。</p>
+      <p title="かぶりもの・動く背景・効果音の、配信者さん向け無料素材です。色も自由に変えられます。登録もクレジット表記もいりません。収益化している配信でも使えます。">かぶりもの・動く背景・効果音の、配信者さん向け無料素材です。色も自由に変えられます。登録もクレジット表記もいりません。収益化している配信でも使えます。</p>
     </div>
   </header>
 
@@ -1659,6 +1670,8 @@
             <p>帽子と角・角だけ・帽子だけは同じ大きさ・同じ位置なので、入れ替えてもずれません。おともの羊もいます。</p>
             <div class="m-row" role="group" aria-label="形"><b>形</b><button type="button" aria-pressed="true">帽子と角</button><button type="button" aria-pressed="false">角だけ</button><button type="button" aria-pressed="false">帽子だけ</button><button type="button" aria-pressed="false">おともの羊</button></div>
             <div class="m-row" role="group" aria-label="色"><b>色</b><button type="button" aria-pressed="true"><i style="background:#e8b765"></i>金</button><button type="button" aria-pressed="false"><i style="background:#f7f1e6"></i>白</button><button type="button" aria-pressed="false"><i style="background:#4a4152"></i>黒</button><button type="button" aria-pressed="false"><i style="background:#ff9dbd"></i>ピンク</button></div>
+            <button type="button" class="btn m-open" aria-expanded="false" hidden>🎨 色を自由に決める</button>
+            <div class="m-color" hidden></div>
             <p class="m-info">PNG・1296×563・96KB</p>
             <a class="btn btn-primary m-dl" href="files/image/sheep-hat-horns-gold.png?v=20270101" download="ひつじ_帽子と角_金.png">ダウンロード</a>
             <script type="application/json">[["sheep-hat-horns-gold", "ひつじ_帽子と角_金", ["帽子と角", "金"], "PNG・1296×563・96KB"], ["sheep-hat-horns-white", "ひつじ_帽子と角_白", ["帽子と角", "白"], "PNG・1296×563・99KB"], ["sheep-hat-horns-black", "ひつじ_帽子と角_黒", ["帽子と角", "黒"], "PNG・1296×563・89KB"], ["sheep-hat-horns-pink", "ひつじ_帽子と角_ピンク", ["帽子と角", "ピンク"], "PNG・1296×563・94KB"], ["sheep-horns-gold", "ひつじ_角だけ_金", ["角だけ", "金"], "PNG・1296×563・68KB"], ["sheep-horns-white", "ひつじ_角だけ_白", ["角だけ", "白"], "PNG・1296×563・73KB"], ["sheep-horns-black", "ひつじ_角だけ_黒", ["角だけ", "黒"], "PNG・1296×563・58KB"], ["sheep-horns-pink", "ひつじ_角だけ_ピンク", ["角だけ", "ピンク"], "PNG・1296×563・66KB"], ["sheep-hat", "ひつじ_帽子だけ", ["帽子だけ", null], "PNG・1296×563・59KB"], ["sheep-friend", "ひつじ_おともの羊", ["おともの羊", null], "PNG・1011×734・88KB"]]</script>
@@ -1668,6 +1681,8 @@
             <h3>鬼の角<small>節分</small></h3>
             <p>しましまの角です。1本のほうは、好きな場所や角度で付けられます。</p>
             <div class="m-row" role="group" aria-label="形"><b>形</b><button type="button" aria-pressed="true">2本</button><button type="button" aria-pressed="false">1本</button></div>
+            <button type="button" class="btn m-open" aria-expanded="false" hidden>🎨 色を自由に決める</button>
+            <div class="m-color" hidden></div>
             <p class="m-info">PNG・928×350・52KB</p>
             <a class="btn btn-primary m-dl" href="files/image/oni-horns.png?v=20270101" download="鬼の角_2本.png">ダウンロード</a>
             <script type="application/json">[["oni-horns", "鬼の角_2本", ["2本"], "PNG・928×350・52KB"], ["oni-horn", "鬼の角_1本", ["1本"], "PNG・257×374・15KB"]]</script>
@@ -1678,6 +1693,8 @@
             <p>頭の横にちょこんとかけるお面です。ひもの長さが合わないときは「ひもなし」をどうぞ。</p>
             <div class="m-row" role="group" aria-label="色"><b>色</b><button type="button" aria-pressed="true"><i style="background:#e0362f"></i>赤鬼</button><button type="button" aria-pressed="false"><i style="background:#4f93e6"></i>青鬼</button></div>
             <div class="m-row" role="group" aria-label="形"><b>形</b><button type="button" aria-pressed="true">ひもつき</button><button type="button" aria-pressed="false">ひもなし</button></div>
+            <button type="button" class="btn m-open" aria-expanded="false" hidden>🎨 色を自由に決める</button>
+            <div class="m-color" hidden></div>
             <p class="m-info">PNG・1090×637・96KB</p>
             <a class="btn btn-primary m-dl" href="files/image/oni-mask-red-cord.png?v=20270101" download="鬼のお面_赤_ひもつき.png">ダウンロード</a>
             <script type="application/json">[["oni-mask-red-cord", "鬼のお面_赤_ひもつき", ["赤鬼", "ひもつき"], "PNG・1090×637・96KB"], ["oni-mask-red", "鬼のお面_赤", ["赤鬼", "ひもなし"], "PNG・535×637・82KB"], ["oni-mask-blue-cord", "鬼のお面_青_ひもつき", ["青鬼", "ひもつき"], "PNG・1090×637・85KB"], ["oni-mask-blue", "鬼のお面_青", ["青鬼", "ひもなし"], "PNG・535×637・72KB"]]</script>
@@ -1687,6 +1704,8 @@
             <h3>パーティー帽<small>お祝い</small></h3>
             <p>誕生日や記念配信に。ななめにかぶる形です。</p>
             <div class="m-row" role="group" aria-label="色"><b>色</b><button type="button" aria-pressed="true"><i style="background:#6fc3ee"></i>水色</button><button type="button" aria-pressed="false"><i style="background:#ff9dbd"></i>ピンク</button><button type="button" aria-pressed="false"><i style="background:#ffd23f"></i>黄</button></div>
+            <button type="button" class="btn m-open" aria-expanded="false" hidden>🎨 色を自由に決める</button>
+            <div class="m-color" hidden></div>
             <p class="m-info">PNG・343×435・14KB</p>
             <a class="btn btn-primary m-dl" href="files/image/party-hat-blue.png?v=20270101" download="パーティー帽_水色.png">ダウンロード</a>
             <script type="application/json">[["party-hat-blue", "パーティー帽_水色", ["水色"], "PNG・343×435・14KB"], ["party-hat-pink", "パーティー帽_ピンク", ["ピンク"], "PNG・343×435・14KB"], ["party-hat-yellow", "パーティー帽_黄", ["黄"], "PNG・343×435・15KB"]]</script>
@@ -1697,6 +1716,8 @@
             <p>かけるだけで、なぜか強そうに見えます。目の間や鼻のあたりに固定してください。</p>
             <div class="m-row" role="group" aria-label="形"><b>形</b><button type="button" aria-pressed="true">ふつう</button><button type="button" aria-pressed="false">ハート</button></div>
             <div class="m-row" role="group" aria-label="色"><b>色</b><button type="button" aria-pressed="true"><i style="background:#4a4152"></i>黒</button><button type="button" aria-pressed="false"><i style="background:#ff9dbd"></i>ピンク</button></div>
+            <button type="button" class="btn m-open" aria-expanded="false" hidden>🎨 色を自由に決める</button>
+            <div class="m-color" hidden></div>
             <p class="m-info">PNG・930×260・15KB</p>
             <a class="btn btn-primary m-dl" href="files/image/sunglasses-black.png?v=20270101" download="サングラス_黒.png">ダウンロード</a>
             <script type="application/json">[["sunglasses-black", "サングラス_黒", ["ふつう", "黒"], "PNG・930×260・15KB"], ["sunglasses-pink", "サングラス_ピンク", ["ふつう", "ピンク"], "PNG・930×260・16KB"], ["sunglasses-heart-black", "サングラス_ハート_黒", ["ハート", "黒"], "PNG・930×350・19KB"], ["sunglasses-heart-pink", "サングラス_ハート_ピンク", ["ハート", "ピンク"], "PNG・930×350・20KB"]]</script>
@@ -1713,50 +1734,71 @@
             <button type="button" class="m-mov" aria-label="お正月の背景を動かす・止める" aria-pressed="false"><video muted loop playsinline preload="none" width="480" height="270" poster="img/back-newyear.webp?v=20270101" src="img/back-newyear.mp4?v=20270101"></video></button>
             <h3>お正月<small>お正月</small></h3>
             <p>初日の出と波に、梅の花。</p>
+            <button type="button" class="btn m-open" aria-expanded="false" hidden>🎨 色・縦長を選ぶ</button>
+            <div class="m-color" hidden></div>
             <p class="m-info">MP4・1920×1080・12秒・4.8MB</p>
             <a class="btn btn-primary m-dl" href="files/back/back-newyear.mp4?v=20270101" download="背景_お正月.mp4">ダウンロード</a>
+            <script type="application/json">[["back-newyear", "背景_お正月", [], "MP4・1920×1080・12秒・4.8MB"]]</script>
           </div>
           <div class="m-card m-back" id="back-setsubun" data-kind="back" data-tags="節分">
             <button type="button" class="m-mov" aria-label="節分の背景を動かす・止める" aria-pressed="false"><video muted loop playsinline preload="none" width="480" height="270" poster="img/back-setsubun.webp?v=20270101" src="img/back-setsubun.mp4?v=20270101"></video></button>
             <h3>節分<small>節分</small></h3>
             <p>豆と柊が降る、市松もよう。</p>
+            <button type="button" class="btn m-open" aria-expanded="false" hidden>🎨 色・縦長を選ぶ</button>
+            <div class="m-color" hidden></div>
             <p class="m-info">MP4・1920×1080・12秒・3.0MB</p>
             <a class="btn btn-primary m-dl" href="files/back/back-setsubun.mp4?v=20270101" download="背景_節分.mp4">ダウンロード</a>
+            <script type="application/json">[["back-setsubun", "背景_節分", [], "MP4・1920×1080・12秒・3.0MB"]]</script>
           </div>
           <div class="m-card m-back" id="back-sakura" data-kind="back" data-tags="春">
             <button type="button" class="m-mov" aria-label="桜の背景を動かす・止める" aria-pressed="false"><video muted loop playsinline preload="none" width="480" height="270" poster="img/back-sakura.webp?v=20270101" src="img/back-sakura.mp4?v=20270101"></video></button>
             <h3>桜<small>春</small></h3>
             <p>花びらがひらひら舞います。</p>
+            <button type="button" class="btn m-open" aria-expanded="false" hidden>🎨 色・縦長を選ぶ</button>
+            <div class="m-color" hidden></div>
             <p class="m-info">MP4・1920×1080・12秒・1.2MB</p>
             <a class="btn btn-primary m-dl" href="files/back/back-sakura.mp4?v=20270101" download="背景_桜.mp4">ダウンロード</a>
+            <script type="application/json">[["back-sakura", "背景_桜", [], "MP4・1920×1080・12秒・1.2MB"]]</script>
           </div>
           <div class="m-card m-back" id="back-meadow" data-kind="back" data-tags="春 いつでも">
             <button type="button" class="m-mov" aria-label="草原の背景を動かす・止める" aria-pressed="false"><video muted loop playsinline preload="none" width="480" height="270" poster="img/back-meadow.webp?v=20270101" src="img/back-meadow.mp4?v=20270101"></video></button>
             <h3>草原<small>春・いつでも</small></h3>
             <p>雲が流れて、花がゆれます。</p>
+            <button type="button" class="btn m-open" aria-expanded="false" hidden>🎨 色・縦長を選ぶ</button>
+            <div class="m-color" hidden></div>
             <p class="m-info">MP4・1920×1080・12秒・734KB</p>
             <a class="btn btn-primary m-dl" href="files/back/back-meadow.mp4?v=20270101" download="背景_草原.mp4">ダウンロード</a>
+            <script type="application/json">[["back-meadow", "背景_草原", [], "MP4・1920×1080・12秒・734KB"]]</script>
           </div>
           <div class="m-card m-back" id="back-hearts" data-kind="back" data-tags="お祝い いつでも">
             <button type="button" class="m-mov" aria-label="ハートの背景を動かす・止める" aria-pressed="false"><video muted loop playsinline preload="none" width="480" height="270" poster="img/back-hearts.webp?v=20270101" src="img/back-hearts.mp4?v=20270101"></video></button>
             <h3>ハート<small>お祝い・いつでも</small></h3>
             <p>ハートがふわふわ上っていきます。</p>
+            <button type="button" class="btn m-open" aria-expanded="false" hidden>🎨 色・縦長を選ぶ</button>
+            <div class="m-color" hidden></div>
             <p class="m-info">MP4・1920×1080・12秒・761KB</p>
             <a class="btn btn-primary m-dl" href="files/back/back-hearts.mp4?v=20270101" download="背景_ハート.mp4">ダウンロード</a>
+            <script type="application/json">[["back-hearts", "背景_ハート", [], "MP4・1920×1080・12秒・761KB"]]</script>
           </div>
           <div class="m-card m-back" id="back-night" data-kind="back" data-tags="いつでも">
             <button type="button" class="m-mov" aria-label="夜空の背景を動かす・止める" aria-pressed="false"><video muted loop playsinline preload="none" width="480" height="270" poster="img/back-night.webp?v=20270101" src="img/back-night.mp4?v=20270101"></video></button>
             <h3>夜空<small>いつでも</small></h3>
             <p>月と星。ときどき流れ星。</p>
+            <button type="button" class="btn m-open" aria-expanded="false" hidden>🎨 色・縦長を選ぶ</button>
+            <div class="m-color" hidden></div>
             <p class="m-info">MP4・1920×1080・12秒・564KB</p>
             <a class="btn btn-primary m-dl" href="files/back/back-night.mp4?v=20270101" download="背景_夜空.mp4">ダウンロード</a>
+            <script type="application/json">[["back-night", "背景_夜空", [], "MP4・1920×1080・12秒・564KB"]]</script>
           </div>
           <div class="m-card m-back" id="back-party" data-kind="back" data-tags="お祝い">
             <button type="button" class="m-mov" aria-label="お祝いの背景を動かす・止める" aria-pressed="false"><video muted loop playsinline preload="none" width="480" height="270" poster="img/back-party.webp?v=20270101" src="img/back-party.mp4?v=20270101"></video></button>
             <h3>お祝い<small>お祝い</small></h3>
             <p>紙ふぶきと光。記念配信に。</p>
+            <button type="button" class="btn m-open" aria-expanded="false" hidden>🎨 色・縦長を選ぶ</button>
+            <div class="m-color" hidden></div>
             <p class="m-info">MP4・1920×1080・12秒・4.1MB</p>
             <a class="btn btn-primary m-dl" href="files/back/back-party.mp4?v=20270101" download="背景_お祝い.mp4">ダウンロード</a>
+            <script type="application/json">[["back-party", "背景_お祝い", [], "MP4・1920×1080・12秒・4.1MB"]]</script>
           </div>
           </div>
         </div>
@@ -1872,7 +1914,7 @@
     <details class="sec" id="faq">
       <summary><span class="sec-icon">💬</span>よくある質問</summary>
       <div class="panel-body">
-        <dl class="m-faq"><dt>モデルを改造しなくても使えますか？</dt><dd>使えます。画像は、VTube Studio のアイテムとして出して、頭に固定するだけです。Live2D のデータはさわりません。</dd><dt>収益化している配信でも使えますか？</dt><dd>使えます。個人でも企業でも大丈夫です。クレジットの表記もなくてかまいません。</dd><dt>配信のほかに、動画でも使えますか？</dt><dd>使えます。効果音も動く背景も、YouTube の動画・ショート・切り抜きなどに入れて大丈夫です。</dd><dt>色や形を変えてもいいですか？</dt><dd>自分で使うためなら、自由に変えてください。変えたものも含めて、素材として配ったり売ったりするのはやめてください。</dd><dt>頭に付ける画像は、OBS だけでも使えますか？</dt><dd>使えます。画像ソースで PNG を選ぶと、背景が透明のまま重なります。ただし、頭の動きにはついていきません。</dd><dt>「どんま」のモデルも使えますか？</dt><dd>このページの紹介画像に写っている「どんま」は、素材に入っていません。紹介画像から切り抜いて使うのもやめてください。</dd></dl>
+        <dl class="m-faq"><dt>モデルを改造しなくても使えますか？</dt><dd>使えます。画像は、VTube Studio のアイテムとして出して、頭に固定するだけです。Live2D のデータはさわりません。</dd><dt>収益化している配信でも使えますか？</dt><dd>使えます。個人でも企業でも大丈夫です。クレジットの表記もなくてかまいません。</dd><dt>配信のほかに、動画でも使えますか？</dt><dd>使えます。効果音も動く背景も、YouTube の動画・ショート・切り抜きなどに入れて大丈夫です。</dd><dt>自分の推し色にできますか？</dt><dd>できます。かぶりものと動く背景は、「🎨」のボタンから色を選ぶと、その場で絵が変わって、そのまま保存できます。動く背景は、ショート用の縦長も選べます（動画を作るのは PC の Chrome か Edge がおすすめです。数秒から、パソコンによってはもう少しかかります）。</dd><dt>色や形を変えてもいいですか？</dt><dd>自分で使うためなら、自由に変えてください。変えたものも含めて、素材として配ったり売ったりするのはやめてください。</dd><dt>頭に付ける画像は、OBS だけでも使えますか？</dt><dd>使えます。画像ソースで PNG を選ぶと、背景が透明のまま重なります。ただし、頭の動きにはついていきません。</dd><dt>「どんま」のモデルも使えますか？</dt><dd>このページの紹介画像に写っている「どんま」は、素材に入っていません。紹介画像から切り抜いて使うのもやめてください。</dd></dl>
       </div>
     </details>
     <details class="sec" id="how">
@@ -1922,33 +1964,127 @@
   </footer>
   <!-- /shared:footer -->
 
+  <script src="draw.js?v=20270101b"></script>
   <script>
-  // 形や色を選ぶと、絵とダウンロードするファイルが替わる。選べる組み合わせは、カードの中の JSON に入っている
+  // 形や色を選ぶと、絵とダウンロードするファイルが替わる。自由な色は draw.js で描く。選べる組み合わせは、カードの中の JSON に入っている
   (() => {
     const V = '20270101';
     const cards = [...document.querySelectorAll('.m-card')];
+    const save = (blob, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); };
+    const el = (tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; if (text) x.textContent = text; return x; };
+    let making = null;   // 作っている途中の背景（1つずつ）
     cards.forEach((card) => {
-      const rows = [...card.querySelectorAll('.m-row')];
-      if (!rows.length) return;
-      const list = JSON.parse(card.querySelector('script').textContent), dl = card.querySelector('.m-dl');   // [ファイル, 名前, [形, 色…], 大きさなど]
+      if (card.dataset.kind === 'audio') return;
+      const back = card.dataset.kind === 'back', list = JSON.parse(card.querySelector('script').textContent);   // [ファイル, 名前, [形, 色…], 大きさなど]
+      const rows = [...card.querySelectorAll('.m-row')], dl = card.querySelector('.m-dl'), infoEl = card.querySelector('.m-info');
+      const openB = card.querySelector('.m-open'), box = card.querySelector('.m-color'), pic = card.querySelector('.m-pic, .m-mov'), still = pic.querySelector('img, video');
       const on = (r) => r.querySelector('[aria-pressed="true"]').textContent;
+      let cur = list[0], mine = {}, tall = false, cv = null, wait = 0;
+      const custom = () => tall || Object.keys(mine).length > 0;
+      const pal = () => SOZAI.palette(cur[0], mine);
+      const size = () => (tall ? [1080, 1920] : [1920, 1080]);
+      // 色を変えていないときは、置いてあるファイルをそのまま出す。変えたら canvas に描く
       const show = () => {
-        const want = rows.map(on), hit = list.find((v) => v[2].every((x, i) => x === null || x === want[i]));
-        if (!hit) return;
-        const [file, name, axes, info] = hit, g = card.querySelector('img');
+        const [file, name, axes, info] = cur, c = custom(), ext = back ? 'mp4' : 'png';
         rows.forEach((r, i) => r.querySelectorAll('button').forEach((b) => { b.disabled = axes[i] === null; }));   // 色がない形のときは、色を選べない
-        g.src = 'img/' + file + '.webp?v=' + V; g.alt = name.replace(/_/g, ' ');
-        card.querySelector('.m-info').textContent = info;
-        dl.href = 'files/image/' + file + '.png?v=' + V;
-        dl.download = name + '.png';
+        if (!back) { still.src = 'img/' + file + '.webp?v=' + V; still.alt = name.replace(/_/g, ' '); }
+        dl.href = 'files/' + card.dataset.kind + '/' + file + '.' + ext + '?v=' + V;
+        dl.download = name + '.' + ext;
+        infoEl.textContent = c ? (back ? 'MP4・' + size().join('×') + '・12秒' : info.split('・').slice(0, 2).join('・')) + '・自分の設定' : info;
+        card.classList.toggle('is-mine', Object.keys(mine).length > 0);
+        still.hidden = c; if (cv) cv.hidden = !c;
+        if (c) draw();
+      };
+      const draw = () => {
+        if (!cv) { cv = el('canvas'); cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', '色を変えた見本'); pic.append(cv); }
+        cv.hidden = false;
+        if (back) { const [w, h] = size(); cv.width = w / 4; cv.height = h / 4; card.frame(card.u || 0.25); return; }
+        cancelAnimationFrame(wait);
+        wait = requestAnimationFrame(() => { const a = SOZAI.png(cur[0], pal()), k = Math.min(1, 640 / a.width); cv.width = Math.round(a.width * k); cv.height = Math.round(a.height * k); const g = cv.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(a, 0, 0, cv.width, cv.height); });
+      };
+      if (back) {
+        card.custom = custom;
+        card.frame = (u) => { card.u = u; SOZAI.back(cv.getContext('2d'), cv.width, cv.height, pal())(SOZAI.files[cur[0]].shape, u); };
+      }
+      const build = () => {
+        box.textContent = '';
+        if (back) {
+          const r = el('div', 'm-row'); r.setAttribute('role', 'group'); r.setAttribute('aria-label', '向き'); r.append(el('b', '', '向き'));
+          [['横長', false], ['縦長（ショート）', true]].forEach(([s, v]) => { const b = el('button', '', s); b.type = 'button'; b.setAttribute('aria-pressed', tall === v); b.onclick = () => { tall = v; build(); show(); }; r.append(b); });
+          box.append(r);
+        }
+        const o = SOZAI.files[cur[0]], w = el('div', 'm-pick'), p = pal();
+        for (const k in o.pick) {
+          const l = el('label'), i = el('input'); i.type = 'color'; i.value = p[k]; i.dataset.c = k;
+          i.oninput = () => { if (i.value === o.pal[k]) delete mine[k]; else mine[k] = i.value; reset.hidden = !Object.keys(mine).length; show(); w.querySelectorAll('input').forEach((x) => { if (x !== i) x.value = pal()[x.dataset.c]; }); };
+          l.append(i, o.pick[k]); w.append(l);
+        }
+        const reset = el('button', 'btn', '↺ はじめの色に戻す'); reset.type = 'button'; reset.className = 'btn m-open m-reset'; reset.hidden = !Object.keys(mine).length;
+        reset.onclick = () => { mine = {}; build(); show(); };
+        box.append(w, reset);
       };
       rows.forEach((r) => r.addEventListener('click', (e) => {
         const b = e.target.closest('button');
         if (!b) return;
         r.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b));
+        const want = rows.map(on), hit = list.find((v) => v[2].every((x, i) => x === null || x === want[i]));
+        if (!hit) return;
+        cur = hit;
+        if (r.getAttribute('aria-label') === '色') mine = {};   // 用意してある色を選んだら、その色から始める
+        else { const o = SOZAI.files[cur[0]].pick; for (const k in mine) if (!(k in o)) delete mine[k]; }   // 形だけ替えたときは、選んだ色を残す
+        if (!box.hidden) build();
         show();
       }));
+      openB.hidden = !window.SOZAI;
+      openB.addEventListener('click', () => { box.hidden = !box.hidden; openB.setAttribute('aria-expanded', !box.hidden); if (!box.hidden) build(); });
+      dl.addEventListener('click', async (e) => {
+        if (making && making.card === card) { e.preventDefault(); making.stop = true; return; }
+        if (!custom()) return;
+        e.preventDefault();
+        const name = cur[1] + (Object.keys(mine).length ? '_自分の色' : '') + (tall ? '_縦長' : '');
+        if (!back) { SOZAI.png(cur[0], pal()).toBlob((b) => save(b, name + '.png')); return; }
+        if (making) { infoEl.textContent = 'ほかの背景を作っています。終わってから押してください'; return; }
+        const job = (making = { card, stop: false }), [w, h] = size();
+        dl.setAttribute('aria-busy', 'true');
+        try {
+          const b = await movie(SOZAI.files[cur[0]].shape, pal(), w, h, job, (p) => { dl.textContent = '作っています… ' + p + '%（押すとやめる）'; });
+          if (b) { save(b, name + '.mp4'); infoEl.textContent = 'MP4・' + w + '×' + h + '・12秒・' + (b.size / 1e6).toFixed(1) + 'MB・保存しました'; }
+        } catch (x) { infoEl.textContent = x.message; }
+        making = null; dl.removeAttribute('aria-busy'); dl.textContent = 'ダウンロード';
+      });
     });
+    // 動く背景を、このブラウザの中で MP4 にする（どこにも送らない）
+    const movie = async (shape, p, w, h, job, tell) => {
+      const no = 'このブラウザでは動画を作れません。PC の Chrome か Edge で開いてください';
+      if (!window.VideoEncoder || !window.VideoFrame) throw new Error(no);
+      tell(0);
+      const N = SOZAI.SEC * SOZAI.FPS, base = { width: w, height: h, bitrate: 1e7, framerate: SOZAI.FPS };
+      let codec = '';
+      for (const c of ['avc1.640028', 'avc1.4d0028', 'avc1.42002a']) { try { if ((await VideoEncoder.isConfigSupported({ ...base, codec: c })).supported) { codec = c; break; } } catch (e) { } }
+      if (!codec) throw new Error(no);
+      if (!window.Mp4Muxer) await new Promise((ok, ng) => { const s = el('script'); s.src = '../hum-midi/mp4-muxer.js?v=5.2.2'; s.onload = ok; s.onerror = () => ng(new Error('読み込めませんでした。もう一度押してください')); document.head.append(s); });
+      const mux = new Mp4Muxer.Muxer({ target: new Mp4Muxer.ArrayBufferTarget(), video: { codec: 'avc', width: w, height: h, frameRate: SOZAI.FPS }, fastStart: 'in-memory' });
+      let bad = null;
+      const enc = new VideoEncoder({ output: (c, m) => mux.addVideoChunk(c, m), error: (e) => { bad = e; } });
+      try {
+        enc.configure({ ...base, codec, latencyMode: 'quality', avc: { format: 'avc' } });
+        const c = el('canvas'); c.width = w; c.height = h;
+        const draw = SOZAI.back(c.getContext('2d', { alpha: false }), w, h, p);
+        for (let i = 0; i < N; i++) {
+          if (job.stop) return null;
+          if (bad) throw bad;
+          draw(shape, i / N);
+          const f = new VideoFrame(c, { timestamp: Math.round(i * 1e6 / SOZAI.FPS), duration: Math.round(1e6 / SOZAI.FPS) });
+          enc.encode(f, { keyFrame: i % 60 === 0 }); f.close();
+          while (enc.encodeQueueSize > 6 && !bad) await new Promise((r) => setTimeout(r, 4));
+          if (i % 6 === 0) { tell(Math.round(i / N * 100)); await new Promise((r) => setTimeout(r, 0)); }
+        }
+        await enc.flush();
+        if (bad) throw bad;
+      } catch (e) { throw new Error('動画を作れませんでした。もう一度押してください'); } finally { if (enc.state !== 'closed') enc.close(); }
+      mux.finalize();
+      return new Blob([mux.target.buffer], { type: 'video/mp4' });
+    };
     // 効果音：1つずつ鳴らす。もう一度押すと止まる
     const snd = new Audio();
     let now = null;
@@ -1964,11 +2100,14 @@
     }));
     // 動く背景：マウスを乗せている間だけ動く。指やキーボードでは、押すと動く・止まる
     document.querySelectorAll('.m-mov').forEach((b) => {
-      const v = b.querySelector('video');
-      const set = (go) => { b.setAttribute('aria-pressed', go); if (go) v.play().catch(() => b.setAttribute('aria-pressed', 'false')); else v.pause(); };
-      b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') set(true); });
-      b.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') set(false); });
-      b.addEventListener('click', () => set(v.paused));
+      const v = b.querySelector('video'), card = b.closest('.m-card');
+      let going = false, t0 = 0;
+      const step = (t) => { if (!going) return; if (card.custom()) { v.pause(); card.frame(((t - t0) / 1000 / SOZAI.SEC) % 1); } else if (v.paused) v.play().catch(() => b.stop()); requestAnimationFrame(step); };
+      b.stop = () => { going = false; v.pause(); b.setAttribute('aria-pressed', 'false'); };
+      const go = () => { if (going) return; going = true; t0 = performance.now() - (card.u || 0) * SOZAI.SEC * 1000; b.setAttribute('aria-pressed', 'true'); requestAnimationFrame(step); };
+      b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') go(); });
+      b.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') b.stop(); });
+      b.addEventListener('click', () => (going ? b.stop() : go()));
     });
     // 種類はタブで1つずつ、場面は左で絞り込む。タブの数字は、選んでいる場面の素材の数
     const tabs = [...document.querySelectorAll('.m-tabs button')], secs = [...document.querySelectorAll('.m-kind')];
@@ -1985,7 +2124,7 @@
       document.querySelectorAll('[data-t]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.t === tag));
       document.getElementById('none').hidden = secs.some((s) => !s.hidden);
       if (now && now.closest('[hidden]')) stop();
-      document.querySelectorAll('[hidden] video').forEach((v) => { v.pause(); v.parentNode.setAttribute('aria-pressed', 'false'); });
+      document.querySelectorAll('[hidden] .m-mov').forEach((b) => b.stop());
     };
     // #audio や #se-dodon（素材1つ）で、そのタブを開く
     const fromHash = () => {
