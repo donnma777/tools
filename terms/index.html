@@ -116,6 +116,98 @@
       color: var(--accent);
     }
 
+    /* ── パンくずリスト ── 広い画面ではヘッダーの空いている真ん中に重ねる（高さは増やさない） */
+    .crumbs {
+      position: sticky;
+      top: 0;
+      z-index: 101;
+      height: 57px;
+      margin-top: -57px;
+      padding: 0 24px;
+      pointer-events: none;
+    }
+
+    .crumbs ol {
+      max-width: 1400px;
+      height: 56px;
+      margin: 0 auto;
+      padding: 0 170px 0 226px;
+      display: flex;
+      align-items: center;
+      list-style: none;
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1.4;
+      white-space: nowrap;
+      color: var(--muted);
+    }
+
+    .crumbs li {
+      flex: 0 0 auto;
+    }
+
+    .crumbs li:last-child {
+      flex: 0 1 auto;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .crumbs li + li::before {
+      content: "›";
+      margin: 0 8px;
+      opacity: 0.6;
+    }
+
+    .crumbs a {
+      pointer-events: auto;
+      color: inherit;
+      text-decoration: none;
+      padding: 6px 0;
+      transition: color 0.15s;
+    }
+
+    .crumbs a:hover {
+      color: var(--accent);
+    }
+
+    .crumbs [aria-current] {
+      color: var(--text);
+    }
+
+    /* 狭い画面：ヘッダーの下に細い1行で（スクロールすると流れていく） */
+    @media (max-width: 959px) {
+      .crumbs {
+        position: static;
+        height: auto;
+        margin-top: 0;
+        padding: 0 16px;
+        background: var(--bg-deep);
+        border-bottom: 1px solid var(--border);
+        pointer-events: auto;
+      }
+
+      .crumbs ol {
+        height: 32px;
+        padding: 0;
+        font-size: 11px;
+      }
+
+      .crumbs li + li::before {
+        margin: 0 3px;
+      }
+    }
+
+    .dock .crumbs {
+      display: none;
+    }
+
+    @media print {
+      .crumbs {
+        display: none;
+      }
+    }
+
     /* ツールのメニューがあるページ：ロゴの横に ▾（押すとメニューが開く） */
     body:has(#toolmenu) a.topnav-brand::after {
       content: '▾';
@@ -752,6 +844,16 @@
       </div>
     </div>
   </nav>
+  <nav class="crumbs" aria-label="パンくずリスト">
+    <ol>
+      <li><a href="https://donnma.com/">どんまうんど</a></li>
+      <li><a href="../">Tools</a></li>
+      <li><span aria-current="page">利用規約・プライバシー</span></li>
+    </ol>
+  </nav>
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "どんまうんど-Tools", "item": "https://donnma.com/tool/"}, {"@type": "ListItem", "position": 2, "name": "利用規約・プライバシー", "item": "https://donnma.com/tool/terms/"}]}
+  </script>
   <div class="toolmenu" id="toolmenu" role="dialog" aria-modal="true" aria-label="ツールの一覧" hidden>
     <div class="toolmenu-box">
       <div class="toolmenu-head">

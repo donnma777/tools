@@ -304,11 +304,63 @@ def toolmenu_lines(root, rel):
     return out
 
 
+# 一覧（tools.json）にないページのパンくず。フォルダ → [(名前, リンク), …]。リンクはサイトのトップから。最後が今のページ
+CRUMBS = {
+    'terms': [('利用規約・プライバシー', 'terms/')],
+    'updates': [('更新履歴', 'updates/')],
+    'discord-post-notify': [('WordPress プラグイン', '#wordpress'), ('Discord Post Notify', 'discord-post-notify/')],
+}
+# ツールの中のページ（親のパンくずの後ろに足す）
+CRUMBS_SUB = {'hum-midi/guide': ('説明書', 'hum-midi/guide/')}
+
+
+def crumbs(rel):
+    """どんまうんど › Tools › 分類 › 今のページ。(名前, リンク) の並び。リンクはサイトのトップから"""
+    if rel is None or len(rel.parts) < 2:
+        return []
+    here, folder = rel.parts[0], rel.parent.as_posix()
+    way = CRUMBS.get(here)
+    if not way:
+        data = json.loads((SHARED / 'tools.json').read_text(encoding='utf-8'))
+        for s in data['sections']:
+            for c in s['cards']:
+                links = [c['href']] if c.get('href') else [l['href'] for l in c.get('links', []) if not l.get('external')]
+                if any(l.split('/')[0] == here for l in links):
+                    way = way or [(s['title'], '#' + s['id']), (c['name'], here + '/')]
+    if not way:
+        raise SystemExit(f'パンくずの行き先が分かりません（tools.json か build.py の CRUMBS に足す）: {rel.as_posix()}')
+    if folder != here:
+        if folder not in CRUMBS_SUB:
+            raise SystemExit(f'パンくずの名前がありません（build.py の CRUMBS_SUB に足す）: {rel.as_posix()}')
+        way = way + [CRUMBS_SUB[folder]]
+    return [('Tools', '')] + way
+
+
+def crumbs_lines(root, rel, ld):
+    """ヘッダーに出すパンくず。ld のときは、検索結果用の構造化データも出す（自前で書いてあるページは二重にしない）"""
+    way = crumbs(rel)
+    if not way:
+        return []
+    li = ['<li><a href="https://donnma.com/">どんまうんど</a></li>']
+    li += [f'<li><a href="{attr((root + u) or "./")}">{esc(n)}</a></li>' for n, u in way[:-1]]
+    li += [f'<li><span aria-current="page">{esc(way[-1][0])}</span></li>']
+    out = ['<nav class="crumbs" aria-label="パンくずリスト">', '  <ol>'] + ['    ' + x for x in li] + ['  </ol>', '</nav>']
+    if ld:
+        items = [{'@type': 'ListItem', 'position': i, 'name': 'どんまうんど-Tools' if i == 1 else n, 'item': 'https://donnma.com/tool/' + u}
+                 for i, (n, u) in enumerate(way, 1)]
+        out += ['<script type="application/ld+json">',
+                json.dumps({'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': items}, ensure_ascii=False),
+                '</script>']
+    return out
+
+
 # テンプレートのファイルではなく、プログラムで中身を作る目印
 GENERATORS = {'tools': tools_list, 'updates': updates_all}
 
 
 def build(text, rel=None):
+    # パンくずの構造化データを自前で書いてあるページ（解説ページなど）
+    ld = '"BreadcrumbList"' not in MARKS[0][3].sub('', text)
     for ext, start, end, mark in MARKS:
         def repl(m):
             # 値のない設定（back など）は '1' にする
@@ -322,10 +374,11 @@ def build(text, rel=None):
                 body = nl.join(ind + x if x else x for x in GENERATORS[name](opts)) + nl
             else:
                 body = render(name, ext, opts, ind, m.group('nl'))
-                # 「ツール一覧」があるヘッダーには、開くメニューも足す
+                # トップ以外のヘッダーには、パンくずと、開くメニューも足す
                 if name == 'header' and ext == 'html' and opts.get('back'):
                     nl = m.group('nl')
-                    body += nl.join(ind + x if x else x for x in toolmenu_lines(opts.get('root', ''), rel)) + nl
+                    root = opts.get('root', '')
+                    body += nl.join(ind + x if x else x for x in crumbs_lines(root, rel, ld) + toolmenu_lines(root, rel)) + nl
             return f"{head}{body}{ind}{start} /shared:{name} {end}"
         text = mark.sub(repl, text)
     return text
