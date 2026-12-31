@@ -1241,7 +1241,13 @@
     }
 
     /* ── 素材集 ── */
-    .workspace.mt { grid-template-columns: 300px minmax(0, 1fr); }
+    .workspace.mt { grid-template-columns: 300px minmax(0, 1fr); grid-template-areas: "tabs tabs" "settings main"; }
+    .m-tabs { grid-area: tabs; display: flex; gap: 8px; }
+    .m-tabs button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; padding: 11px 8px; font: inherit; font-size: 14.5px; font-weight: 900; color: var(--label); background: var(--surface); border: 1px solid var(--border-strong); border-radius: 12px; cursor: pointer; }
+    .m-tabs button:hover { border-color: var(--accent); }
+    .m-tabs button[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+    .m-tabs small { font-size: 12px; font-weight: 700; opacity: 0.8; }
+    .m-tabs .is-none { opacity: 0.5; }
     .mt .settings { position: sticky; top: 72px; }
     .mt code, .guide code { padding: 1px 6px; border-radius: 6px; background: var(--surface-2); font-family: Consolas, monospace; font-size: 0.9em; word-break: break-all; }
     .m-tags { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -1256,7 +1262,7 @@
     .m-no { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
     .m-no li::before { content: "×"; color: var(--accent); }
     .m-main { grid-area: main; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-    .m-kind { scroll-margin-top: 72px; }
+    .m-kind { scroll-margin-top: 200px; }
     .m-kind .panel-title small { font-size: 12px; color: var(--muted); }
     [hidden] { display: none !important; }
     .m-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(270px, 100%), 1fr)); gap: 14px; margin-top: 12px; }
@@ -1285,8 +1291,13 @@
     .m-faq dt { font-weight: 700; color: var(--label); }
     .m-faq dd + dt { margin-top: 12px; }
     @media (max-width: 1000px) {
-      .workspace.mt { grid-template-columns: minmax(0, 1fr); grid-template-areas: "settings" "main"; gap: 16px; }
+      .workspace.mt { grid-template-columns: minmax(0, 1fr); grid-template-areas: "tabs" "settings" "main"; gap: 16px; }
       .mt .settings { position: static; }
+    }
+    @media (max-width: 600px) {
+      .m-tabs { gap: 6px; }
+      .m-tabs button { flex-wrap: wrap; gap: 0 5px; padding: 8px 4px; font-size: 12.5px; }
+      .m-tabs button > span { display: none; }
     }
   </style>
 </head>
@@ -1609,11 +1620,12 @@
 
   <div class="workspace mt">
 
+    <div class="m-tabs" id="tabs" role="tablist" aria-label="素材の種類" hidden><button type="button" role="tab" id="tab-image" data-k="image" aria-controls="image" aria-selected="true"><span>🎩</span>かぶりもの<small></small></button><button type="button" role="tab" id="tab-back" data-k="back" aria-controls="back" aria-selected="false"><span>🌸</span>動く背景<small></small></button><button type="button" role="tab" id="tab-audio" data-k="audio" aria-controls="audio" aria-selected="false"><span>🔊</span>効果音<small></small></button></div>
+
     <div class="settings">
       <div class="panel" id="filter" hidden>
         <div class="panel-body">
           <div class="panel-title"><span class="sec-icon">🔍</span>しぼりこみ</div>
-          <div class="field"><span class="field-label">種類</span><div class="m-tags" id="f-kind" role="group" aria-label="種類"><button type="button" data-k="" aria-pressed="true">すべて</button><button type="button" data-k="image" aria-pressed="false">画像</button><button type="button" data-k="back" aria-pressed="false">動く背景</button><button type="button" data-k="audio" aria-pressed="false">効果音</button></div></div>
           <div class="field"><span class="field-label">使う場面</span><div class="m-tags" id="f-tag" role="group" aria-label="使う場面"><button type="button" data-t="" aria-pressed="true">すべて</button><button type="button" data-t="お正月" aria-pressed="false">お正月</button><button type="button" data-t="冬" aria-pressed="false">冬</button><button type="button" data-t="節分" aria-pressed="false">節分</button><button type="button" data-t="春" aria-pressed="false">春</button><button type="button" data-t="お祝い" aria-pressed="false">お祝い</button><button type="button" data-t="クイズ" aria-pressed="false">クイズ</button><button type="button" data-t="いつでも" aria-pressed="false">いつでも</button></div></div>
         </div>
       </div>
@@ -1638,7 +1650,7 @@
     <main class="m-main">
       <section class="panel m-kind" id="image">
         <div class="panel-body">
-          <h2 class="panel-title"><span class="sec-icon">🎩</span>かぶりもの・小物<small>23枚</small></h2>
+          <h2 class="panel-title"><span class="sec-icon">🎩</span>かぶりもの・小物<small>5種類・23枚</small></h2>
           <p class="field-note">背景が透明な PNG です。VTube Studio で頭に付けたり、OBS に置いたりできます。</p>
           <div class="m-list m-list-image">
           <div class="m-card m-image" id="sheep" data-kind="image" data-tags="お正月 冬">
@@ -1817,7 +1829,7 @@
           </div>
         </div>
       </section>
-      <p class="panel panel-body field-note" id="none" hidden>この組み合わせの素材は、まだありません。</p>
+      <p class="panel panel-body field-note" id="none" hidden>この場面の素材は、まだありません。数字が出ているほかのタブか、ほかの場面をどうぞ。</p>
     </main>
   </div>
 
@@ -1958,21 +1970,52 @@
       b.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') set(false); });
       b.addEventListener('click', () => set(v.paused));
     });
-    // 種類と場面で絞り込む
-    const sel = { k: '', t: '' };
-    const pick = (key, v) => {
-      sel[key] = v;
-      document.querySelectorAll('[data-' + key + ']').forEach((b) => b.setAttribute('aria-pressed', b.dataset[key] === v));
-      cards.forEach((c) => { c.hidden = !((!sel.t || c.dataset.tags.split(' ').includes(sel.t)) && (!sel.k || c.dataset.kind === sel.k)); });
-      document.querySelectorAll('.m-kind').forEach((x) => { x.hidden = !x.querySelector('.m-card:not([hidden])'); });
-      document.getElementById('none').hidden = cards.some((c) => !c.hidden);
+    // 種類はタブで1つずつ、場面は左で絞り込む。タブの数字は、選んでいる場面の素材の数
+    const tabs = [...document.querySelectorAll('.m-tabs button')], secs = [...document.querySelectorAll('.m-kind')];
+    let kind = secs[0].id, tag = '';
+    const draw = () => {
+      cards.forEach((c) => { c.hidden = !!tag && !c.dataset.tags.split(' ').includes(tag); });
+      const n = (k) => cards.filter((c) => c.dataset.kind === k && !c.hidden).length;
+      secs.forEach((s) => { s.hidden = (tabs.length > 0 && s.id !== kind) || !n(s.id); });
+      tabs.forEach((b) => {
+        const on = b.dataset.k === kind;
+        b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1;
+        b.querySelector('small').textContent = n(b.dataset.k); b.classList.toggle('is-none', !n(b.dataset.k));
+      });
+      document.querySelectorAll('[data-t]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.t === tag));
+      document.getElementById('none').hidden = secs.some((s) => !s.hidden);
       if (now && now.closest('[hidden]')) stop();
+      document.querySelectorAll('[hidden] video').forEach((v) => { v.pause(); v.parentNode.setAttribute('aria-pressed', 'false'); });
     };
-    document.getElementById('filter').hidden = false;
-    document.getElementById('filter').addEventListener('click', (e) => {
-      const b = e.target.closest('button');
-      if (b) 'k' in b.dataset ? pick('k', b.dataset.k) : pick('t', b.dataset.t);
+    // #audio や #se-dodon（素材1つ）で、そのタブを開く
+    const fromHash = () => {
+      const x = document.getElementById(decodeURIComponent(location.hash.slice(1))), c = x && x.matches('.m-kind, .m-card') ? x : null;
+      if (!c) return;
+      kind = c.dataset.kind || c.id; tag = ''; draw();
+      if (c.classList.contains('m-card')) c.scrollIntoView();
+    };
+    const open = (k) => { kind = k; draw(); history.replaceState(null, '', '#' + k); };
+    tabs.forEach((b, i) => {
+      b.addEventListener('click', () => open(b.dataset.k));
+      b.addEventListener('keydown', (e) => {
+        const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+        if (!d) return;
+        e.preventDefault();
+        const x = tabs[(i + d + tabs.length) % tabs.length];
+        open(x.dataset.k); x.focus();
+      });
     });
+    if (tabs.length) {
+      document.getElementById('tabs').hidden = false;
+      secs.forEach((s) => { s.setAttribute('role', 'tabpanel'); s.setAttribute('aria-labelledby', 'tab-' + s.id); });
+    }
+    document.getElementById('filter').hidden = false;
+    document.getElementById('f-tag').addEventListener('click', (e) => {
+      const b = e.target.closest('button');
+      if (b) { tag = b.dataset.t; draw(); }
+    });
+    addEventListener('hashchange', fromHash);
+    draw(); fromHash();
   })();
   </script>
 </body>
