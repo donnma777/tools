@@ -552,6 +552,29 @@
             "<path d=\"M7 4h12a2 2 0 0 1 2 2v10\" />",
             "<path d=\"M3 17l4-4 4 4 2-2 4 4\" />"
           ]
+        },
+        {
+          "id": "tsunagi",
+          "name": "Tsunagi（繋）",
+          "links": [
+            {
+              "label": "ダウンロード",
+              "href": "https://github.com/donnma777/tsunagi-video/releases",
+              "external": true
+            },
+            {
+              "label": "解説ページ",
+              "href": "tsunagi/",
+              "external": false
+            }
+          ],
+          "tag": "Windows アプリ",
+          "kind": "Windows",
+          "desc": "動画や写真を入れると下書きができて、あとは直すだけの動画づくりアプリ。文字起こしの字幕、自分の立ち絵が話す解説、モザイク、縦動画も。インストール不要で、ZIP を展開してすぐ使えます。",
+          "icon": [
+            "<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\" />",
+            "<path d=\"M10 9l5 3-5 3z\" />"
+          ]
         }
       ]
     },

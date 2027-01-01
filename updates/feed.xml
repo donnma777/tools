@@ -6,7 +6,14 @@
   <description>新しく公開したツールと、追加した機能のお知らせ</description>
   <language>ja</language>
   <atom:link href="https://donnma.com/tool/updates/feed.xml" rel="self" type="application/rss+xml"/>
-  <lastBuildDate>Fri, 01 Jan 2027 18:00:00 +0900</lastBuildDate>
+  <lastBuildDate>Sat, 02 Jan 2027 18:00:00 +0900</lastBuildDate>
+  <item>
+    <title>【公開】Tsunagi（繋）：動画を入れると下書きができる Windows の動画編集アプリ。立ち絵の解説も</title>
+    <link>https://donnma.com/tool/tsunagi/</link>
+    <guid isPermaLink="false">donnma-tools:2027-01-02:tsunagi</guid>
+    <pubDate>Sat, 02 Jan 2027 18:00:00 +0900</pubDate>
+    <description>動画を入れると下書きができる Windows の動画編集アプリ。立ち絵の解説も</description>
+  </item>
   <item>
     <title>【追加】配信パネルメーカー：黒板・手帳・ドット絵など見た目8種類、「休憩」「新記録」など演出8種類、ひな形6種類を追加</title>
     <link>https://donnma.com/tool/panel/</link>
@@ -139,13 +146,6 @@
     <guid isPermaLink="false">donnma-tools:2026-12-17:image-edit</guid>
     <pubDate>Thu, 17 Dec 2026 18:00:00 +0900</pubDate>
     <description>モザイク・切り抜き・文字入れなどをブラウザだけで</description>
-  </item>
-  <item>
-    <title>【公開】配信パネルメーカー：表・カウンター・テロップなどを OBS に表示</title>
-    <link>https://donnma.com/tool/panel/</link>
-    <guid isPermaLink="false">donnma-tools:2026-12-17:panel</guid>
-    <pubDate>Thu, 17 Dec 2026 18:00:00 +0900</pubDate>
-    <description>表・カウンター・テロップなどを OBS に表示</description>
   </item>
 </channel>
 </rss>

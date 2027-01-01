@@ -1,6 +1,6 @@
 {
-  "": {"hash": "53897b14210c3126", "date": "2027-01-01"},
-  "updates/": {"hash": "496f847d23aeb3ba", "date": "2027-01-01"},
+  "": {"hash": "3d9ed04c8a13c761", "date": "2027-01-02"},
+  "updates/": {"hash": "56d3531fd9426e7c", "date": "2027-01-02"},
   "materials/": {"hash": "2d0be2efc8194232", "date": "2027-01-01"},
   "chat-css-generator/": {"hash": "e4ee994c65053203", "date": "2026-10-01"},
   "youtube-subscribers/": {"hash": "4c0389e23681dc88", "date": "2026-12-29"},
@@ -52,6 +52,7 @@
   "wp-sns-post/": {"hash": "d4b8fce25598aed3", "date": "2026-11-11"},
   "kanade/": {"hash": "1d614b3c3f8e8b26", "date": "2026-12-17"},
   "kasane/": {"hash": "19b94e5962eb7168", "date": "2026-12-17"},
+  "tsunagi/": {"hash": "7bcabf2904f17c0f", "date": "2027-01-02"},
   "wp-folder-upload/": {"hash": "8c12a75d5c119b76", "date": "2026-12-29"},
   "wp-webp-upload/": {"hash": "0cb69edf90202287", "date": "2026-12-29"},
   "terms/": {"hash": "e04985255bf8b8bd", "date": "2027-01-01"}
