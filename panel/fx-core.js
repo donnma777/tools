@@ -13,11 +13,12 @@
 
   const W = 1920, H = 1080, PI = Math.PI;
   const BASE = (document.currentScript && document.currentScript.src || location.href).replace(/[^/]*$/, '');
-  const VER = '20261231a';
+  const VER = '20270101a';
 
   const SE = {
     ok: '正解', ng: '不正解', count: 'カウントダウン', jajan: 'ジャジャーン', roll: 'ドラムロール', clap: '拍手',
     clear: 'ファンファーレ', levelup: 'レベルアップ', kira: 'キラーン', dodon: 'ドドン', gaan: 'ガーン', chin: 'チーン',
+    poyon: 'ポヨン', whistle: 'ホイッスル', hotto: 'ほっとする音', jingle: 'お知らせのジングル', bell: '祝福のベル', kirakira: 'きらきら', suzu: '鈴', cracker: 'クラッカー',
   };
   const FONTS = {
     'Mochiy Pop One': { name: 'ポップ', w: 400 },
@@ -156,6 +157,24 @@
   // ○・×・キラッの下に出す文字（なくてもよい）
   const caption = (s, t, d, cy = 930) => { x.globalAlpha = cl((d - t) / 0.4); word(s, W / 2, cy, 140, '#fffbe0', '#ffb703', pop(t, 0.2)); x.globalAlpha = 1; };
 
+  function heart(cx, cy, r, c, rot = 0, a = 1) {
+    if (r <= 0) return;
+    x.save(); x.translate(cx, cy); x.rotate(rot); x.scale(r, r); x.globalAlpha = a; x.fillStyle = c;
+    x.beginPath(); x.moveTo(0, 0.9); x.bezierCurveTo(-1.5, -0.1, -0.95, -1.05, -0.45, -0.95); x.bezierCurveTo(-0.15, -0.9, 0, -0.65, 0, -0.5);
+    x.bezierCurveTo(0, -0.65, 0.15, -0.9, 0.45, -0.95); x.bezierCurveTo(0.95, -1.05, 1.5, -0.1, 0, 0.9); x.fill();
+    x.fillStyle = '#ffffff88'; x.beginPath(); x.ellipse(-0.48, -0.5, 0.2, 0.13, -0.6, 0, 2 * PI); x.fill(); x.restore();
+  }
+  function flake(cx, cy, r, rot, a) { // 雪の結晶
+    x.save(); x.translate(cx, cy); x.rotate(rot); x.globalAlpha = a; x.strokeStyle = '#fff'; x.lineWidth = Math.max(2, r * 0.1); x.lineCap = 'round';
+    x.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const an = i * PI / 3, c = Math.cos(an), s = Math.sin(an);
+      x.moveTo(0, 0); x.lineTo(c * r, s * r);
+      for (const b of [-0.6, 0.6]) { x.moveTo(c * r * 0.58, s * r * 0.58); x.lineTo(c * r * 0.58 + Math.cos(an + b) * r * 0.34, s * r * 0.58 + Math.sin(an + b) * r * 0.34); }
+    }
+    x.stroke(); x.restore();
+  }
+
   // ── 種類：len 長さ（秒）、t・t2 最初の文字、se 音、see 見本にする時刻 ──
   const KINDS = {
     ok: { name: '正解', icon: '⭕', col: '#ff4d6d', len: 2, t: '', se: 'ok', see: 0.8, draw(t) {
@@ -272,6 +291,96 @@
         x.globalAlpha = a * 0.9; x.fillStyle = ['#c9742b', '#a94f1d', '#d9a441'][i % 3]; x.beginPath(); x.ellipse(0, 0, 24, 10, 0, 0, 2 * PI); x.fill(); x.restore();
       }
       x.globalAlpha = a; word(O.t, W / 2, H / 2, 240, '#ffffff', '#b9b9c9', 0.9 + 0.1 * ease(t / 2));
+    } },
+    donmai: { name: 'ドンマイ', icon: '🙆', col: '#2fb7a3', len: 2.8, t: 'ドンマイ!', se: 'poyon', see: 1, draw(t) {
+      const a = fade(t, 2.8, 0.12, 0.5), b = Math.abs(Math.cos(t * 7.5)) * Math.exp(-t * 2.6), q = Math.exp(-t * 3) * Math.sin(t * 15) * 0.22;
+      x.globalAlpha = a; rays(t, W / 2, H / 2, '170,245,225', 0.45, 14, 1100); x.globalAlpha = a;
+      for (let i = 0; i < many(16); i++) { // まわりで咲く花
+        const an = i / Math.max(1, many(16)) * 2 * PI + 0.2, k = pop(t, 0.15 + rnd(i) * 0.35), r = (30 + rnd(i + 3) * 26) * Math.max(0, k);
+        x.save(); x.translate(W / 2 + Math.cos(an) * (720 + rnd(i + 5) * 130), H / 2 + Math.sin(an) * (330 + rnd(i + 6) * 90)); x.rotate(t * 0.8 + i);
+        x.fillStyle = CF[i % 6]; for (let j = 0; j < 5; j++) { x.beginPath(); x.arc(Math.cos(j * 1.2566) * r, Math.sin(j * 1.2566) * r, r * 0.68, 0, 2 * PI); x.fill(); }
+        x.fillStyle = '#fffbe0'; x.beginPath(); x.arc(0, 0, r * 0.55, 0, 2 * PI); x.fill(); x.restore();
+      }
+      x.save(); x.translate(W / 2, H / 2 + 120 - b * 260); x.scale(1 + q, 1 - q); x.globalAlpha = a; word(O.t, 0, -120, 260, '#f0fffa', '#2fb7a3', ease(t / 0.15)); x.restore();
+    } },
+    timeup: { name: 'タイムアップ', icon: '⏰', col: '#ff4b4b', len: 3.2, t: 'そこまで!', se: 'whistle', see: 1.3, draw(t) {
+      const a = fade(t, 3.2, 0.1, 0.5), s = t > 0.35 ? Math.exp(-(t - 0.35) * 2.6) * 24 * O.amt : 0, r = 300 * O.size;
+      x.globalAlpha = a; dark(0.4);
+      x.save(); x.translate(W / 2 + Math.sin(t * 75) * s, H / 2 - 110); x.rotate(Math.sin(t * 62) * s * 0.004); x.scale(...[0, 0].fill(Math.max(0.01, pop(t))));
+      x.globalAlpha = a; x.fillStyle = O.color || '#ff4b4b';
+      for (const q of [-1, 1]) { x.beginPath(); x.arc(q * r * 0.66, -r * 0.86, r * 0.3, 0, 2 * PI); x.fill(); x.save(); x.rotate(q * 0.55); x.fillRect(-r * 0.07, r * 0.9, r * 0.14, r * 0.32); x.restore(); }
+      for (const [k, c] of [[1.08, '#3a1424'], [1.03, O.color || '#ff4b4b'], [0.86, '#fffdf5']]) { x.fillStyle = c; x.beginPath(); x.arc(0, 0, r * k, 0, 2 * PI); x.fill(); }
+      x.fillStyle = '#3a1424'; for (let i = 0; i < 12; i++) { x.save(); x.rotate(i * PI / 6); x.fillRect(-r * 0.02, -r * 0.8, r * 0.04, r * (i % 3 ? 0.08 : 0.15)); x.restore(); }
+      x.strokeStyle = '#3a1424'; x.lineCap = 'round';
+      for (const [an, l, w] of [[-0.06 * PI * (1 - ease(t / 0.35)), 0.42, 0.075], [-2 * PI * (1 - ease(t / 0.35)), 0.66, 0.05]]) { x.lineWidth = r * w; x.beginPath(); x.moveTo(0, 0); x.lineTo(Math.sin(an) * r * l, -Math.cos(an) * r * l); x.stroke(); }
+      x.restore();
+      ring(t - 0.35, W / 2, H / 2 - 110, '#fff', 40, 0.8, 1100);
+      x.globalAlpha = a; word(O.t, W / 2, H / 2 + 300, 220, '#fff3b0', '#ff4b4b', pop(t, 0.4), -0.04);
+    } },
+    rest: { name: '休憩', icon: '☕', col: '#c98a4b', len: 5, t: 'ちょっと休憩', se: 'hotto', see: 2, draw(t) {
+      const a = fade(t, 5, 0.5, 0.8), cx = W / 2, cy = 430, k = Math.max(0.01, back(t / 0.5)) * O.size;
+      x.globalAlpha = a; dark(0.5, '48,28,20'); glow(cx, cy, 720, '255,214,150', 0.42 * O.amt);
+      for (let i = 0; i < many(20); i++) { const p = (rnd(i) + t * 0.07) % 1; x.globalAlpha = a * Math.sin(p * PI) * 0.45; x.fillStyle = '#ffe2b0'; x.beginPath(); x.arc(rnd(i + 20) * W, H * (1.05 - p * 1.1), 10 + rnd(i + 8) * 34, 0, 2 * PI); x.fill(); }
+      x.save(); x.translate(cx, cy + 40); x.scale(k, k); x.globalAlpha = a;
+      for (const q of [-70, 0, 70]) { // 湯気
+        x.strokeStyle = '#ffffffcc'; x.lineWidth = 17; x.lineCap = 'round'; x.beginPath();
+        for (let j = 0; j <= 14; j++) x.lineTo(q + Math.sin(j * 0.55 - t * 3 + q) * (7 + j * 1.3), -95 - j * 11);
+        x.globalAlpha = a * (0.5 + 0.3 * Math.sin(t * 2 + q)); x.stroke();
+      }
+      x.globalAlpha = a; x.fillStyle = '#fff6e6'; x.beginPath(); x.ellipse(0, 175, 250, 34, 0, 0, 2 * PI); x.fill(); x.fillStyle = '#e6d3b8'; x.beginPath(); x.ellipse(0, 168, 150, 17, 0, 0, 2 * PI); x.fill();
+      x.strokeStyle = '#fff6e6'; x.lineWidth = 30; x.beginPath(); x.arc(168, 30, 58, -1.4, 1.5); x.stroke();
+      x.fillStyle = '#fffaf0'; x.beginPath(); x.moveTo(-170, -60); x.bezierCurveTo(-165, 110, -110, 165, 0, 165); x.bezierCurveTo(110, 165, 165, 110, 170, -60); x.fill();
+      x.beginPath(); x.ellipse(0, -60, 170, 36, 0, 0, 2 * PI); x.fill(); x.fillStyle = '#7a4a2b'; x.beginPath(); x.ellipse(0, -58, 150, 27, 0, 0, 2 * PI); x.fill();
+      heart(0, 50, 36, O.color || '#e58a6a', 0, a);
+      x.restore();
+      x.globalAlpha = a; word(O.t, W / 2, 815 + Math.sin(t * 2) * 8, 180, '#fff6e0', '#c98a4b', ease((t - 0.25) / 0.5));
+    } },
+    okaeri: { name: 'おかえり', icon: '🏠', col: '#ff8a3d', len: 4.4, t: 'おかえり!', se: 'jingle', see: 1.6, draw(t) {
+      const a = cl((4.4 - t) / 0.5), y = -260 + 260 * back(t / 0.6);
+      x.globalAlpha = a;
+      for (const [x0, x1, d] of [[-40, 1000, 190], [920, W + 40, 190]]) { // 旗のかざり
+        const at = u => [x0 + (x1 - x0) * u, y + 30 + d * 4 * u * (1 - u) + Math.sin(t * 2.4 + u * 5) * 7];
+        x.strokeStyle = '#fff'; x.lineWidth = 7; x.beginPath(); for (let i = 0; i <= 30; i++) x.lineTo(...at(i / 30)); x.stroke();
+        for (let i = 0; i < 8; i++) { const [fx, fy] = at((i + 0.5) / 8); x.save(); x.translate(fx, fy); x.rotate(Math.sin(t * 3.2 + i) * 0.14); x.fillStyle = CF[(i + (x0 > 0 ? 3 : 0)) % 6]; x.beginPath(); x.moveTo(-46, 0); x.lineTo(46, 0); x.lineTo(0, 104); x.fill(); x.fillStyle = '#ffffff66'; x.beginPath(); x.moveTo(-46, 0); x.lineTo(46, 0); x.lineTo(37, 20); x.lineTo(-37, 20); x.fill(); x.restore(); }
+      }
+      x.globalAlpha = a; rays(t, W / 2, H / 2 + 40, '255,226,150', 0.4, 18, 1100); x.globalAlpha = 1; cracker(t - 0.3, 110, 4);
+      x.globalAlpha = a; word(O.t, W / 2, H / 2 + 40 - Math.abs(Math.sin(t * 5)) * 46 * Math.exp(-t * 0.9), 270, '#fff8dc', '#ff8a3d', pop(t, 0.25));
+    } },
+    record: { name: '新記録', icon: '👑', col: '#ffc62e', len: 4.8, t: '新記録!!', se: 'bell', see: 1.8, draw(t) {
+      const a = cl((4.8 - t) / 0.5), u = t - 0.3, k = O.size;
+      x.globalAlpha = a; dark(0.45 * cl(t / 0.3), '40,20,60'); rays(t, W / 2, H / 2, '255,220,110', 0.6, 20); x.globalAlpha = 1;
+      flash(u, '255,246,210', 0.55, 0.6); ring(u, W / 2, H / 2, '#ffe48a', 60); rain(u, 90, 4.5);
+      x.save(); x.translate(W / 2, H / 2 - 235 - 420 * (1 - back(u / 0.5))); x.rotate(Math.sin(t * 2.2) * 0.05); x.scale(k, k); x.globalAlpha = a * cl(u / 0.1); // 王冠
+      x.lineJoin = 'round'; x.beginPath(); for (const q of [[-180, 95], [-210, -85], [-100, 5], [0, -130], [100, 5], [210, -85], [180, 95]]) x.lineTo(...q); x.closePath();
+      x.strokeStyle = '#5a3410'; x.lineWidth = 26; x.stroke(); const g = x.createLinearGradient(0, -130, 0, 95); g.addColorStop(0, '#fff3b0'); g.addColorStop(1, '#f2a90f'); x.fillStyle = g; x.fill();
+      x.fillStyle = '#d98a06'; x.fillRect(-176, 56, 352, 34);
+      for (const [px, py, c] of [[-210, -85, '#ff5d8f'], [0, -130, '#3ec1d3'], [210, -85, '#ff5d8f'], [-90, 73, '#fff'], [0, 73, '#ff5d8f'], [90, 73, '#fff']]) { x.fillStyle = '#5a3410'; x.beginPath(); x.arc(px, py, py < 0 ? 31 : 17, 0, 2 * PI); x.fill(); x.fillStyle = c; x.beginPath(); x.arc(px, py, py < 0 ? 22 : 11, 0, 2 * PI); x.fill(); }
+      x.restore();
+      for (let i = 0; i < many(18); i++) { const p = (rnd(i) + t * 0.6) % 1; x.globalAlpha = a; star(W / 2 + (rnd(i + 20) - 0.5) * 1500, H / 2 + (rnd(i + 40) - 0.5) * 800, (16 + rnd(i + 30) * 38) * Math.sin(p * PI), 0.1, i % 2 ? '#fff' : '#ffe48a'); }
+      x.globalAlpha = a; word(O.t, W / 2, H / 2 + 110, 290, '#fffbe0', '#ffb703', pop(u, 0.12), -0.03);
+    } },
+    heart: { name: 'ハート', icon: '💖', col: '#ff5d8f', len: 4.2, t: 'ありがとう!', se: 'kirakira', see: 1.8, draw(t) {
+      const c = O.color || '#ff5d8f', cs = [c, '#ff9ec4', '#ffc2d9', '#ff7aa8', '#ffffff'];
+      for (let i = 0; i < many(70); i++) {
+        const s = rnd(i + 3) * 1.5, v = 330 + rnd(i + 7) * 330, u = t - s; if (u < 0) continue;
+        const py = H + 80 - u * v; if (py < -80) continue;
+        heart(rnd(i) * W + Math.sin(t * 2 + i) * 46, py, (22 + rnd(i + 11) * 46) * Math.min(1, u * 4), cs[i % 5], Math.sin(t * 1.8 + i) * 0.3, 0.92 * cl((4.2 - t) / 0.7));
+      }
+      if (!O.t.trim()) { const k = pop(t, 0.1) * (1 + 0.06 * Math.sin(t * 9)); heart(W / 2, H / 2, 250 * O.size * k, c, 0, cl((4.2 - t) / 0.5)); }
+      x.globalAlpha = cl((4.2 - t) / 0.5); word(O.t, W / 2, H / 2, 230, '#fff0f6', '#ff5d8f', pop(t, 0.15) * (1 + 0.025 * Math.sin(t * 9)));
+    } },
+    snow: { name: '雪', icon: '❄️', col: '#7cc4ff', len: 5.2, t: '', se: 'suzu', see: 2.4, draw(t) {
+      const a = fade(t, 5.2, 0.5, 0.9), g = x.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, `rgba(150,205,255,${0.3 * a * O.dim})`); g.addColorStop(1, `rgba(225,242,255,${0.12 * a * O.dim})`); x.fillStyle = g; x.fillRect(0, 0, W, H);
+      for (let i = 0; i < many(150); i++) {
+        const z = rnd(i + 2), v = 150 + z * 230, py = ((rnd(i + 9) * (H + 160) + t * v) % (H + 160)) - 80, px = rnd(i) * W + Math.sin(t * 1.3 + i) * (20 + z * 40), al = a * (0.5 + z * 0.5);
+        if (i % 4) { x.globalAlpha = al; x.fillStyle = '#fff'; x.beginPath(); x.arc(px, py, 4 + z * 9, 0, 2 * PI); x.fill(); } else flake(px, py, 20 + z * 42, t * (rnd(i + 5) - 0.5) * 1.6 + i, al);
+      }
+      caption(O.t, t, 5.2, H / 2);
+    } },
+    paper: { name: '紙ふぶき', icon: '🎊', col: '#ffb703', len: 4.5, t: '', se: 'cracker', see: 1, draw(t) {
+      cracker(t, 210, 4.3); cracker(t - 0.45, 130, 3.8); rain(t - 0.3, 130, 4.2);
+      caption(O.t, t, 4.5, H / 2);
     } },
   };
 

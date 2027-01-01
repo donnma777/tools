@@ -1140,6 +1140,22 @@
       box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.15);
     }
 
+    /* パネルの色と、目立たせる色（右下） */
+    #themes button i {
+      width: 24px;
+      height: 18px;
+      border-radius: 5px;
+      border: 1px solid var(--border-strong);
+      box-shadow: none;
+    }
+
+    #themes button {
+      gap: 7px;
+      padding: 8px;
+      font-size: 11.5px;
+      line-height: 1.25;
+    }
+
     .themes button[aria-pressed="true"] {
       border-color: var(--accent);
       box-shadow: 0 0 0 1px var(--accent);
@@ -3023,17 +3039,17 @@
           <li><b>テロップ</b>：お知らせ・今やっていること。流れる・切り替え・止めたまま、から選べます。1行に1つずつ書きます。</li>
           <li><b>タイマー</b>：ストップウォッチ（ラップつき）、残り時間（休憩など）、決めた時刻まで（配信終了まで など）。</li>
           <li><b>メモ</b>：自由に書けるメモ。OBS に出すことも、自分だけのメモ（OBS に出さない）にもできます。</li>
-          <li><b>演出</b>：「正解！」「CLEAR!!」「ガーン…」などの派手なアニメーションが、効果音つきで画面いっぱいに1回だけ流れます。文字・色・音・強さは変えられます。</li>
+          <li><b>演出</b>：「正解！」「CLEAR!!」「新記録!!」「ちょっと休憩」などのアニメーション20種類が、効果音つきで画面いっぱいに1回だけ流れます。文字・色・音・強さは変えられます。キーで流せるのは上から12個までなので、よく使うものを上に並べてください。</li>
           <li>よく使う形は「📋 ひな形から」で、すぐ作れます。表・チェックリスト・カウンターには小さな画像（アイコン）も付けられます。</li>
         </ul>
       </div>
     </details>
     <details class="sec" id="se-sec">
-      <summary><span class="sec-icon">🔊</span>効果音だけを保存する（12個）</summary>
+      <summary><span class="sec-icon">🔊</span>効果音だけを保存する（20個）</summary>
       <div class="panel-body">
         <p class="field-note">「演出」で使っている効果音は、音だけでも保存できます（MP3）。Stream Deck のサウンドボードや動画の編集などに。どんまが計算で作った自作の音なので、<b>配信・動画で無料で使えます</b>（収益化していても大丈夫です。クレジットは要りません）。音のファイルそのものの二次配布・販売はしないでください（<a href="../terms/">利用規約</a>）。</p>
         <div class="se-list" id="se-list"></div>
-        <button class="btn btn-sm btn-primary" type="button" id="se-zip">⬇ 12個まとめて保存（ZIP）</button>
+        <button class="btn btn-sm btn-primary" type="button" id="se-zip">⬇ 20個まとめて保存（ZIP）</button>
       </div>
     </details>
     <details class="sec">
@@ -3089,8 +3105,8 @@
 
   <script src="../common/ask.js?v=20260929a"></script>
   <script src="../common/zip.js?v=20261218"></script>
-  <script src="fx-core.js?v=20261231a"></script>
-  <script src="panel-core.js?v=20261231a"></script>
+  <script src="fx-core.js?v=20270101a"></script>
+  <script src="panel-core.js?v=20270101a"></script>
   <script>
     (() => {
       'use strict';
@@ -3235,6 +3251,8 @@
       // ── ひな形 ──
       const TPLS = [
         { name: '戦績表', sub: '表：キャラ・勝ち・負け', make: () => K.newPanel('table') },
+        { name: '大会のスコア', sub: '表：試合ごとの点と合計', make: () => ({ ...K.newPanel('table'), title: 'スコア', cols: ['left', 'center', 'center', 'center', 'center'].map(align => ({ align })), rows: [['チーム', '1', '2', '3', '合計'], ['A', '', '', '', ''], ['B', '', '', '', ''], ['C', '', '', '', ''], ['D', '', '', '', '']].map((r, i) => r.map((t, j) => ({ t, ...(i && j === 4 ? { b: true } : {}) }))) }) },
+        { name: '対戦スコア', sub: 'カウンター：自分と相手', make: () => ({ ...K.newPanel('counter'), title: '2本先取', showTitle: true, pos: 'tc', items: [{ label: '自分', value: 0, step: 1, goal: '2', unit: '' }, { label: '相手', value: 0, step: 1, goal: '2', unit: '' }] }) },
         { name: '勝ち・負け・勝率', sub: 'カウンター', make: () => ({ ...K.newPanel('counter'), items: [{ label: '勝ち', value: 0, step: 1, goal: '', unit: '' }, { label: '負け', value: 0, step: 1, goal: '', unit: '' }], rate: true }) },
         { name: 'デス数', sub: 'カウンター', make: () => ({ ...K.newPanel('counter'), items: [{ label: 'デス', value: 0, step: 1, goal: '', unit: '回' }] }) },
         { name: 'ガチャ記録', sub: 'カウンター：回した数・★5', make: () => ({ ...K.newPanel('counter'), title: 'ガチャ', showTitle: true, items: [{ label: '回した数', value: 0, step: 10, goal: '', unit: '連' }, { label: '★5', value: 0, step: 1, goal: '', unit: '体' }] }) },
@@ -3242,13 +3260,17 @@
         { name: '今日のやること', sub: 'チェックリスト', make: () => ({ ...K.newPanel('check'), title: '今日のやること', items: [{ t: 'ボスを倒す', done: false }, { t: '素材を集める', done: false }, { t: '次のエリアへ', done: false }] }) },
         { name: '配信の進行表', sub: 'チェックリスト：今の項目に NOW', make: () => ({ ...K.newPanel('check'), title: '本日の流れ', now: true, bar: false, items: [{ t: 'オープニング', done: false }, { t: '雑談', done: false }, { t: 'ゲーム', done: false }, { t: 'エンディング', done: false }] }) },
         { name: '参加型の順番待ち', sub: 'チェックリスト：終わった人は隠す', make: () => ({ ...K.newPanel('check'), title: '参加の順番', now: true, done: 'hide', bar: false, items: [{ t: '1人目', done: false }, { t: '2人目', done: false }, { t: '3人目', done: false }] }) },
-        { name: '派手な演出', sub: '演出：12種類・効果音つき', make: () => K.newPanel('fx') },
+        { name: '歌枠のセットリスト', sub: 'チェックリスト：歌った曲はうすく', make: () => ({ ...K.newPanel('check'), title: 'セットリスト', now: true, done: 'dim', bar: false, items: ['1曲目', '2曲目', '3曲目', '4曲目'].map(t => ({ t, done: false })) }) },
+        { name: '派手な演出', sub: '演出：20種類・効果音つき', make: () => K.newPanel('fx') },
+        { name: '休憩・おかえりの演出', sub: '演出：休憩・おかえり・ハート・雪', make: () => ({ ...K.newPanel('fx'), title: '休憩・おかえり', items: ['rest', 'okaeri', 'heart', 'snow', 'paper'].map(k => K.newFx(k)) }) },
         { name: 'クイズ用の演出', sub: '演出：出題・正解・不正解・結果', make: () => ({ ...K.newPanel('fx'), title: 'クイズ', items: [{ ...K.newFx('jajan'), name: '出題', t: '問題!' }, { ...K.newFx('ok'), t: '正解!' }, { ...K.newFx('ng'), t: '残念…' }, K.newFx('result'), K.newFx('congrats')] }) },
         { name: 'お知らせテロップ', sub: 'テロップ：流れる', make: () => K.newPanel('telop') },
         { name: '休憩タイマー', sub: 'タイマー：10分の残り時間', make: () => ({ ...K.newPanel('timer'), title: '休憩中', showTitle: true, mode: 'down', dur: 600, endText: 'まもなく再開！', pos: 'cc', fs: 80 }) },
         { name: 'ストップウォッチ（RTA）', sub: 'タイマー：ラップ・0.1 秒', make: () => ({ ...K.newPanel('timer'), mode: 'up', ms: true, pos: 'tr' }) },
+        { name: '耐久の経過時間', sub: 'タイマー：経った時間', make: () => ({ ...K.newPanel('timer'), title: '○○するまで終われません', showTitle: true, mode: 'up', pos: 'tr' }) },
         { name: '終わりの時刻まで', sub: 'タイマー：決めた時刻までの残り', make: () => ({ ...K.newPanel('timer'), title: '配信終了まで', showTitle: true, mode: 'clock', target: '23:00', fs: 36, pos: 'tr' }) },
         { name: '配信メモ（OBS に出す）', sub: 'メモ', make: () => ({ ...K.newPanel('memo'), title: '今日の配信', text: '# 今日のゲーム\n○○ を最後までやります\n\n- コメント大歓迎\n- **ネタバレ禁止** でお願いします' }) },
+        { name: '参加のルール', sub: 'メモ：参加型・しばりプレイに', make: () => ({ ...K.newPanel('memo'), title: '参加のルール', text: '- 参加は **1人2回** まで\n- 合言葉は **○○○○**\n- 終わったら部屋を抜けてね' }) },
         { name: '自分だけのメモ', sub: 'メモ：OBS に出さない', make: () => ({ ...K.newPanel('memo'), title: '自分用メモ', private: true, text: '話したいこと\n- \n- ' }) },
       ];
       $('tpl-list').innerHTML = TPLS.map((t, i) => `<button type="button" data-tpl="${i}">${esc(t.name)}<small>${esc(t.sub)}</small></button>`).join('');
@@ -4010,7 +4032,7 @@
       });
 
       // ── 見た目 ──
-      $('themes').innerHTML = Object.entries(K.THEMES).map(([k, t]) => `<button type="button" data-v="${k}"><i style="background:${t.accent}"></i>${t.name}</button>`).join('');
+      $('themes').innerHTML = Object.entries(K.THEMES).map(([k, t]) => `<button type="button" data-v="${k}"><i style="background:linear-gradient(135deg,transparent 58%,${t.accent} 58%),linear-gradient(135deg,${t.bg || '#3a3a46'},${t.bg2 || t.bg || '#3a3a46'})"></i>${t.name}</button>`).join('');
       $('font').innerHTML = Object.entries(K.FONTS).map(([k, n]) => `<option value="${esc(k)}">${n}</option>`).join('');
       // 変える先：このパネルだけの見た目があればそれ、なければ全体
       const lookTarget = () => { const p = cur(); return p && p.look ? p.look : S; };

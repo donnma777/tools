@@ -32,6 +32,15 @@
     neon: { name: 'ネオン', font: 'Zen Kaku Gothic New', title: 'Dela Gothic One', tw: 400, bw: 700, bg: '#0b0820', fg: '#f2f6ff', sub: '#9aa3c7', line: 'rgba(57,225,255,0.22)', head: 'rgba(57,225,255,0.1)', accent: '#39e1ff', radius: 0.4, border: '0.08em solid var(--dp-accent)', shadow: '0 0 0.6em var(--dp-accent-glow), inset 0 0 0.6em var(--dp-accent-glow)' },
     wa: { name: '和風', font: 'Shippori Mincho B1', title: 'Shippori Mincho B1', tw: 800, bw: 800, bg: '#f6efdd', fg: '#2b1d14', sub: '#7d6650', line: 'rgba(80,50,30,0.2)', head: 'rgba(200,71,58,0.1)', accent: '#c8473a', radius: 0.15, border: '0.08em solid rgba(80,50,30,0.35)', shadow: '0 6px 20px rgba(40,20,10,0.25)' },
     text: { name: '文字だけ', font: 'Zen Kaku Gothic New', title: 'Zen Kaku Gothic New', tw: 900, bw: 900, bg: '', fg: '#ffffff', sub: 'rgba(255,255,255,0.85)', line: 'rgba(255,255,255,0.35)', head: 'rgba(0,0,0,0.25)', accent: '#ffd84d', radius: 0.3, border: 'none', shadow: 'none' },
+    // bg2（・bg3）があれば、bg からのグラデーション。a は背景の濃さに掛ける数。keep は、背景をうすくしても影（枠の代わり）を残す
+    rpg: { name: 'メッセージ窓', font: 'DotGothic16', title: 'DotGothic16', tw: 400, bw: 400, bg: '#1d3a3a', bg2: '#0d1c22', fg: '#fdf6e0', sub: '#b9c6b4', line: 'rgba(232,200,122,0.24)', head: 'rgba(232,200,122,0.1)', accent: '#f0c96a', radius: 0.3, border: '0.1em solid var(--dp-accent)', shadow: 'inset 0 0 0 0.12em #0b1418, inset 0 0 0 0.17em var(--dp-accent-glow), 0 8px 24px rgba(0,0,0,0.4)' },
+    dot: { name: 'ドット絵', font: 'DotGothic16', title: 'DotGothic16', tw: 400, bw: 400, bg: '#2a2b55', fg: '#ffffff', sub: '#b6b9ea', line: 'rgba(182,185,234,0.3)', head: 'rgba(255,255,255,0.08)', accent: '#7cf2a4', radius: 0, border: 'none', shadow: '0 -0.14em 0 0 var(--dp-accent), 0 0.14em 0 0 var(--dp-accent-dark), -0.14em 0 0 0 var(--dp-accent), 0.14em 0 0 0 var(--dp-accent-dark)', keep: true },
+    board: { name: '黒板', font: 'Yomogi', title: 'Yomogi', tw: 400, bw: 400, bg: '#2a4f40', bg2: '#1f3d32', fg: '#f7f7ee', sub: '#bcd0c2', line: 'rgba(247,247,238,0.28)', head: 'rgba(247,247,238,0.07)', accent: '#ffe37d', radius: 0.18, border: '0.22em solid #94633a', shadow: 'inset 0 0 0 0.05em rgba(0,0,0,0.35), 0 8px 24px rgba(0,0,0,0.35)' },
+    note: { name: '手帳', font: 'Klee One', title: 'Klee One', tw: 600, bw: 600, bg: '#fffdf3', fg: '#3b3a44', sub: '#7c7987', line: 'rgba(90,110,150,0.25)', head: 'rgba(90,110,150,0.08)', accent: '#e2574c', radius: 0.12, border: '1px solid rgba(90,80,60,0.18)', shadow: '0 0.14em 0.5em rgba(50,40,20,0.28)' },
+    yume: { name: 'ゆめかわ', font: 'Zen Maru Gothic', title: 'Mochiy Pop One', tw: 400, bw: 700, bg: '#ffe3f1', bg2: '#eadfff', bg3: '#d9f0ff', fg: '#5a4580', sub: '#8a76b0', line: 'rgba(150,110,210,0.24)', head: 'rgba(255,255,255,0.5)', accent: '#b05ad6', radius: 0.9, border: '0.14em solid #ffffff', shadow: '0 0 0 0.07em var(--dp-accent-glow), 0 0.3em 0.9em rgba(150,110,210,0.35)' },
+    cyber: { name: 'サイバー', font: 'M PLUS 1 Code', title: 'M PLUS 1 Code', tw: 700, bw: 500, bg: '#04090d', bg2: '#0c1a1f', fg: '#eafff4', sub: '#86a79b', line: 'rgba(190,255,70,0.2)', head: 'rgba(190,255,70,0.08)', accent: '#c4ff45', radius: 0, border: '1px solid var(--dp-accent-soft)', shadow: '0 0 1em rgba(0,0,0,0.45)' },
+    lux: { name: '高級感', font: 'Shippori Mincho B1', title: 'Shippori Mincho B1', tw: 800, bw: 800, bg: '#1d1813', bg2: '#0a0806', fg: '#f8f0dd', sub: '#b9a988', line: 'rgba(217,181,102,0.26)', head: 'rgba(217,181,102,0.09)', accent: '#dcb968', radius: 0.08, border: '0.05em solid var(--dp-accent)', shadow: 'inset 0 0 0 0.14em rgba(0,0,0,0.5), inset 0 0 0 0.17em var(--dp-accent-glow), 0 8px 30px rgba(0,0,0,0.45)' },
+    glass: { name: 'すりガラスふう', font: 'Zen Kaku Gothic New', title: 'Zen Kaku Gothic New', tw: 900, bw: 700, bg: '#6f819f', bg2: '#2c3750', a: 0.72, fg: '#ffffff', sub: 'rgba(255,255,255,0.78)', line: 'rgba(255,255,255,0.26)', head: 'rgba(255,255,255,0.12)', accent: '#9fe0ff', radius: 0.6, border: '1px solid rgba(255,255,255,0.5)', shadow: 'inset 0 0.06em 0 rgba(255,255,255,0.45), 0 8px 30px rgba(10,20,40,0.3)' },
   };
   const FONTS = {
     '': 'テーマに合わせる',
@@ -39,7 +48,25 @@
     'Zen Maru Gothic': '丸ゴシック',
     'Shippori Mincho B1': '明朝',
     'Dela Gothic One': '太いゴシック',
+    'DotGothic16': 'ドット文字',
+    'Yomogi': '手書き（チョーク）',
+    'Klee One': '手書き（ペン）',
+    'M PLUS 1 Code': '機械ふう',
   };
+  // 太さが1つしかないフォント（太くすると、にじんで読みにくい）
+  const THIN = ['Dela Gothic One', 'DotGothic16', 'Yomogi'];
+  // ページの <link> に入れていないフォント。使うときだけ読む
+  const LAZY = { 'DotGothic16': 'DotGothic16', 'Yomogi': 'Yomogi', 'Klee One': 'Klee+One:wght@600', 'M PLUS 1 Code': 'M+PLUS+1+Code:wght@500;700' };
+  const lazied = {};
+  function needFont(name) {
+    if (!LAZY[name]) return null;
+    return lazied[name] || (lazied[name] = new Promise(ok => {
+      const l = document.createElement('link');
+      l.rel = 'stylesheet'; l.onload = l.onerror = () => ok();
+      l.href = `https://fonts.googleapis.com/css2?family=${LAZY[name]}&display=swap`;
+      document.head.appendChild(l);
+    }));
+  }
   // 表のマスの色
   const CELL_COLORS = {
     a: { name: 'テーマの色', rgb: null },
@@ -248,11 +275,14 @@
     const th = THEMES[data.theme] || THEMES.simple;
     const accent = data.accent || th.accent;
     const A = hexRgb(accent);
-    const bg = th.bg ? rgba(hexRgb(th.bg), (data.alpha / 100).toFixed(2)) : 'transparent';
+    const al = (data.alpha / 100 * (th.a || 1)).toFixed(2);
+    const bgs = [th.bg, th.bg2, th.bg3].filter(Boolean).map(c => rgba(hexRgb(c), al));
+    const bg = bgs.length > 1 ? `linear-gradient(160deg,${bgs.join(',')})` : bgs[0] || 'transparent';
     const font = data.font || th.font;
     const tfont = data.font || th.title;
     const v = {
       '--dp-bg': bg,
+      '--dp-al': al,
       '--dp-fg': th.fg,
       '--dp-sub': th.sub,
       '--dp-line': th.line,
@@ -264,11 +294,11 @@
       '--dp-on-accent': lum(A) > 0.45 ? '#16161c' : '#ffffff',
       '--dp-radius': th.radius + 'em',
       '--dp-border': th.border,
-      '--dp-shadow': data.alpha < 15 && th.bg ? 'none' : th.shadow,
+      '--dp-shadow': data.alpha < 15 && th.bg && !th.keep ? 'none' : th.shadow,
       '--dp-font': `"${font}", "Hiragino Sans", "Meiryo", sans-serif`,
       '--dp-tfont': `"${tfont}", "Hiragino Sans", "Meiryo", sans-serif`,
-      '--dp-tw': data.font === 'Dela Gothic One' ? 400 : (data.font ? 900 : th.tw),
-      '--dp-bw': data.font === 'Dela Gothic One' ? 400 : th.bw,
+      '--dp-tw': THIN.includes(data.font) ? 400 : (data.font ? 900 : th.tw),
+      '--dp-bw': THIN.includes(data.font) ? 400 : (data.font ? Math.max(700, th.bw) : th.bw),
     };
     return Object.entries(v).map(([k, x]) => `${k}:${x}`).join(';');
   }
@@ -434,10 +464,56 @@
 .dp-th-text{padding:.2em .3em;text-shadow:0 0 .12em #000,0 0 .12em #000,0 .06em .2em rgba(0,0,0,.8)}
 .dp-title{display:flex;align-items:baseline;gap:.6em;font-family:var(--dp-tfont);font-weight:var(--dp-tw);font-size:.78em;color:var(--dp-accent);margin:0 .1em .35em;letter-spacing:.06em}
 .dp-th-text .dp-title{color:var(--dp-accent)}
-.dp-title-sub{margin-left:auto;color:var(--dp-sub);font-family:var(--dp-font);font-weight:var(--dp-bw);font-variant-numeric:tabular-nums}
+.dp-title-sub{margin-left:auto;white-space:nowrap;color:var(--dp-sub);font-family:var(--dp-font);font-weight:var(--dp-bw);font-variant-numeric:tabular-nums}
 .dp-bar{height:.28em;border-radius:1em;background:var(--dp-line);overflow:hidden;margin:.1em 0 .45em}
 .dp-bar i{display:block;height:100%;background:var(--dp-accent);border-radius:inherit;transition:width .5s ease}
 .dp-th-neon .dp-bar i{box-shadow:0 0 .4em var(--dp-accent-glow)}
+/* メッセージ窓 */
+.dp-th-rpg{padding:.65em .85em}
+.dp-th-rpg .dp-title::before{content:'▶';font-size:.7em;margin-right:-.2em}
+/* ドット絵：角が欠けた枠（影で描く）・カクカクした部品 */
+.dp-th-dot{margin:.14em}
+.dp-th-dot .dp-box,.dp-th-dot .dp-bar,.dp-th-dot .dp-badge,.dp-th-dot .dp-now,.dp-th-dot .dp-check li.now,.dp-th-dot .dp-ic{border-radius:0}
+.dp-th-dot .dp-bar i{border-radius:0;transition-timing-function:steps(8)}
+.dp-th-dot .dp-bar{background:repeating-linear-gradient(90deg,var(--dp-line) 0 .42em,transparent .42em .5em)}
+.dp-th-dot .dp-bar i{background:repeating-linear-gradient(90deg,var(--dp-accent) 0 .42em,transparent .42em .5em)}
+/* 黒板：チョークの消し跡・点線 */
+.dp-th-board{position:relative}
+.dp-th-board::before{content:'';position:absolute;inset:0;opacity:var(--dp-al);pointer-events:none;background:radial-gradient(ellipse 45% 30% at 22% 28%,rgba(255,255,255,.1),transparent),radial-gradient(ellipse 40% 34% at 78% 72%,rgba(255,255,255,.08),transparent),radial-gradient(ellipse 30% 16% at 62% 20%,rgba(255,255,255,.06),transparent)}
+.dp-th-board .dp-title{font-size:.9em;border-bottom:.06em dashed var(--dp-accent);padding-bottom:.1em}
+.dp-th-board .dp-table.ln-rows tr+tr:not(.hr) :is(td,th){border-top-style:dashed}
+.dp-th-board .dp-bar{border:.04em solid var(--dp-line);background:none}
+/* 手帳：方眼の紙・上にマスキングテープ */
+.dp-th-note{position:relative;padding-top:.8em}
+.dp-th-note::after{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;opacity:var(--dp-al);pointer-events:none;background:repeating-linear-gradient(0deg,rgba(90,130,190,.13) 0 1px,transparent 1px .7em),repeating-linear-gradient(90deg,rgba(90,130,190,.13) 0 1px,transparent 1px .7em)}
+.dp-th-note{isolation:isolate}
+.dp-th-note::before{content:'';position:absolute;top:-.15em;left:50%;width:4.2em;max-width:60%;height:.72em;transform:translateX(-50%) rotate(-1.6deg);background:repeating-linear-gradient(115deg,rgba(255,255,255,.35) 0 .2em,transparent .2em .5em),var(--dp-accent-glow);clip-path:polygon(0 0,100% 0,98.5% 20%,100% 40%,98.5% 60%,100% 80%,98.5% 100%,0 100%,1.5% 80%,0 60%,1.5% 40%,0 20%);pointer-events:none}
+.dp-th-note.dp-type-telop{padding-top:.55em;padding-left:1em;border-left:.35em solid var(--dp-accent)}
+.dp-th-note.dp-type-telop::before{display:none}
+/* ゆめかわ */
+.dp-th-yume .dp-title::before{content:'♡';margin-right:-.25em}
+.dp-th-yume .dp-title::after{content:'✦';order:1;font-size:.8em;opacity:.7;margin-left:-.25em}
+.dp-th-yume .dp-title-sub{order:2}
+.dp-th-yume .dp-box{border-radius:50%}
+.dp-th-yume .dp-bar{background:rgba(255,255,255,.75)}
+.dp-th-yume .dp-bar i{background:linear-gradient(90deg,#ff9ecb,var(--dp-accent))}
+/* サイバー：左上と右下のかぎ・横の走査線 */
+.dp-th-cyber{position:relative;background-image:repeating-linear-gradient(0deg,rgba(196,255,69,calc(.05*var(--dp-al))) 0 1px,transparent 1px 4px),var(--dp-bg)}
+.dp-th-cyber::before,.dp-th-cyber::after{content:'';position:absolute;width:.9em;height:.9em;border:.12em solid var(--dp-accent);pointer-events:none}
+.dp-th-cyber::before{left:-1px;top:-1px;border-right:0;border-bottom:0}
+.dp-th-cyber::after{right:-1px;bottom:-1px;border-left:0;border-top:0}
+.dp-th-cyber .dp-title::before{content:'//';opacity:.6;margin-right:-.2em}
+.dp-th-cyber :is(.dp-box,.dp-bar,.dp-bar i,.dp-badge,.dp-now){border-radius:0}
+.dp-th-cyber .dp-tm-val,.dp-th-cyber .dp-ct-val b{text-shadow:0 0 .35em var(--dp-accent-soft)}
+/* 高級感：見出しは真ん中、左右に線 */
+.dp-th-lux{padding:.7em .95em}
+.dp-th-lux .dp-title{align-items:center;letter-spacing:.14em}
+.dp-th-lux .dp-title::after{content:'';flex:1;min-width:1em;height:1px;background:linear-gradient(90deg,var(--dp-accent),transparent)}
+.dp-th-lux .dp-title-sub{order:2;margin-left:0}
+.dp-th-lux .dp-bar{height:.16em}
+/* すりガラスふう */
+.dp-th-glass{text-shadow:0 .04em .16em rgba(15,25,45,.65)}
+.dp-th-glass .dp-box{text-shadow:none}
 /* 表 */
 .dp-table{border-collapse:collapse;font-variant-numeric:tabular-nums}
 .dp-table th,.dp-table td{padding:.28em .6em;white-space:nowrap;vertical-align:middle;transition:background .3s}
@@ -567,6 +643,7 @@
     data = lookOf(data, p);
     const th = THEMES[data.theme] || THEMES.simple;
     const fams = new Set([data.font || th.font, data.font || th.title]);
+    await Promise.race([Promise.all([...fams].map(needFont)), new Promise(r => setTimeout(r, 4000))]);
     let text = '0123456789/%—✓◆';
     if (p) text += JSON.stringify(p).replace(/[\x00-\x7f]/g, '').slice(0, 3000) + (p.title || '');
     try {
@@ -731,6 +808,8 @@
       clear();
       if (!p || (off && !opts.preview)) { host.innerHTML = ''; host.removeAttribute('data-pos'); prev = p ? JSON.parse(JSON.stringify(p)) : null; return p; }
       host.dataset.pos = p.width < 0 ? p.pos.replace(/.$/, 'l') : p.pos;
+      const L = lookOf(data, p), T = THEMES[L.theme] || THEMES.simple;
+      needFont(L.font || T.font); needFont(L.font || T.title);
       host.innerHTML = html(p, data);
       if (off) {
         host.firstElementChild.classList.add('dp-off');
