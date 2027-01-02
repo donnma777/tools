@@ -309,6 +309,17 @@
             font-size: 13px;
             letter-spacing: 1px;
         }
+        /* スマホ：長い設定名は折り返す。それでもはみ出す表は、表の中だけ横に動かす */
+        @media (max-width: 700px) {
+            table { display: block; max-width: 100%; overflow-x: auto; }
+            th, td { padding: 10px 6px !important; width: auto !important; min-width: 3.2em; white-space: normal !important; }
+            th:first-child, td:first-child { min-width: 7em; }
+            td code { white-space: normal; overflow-wrap: anywhere; }
+            h1, .note { overflow-wrap: anywhere; }
+            .bg-swatches { grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)) !important; }
+            .bg-swatch { min-width: 0; }
+        }
+
         /* 本体・待機画面を開くボタン */
         .open-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; justify-content: flex-start; position: relative; z-index: 1; }
         .open-links a { display: inline-block; padding: 9px 22px; border-radius: 999px; border: 2px solid var(--accent); background: var(--accent); color: #4a1230; font-size: 14px; font-weight: 700; line-height: 1.5; letter-spacing: 0; text-decoration: none; text-shadow: none; }
