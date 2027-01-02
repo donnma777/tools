@@ -1003,25 +1003,52 @@
       display: none;
     }
 
-    .finder-q {
-      width: 100%;
-      max-width: 560px;
-      box-sizing: border-box;
+    /* 検索窓はツール一覧（../index.html）と同じ見た目 */
+    .tool-search {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 14px;
+      background: var(--bg-deep);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+    }
+
+    .tool-search:focus-within {
+      border-color: var(--accent);
+    }
+
+    /* 虫眼鏡の代わりにウサギの顔（本家ブログの検索ボタンと同じ） */
+    .tool-search-icon {
+      width: 22px;
+      height: 22px;
+      flex: none;
+      background: var(--accent);
+      -webkit-mask: var(--rabbit-face) center / contain no-repeat;
+      mask: var(--rabbit-face) center / contain no-repeat;
+    }
+
+    .tool-search input {
+      flex: 1;
+      min-width: 0;
       font: inherit;
-      font-size: 16px;
+      font-size: 15px;
       color: var(--text);
-      background: var(--surface);
-      border: 2px solid var(--border-strong);
-      border-radius: 999px;
-      padding: 11px 20px;
+      background: none;
+      border: 0;
+      padding: 12px 0;
     }
 
-    .finder-q::placeholder {
+    .tool-search input:focus {
+      outline: none;
+    }
+
+    .tool-search-info {
+      font-size: 12px;
       color: var(--muted);
-      opacity: 1;
+      white-space: nowrap;
     }
 
-    .finder-q:focus-visible,
     .chip:focus-visible {
       outline: 3px solid var(--accent);
       outline-offset: 2px;
@@ -1043,30 +1070,26 @@
 
     .chip {
       font: inherit;
-      font-size: 13px;
+      font-size: 0.85rem;
       font-weight: 700;
       color: var(--text);
-      background: transparent;
-      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      border: 2px solid var(--border);
       border-radius: 999px;
-      padding: 7px 16px;
+      padding: 6px 16px;
       cursor: pointer;
+      transition: border-color 0.2s, color 0.2s;
     }
 
     .chip:hover {
-      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
     }
 
     .chip[aria-pressed="true"] {
       background: var(--accent);
       border-color: var(--accent);
       color: var(--on-accent);
-    }
-
-    .finder-count {
-      margin: 0;
-      font-size: 0.85rem;
-      color: var(--muted);
     }
 
     .no-hit {
@@ -1637,7 +1660,11 @@
 
     <!-- テーマを探す。テーマを足したら、カードに data-mood（雰囲気）・data-tone（明るい / 暗い）・data-words（探す言葉。読みがな・色・合う配信など）を付ける -->
     <div class="finder" id="finder" role="search" hidden>
-      <input type="search" class="finder-q" id="theme-q" placeholder="テーマを探す（例：うさぎ、ホラー）" aria-label="テーマを探す" autocomplete="off">
+      <div class="tool-search">
+        <span class="tool-search-icon" aria-hidden="true"></span>
+        <input type="search" id="theme-q" placeholder="テーマを探す（例：うさぎ、ホラー）" aria-label="テーマを探す" autocomplete="off">
+        <span class="tool-search-info" id="theme-count" aria-live="polite"></span>
+      </div>
       <div class="chips" role="group" aria-label="雰囲気と明るさで絞り込む">
           <button type="button" class="chip" data-all aria-pressed="true">すべて</button>
           <button type="button" class="chip" data-mood="かわいい" aria-pressed="false">かわいい</button>
@@ -1649,7 +1676,6 @@
           <button type="button" class="chip" data-tone="明るい" aria-pressed="false">明るい</button>
           <button type="button" class="chip" data-tone="暗い" aria-pressed="false">暗い</button>
       </div>
-      <p class="finder-count" id="theme-count" aria-live="polite"></p>
     </div>
 
     <div class="no-hit" id="no-hit" hidden>
@@ -2145,7 +2171,7 @@
           const any = w.length || on.mood || on.tone;
           for (const b of chips) b.setAttribute('aria-pressed', b.dataset.mood ? on.mood === b.dataset.mood : on.tone === b.dataset.tone);
           document.querySelector('.finder [data-all]').setAttribute('aria-pressed', !any);
-          $('theme-count').textContent = any ? `${cards.length}テーマのうち ${n}件` : `全${cards.length}テーマ`;
+          $('theme-count').textContent = any ? (n ? `${n} 件` : '見つかりませんでした') : '';
           $('no-hit').hidden = n > 0;
           const u = new URL(location.href);
           for (const [k, v] of [['q', q.value.trim()], ['mood', on.mood], ['tone', on.tone]]) v ? u.searchParams.set(k, v) : u.searchParams.delete(k);
@@ -2153,6 +2179,11 @@
         }
 
         q.addEventListener('input', update);
+        q.addEventListener('keydown', e => { if (e.key === 'Escape') { q.value = ''; update(); } });
+        // 「/」で検索欄へ（ツール一覧と同じ）
+        document.addEventListener('keydown', e => {
+          if (e.key === '/' && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) { e.preventDefault(); q.focus(); }
+        });
         document.addEventListener('click', e => {
           const b = e.target.closest('.chip');
           if (!b) return;
