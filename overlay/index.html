@@ -33,9 +33,8 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <!-- Orbitron はテーマのプレビュー表示にだけ使う -->
   <link
-    href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Orbitron:wght@700&family=Press+Start+2P&family=Bangers&family=Caveat:wght@700&family=Comfortaa:wght@700&family=Limelight&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap"
     rel="stylesheet">
   <style>
     *,
@@ -994,11 +993,11 @@
     /* ── Grid ── */
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(max(300px, (100% - 60px) / 4), 1fr));
       gap: 20px;
     }
 
-    /* ── Card（枠はサイト共通、プレビューだけ各テーマの色） ── */
+    /* ── Card ── */
     .card {
       background: var(--surface);
       border: 2px solid var(--border);
@@ -1014,96 +1013,19 @@
       border-color: var(--border-strong);
     }
 
-    .preview {
-      position: relative;
-      height: 160px;
-      overflow: hidden;
+    /* 説明書と同じ画像（images/1.webp、正方形） */
+    .shot {
+      display: block;
+      aspect-ratio: 1;
       border-bottom: 2px solid var(--border);
+      overflow: hidden;
     }
 
-    .preview-inner {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      padding: 14px;
-      gap: 8px;
-    }
-
-    .preview-topbar {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .preview-live {
-      font-family: 'Orbitron', monospace;
-      font-size: 9px;
-      font-weight: 700;
-      letter-spacing: 0.1em;
-      background: var(--card-livebadge, #ff3333);
-      color: #fff;
-      padding: 2px 8px;
-      border-radius: 3px;
-    }
-
-    .preview-title-text {
-      font-size: 10px;
-      font-weight: 700;
-      color: var(--card-accent, #fff);
-      letter-spacing: 0.05em;
-      opacity: 0.9;
-    }
-
-    .preview-boxes {
-      display: flex;
-      gap: 8px;
-      flex: 1;
-    }
-
-    .preview-box {
-      flex: 1;
-      border: 1px solid var(--card-accent, rgba(255, 255, 255, 0.3));
-      border-radius: 6px;
-      padding: 6px 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      opacity: 0.7;
-    }
-
-    .preview-box-label {
-      font-family: 'Orbitron', monospace;
-      font-size: 7px;
-      letter-spacing: 0.15em;
-      color: var(--card-accent, #fff);
-    }
-
-    .preview-box-bar {
-      height: 3px;
-      border-radius: 99px;
-      background: var(--card-accent, rgba(255, 255, 255, 0.4));
-      opacity: 0.5;
-    }
-
-    .preview-box-bar:last-child {
-      width: 65%;
-    }
-
-    .preview-glow {
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(ellipse 80% 60% at 50% 100%, var(--card-accent, transparent) 0%, transparent 70%);
-      opacity: 0.08;
-      pointer-events: none;
-    }
-
-    .card--light .preview-box {
-      background: rgba(0, 0, 0, 0.06);
-    }
-
-    .card--light .preview-glow {
-      opacity: 0.04;
+    .shot img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
     }
 
     .card-body {
@@ -1111,26 +1033,6 @@
       display: flex;
       flex-direction: column;
       flex: 1;
-    }
-
-    .card-tag {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      color: var(--muted);
-      margin-bottom: 2px;
-    }
-
-    /* テーマカラーを小さな丸で示す */
-    .card-tag::before {
-      content: '';
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--card-accent, var(--accent));
     }
 
     .card-name {
@@ -1281,10 +1183,6 @@
       .footer-inner,
       .topnav-inner {
         max-width: 2400px;
-      }
-
-      .grid {
-        grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
       }
     }
   </style>
@@ -1644,30 +1542,9 @@
     <div class="grid">
 
       <!-- GAMING -->
-      <div class="card" style="--card-accent:#00fff7; --card-bg:#0a0a0f; --card-livebadge:#ff3c3c;">
-        <div class="preview" style="background:#0a0a0f;">
-          <div class="preview-inner">
-            <div class="preview-topbar">
-              <span class="preview-live">LIVE</span>
-              <span class="preview-title-text" style="font-family:'Orbitron',monospace;">GAMING OVERLAY</span>
-            </div>
-            <div class="preview-boxes">
-              <div class="preview-box">
-                <div class="preview-box-label">TITLE</div>
-                <div class="preview-box-bar"></div>
-                <div class="preview-box-bar"></div>
-              </div>
-              <div class="preview-box">
-                <div class="preview-box-label">COMMENT</div>
-                <div class="preview-box-bar"></div>
-                <div class="preview-box-bar"></div>
-              </div>
-            </div>
-          </div>
-          <div class="preview-glow"></div>
-        </div>
+      <div class="card">
+        <a class="shot" href="gaming/gaming.html"><img src="gaming/images/1.webp?v=20270102b" width="1280" height="1280" decoding="async" alt="GAMING の配信画面と待機画面"></a>
         <div class="card-body">
-          <div class="card-tag">Gaming</div>
           <div class="card-name">GAMING</div>
           <div class="card-desc">シャープなサイバー系ダークデザイン。シアン×ブラックのゲーミングスタイル。</div>
           <div class="card-actions">
@@ -1681,30 +1558,9 @@
       </div>
 
       <!-- CYBERPUNK VAPORWAVE -->
-      <div class="card" style="--card-accent:#ff007f; --card-bg:#0b071a; --card-livebadge:#ff007f;">
-        <div class="preview" style="background:#0b071a;">
-          <div class="preview-inner">
-            <div class="preview-topbar">
-              <span class="preview-live" style="background:#ff007f;">LIVE</span>
-              <span class="preview-title-text" style="font-family:'Orbitron',monospace;color:#ff007f;">CYBERPUNK</span>
-            </div>
-            <div class="preview-boxes">
-              <div class="preview-box">
-                <div class="preview-box-label">TITLE</div>
-                <div class="preview-box-bar"></div>
-                <div class="preview-box-bar"></div>
-              </div>
-              <div class="preview-box">
-                <div class="preview-box-label">COMMENT</div>
-                <div class="preview-box-bar"></div>
-                <div class="preview-box-bar"></div>
-              </div>
-            </div>
-          </div>
-          <div class="preview-glow"></div>
-        </div>
+      <div class="card">
+        <a class="shot" href="cyberpunk-gaming/cyberpunk-gaming.html"><img src="cyberpunk-gaming/images/1.webp?v=20270102b" width="1280" height="1280" decoding="async" alt="CYBERPUNK VAPORWAVE の配信画面と待機画面"></a>
         <div class="card-body">
-          <div class="card-tag">Cyberpunk</div>
           <div class="card-name">CYBERPUNK VAPORWAVE</div>
           <div class="card-desc">ネオンピンク×ダークパープルの退廃的なサイバーパンク×ヴェイパーウェイブデザイン。</div>
           <div class="card-actions">
@@ -1718,30 +1574,9 @@
       </div>
 
       <!-- GAMING GIRLY NEON -->
-      <div class="card" style="--card-accent:#ff6ec7; --card-bg:#0d0010; --card-livebadge:#c92b8a;">
-        <div class="preview" style="background:#0d0010;">
-          <div class="preview-inner">
-            <div class="preview-topbar">
-              <span class="preview-live" style="background:#c92b8a;">LIVE</span>
-              <span class="preview-title-text" style="color:#ff6ec7;">GIRLY NEON</span>
-            </div>
-            <div class="preview-boxes">
-              <div class="preview-box">
-                <div class="preview-box-label" style="color:#ff6ec7;">TITLE</div>
-                <div class="preview-box-bar"></div>
-                <div class="preview-box-bar"></div>
-              </div>
-              <div class="preview-box">
-                <div class="preview-box-label" style="color:#ff6ec7;">COMMENT</div>
-                <div class="preview-box-bar"></div>
-                <div class="preview-box-bar"></div>
-              </div>
-            </div>
-          </div>
-          <div class="preview-glow"></div>
-        </div>
+      <div class="card">
+        <a class="shot" href="gaming_girly_neon/gaming_girly_neon.html"><img src="gaming_girly_neon/images/1.webp?v=20270102b" width="1280" height="1280" loading="lazy" decoding="async" alt="GAMING GIRLY NEON の配信画面と待機画面"></a>
         <div class="card-body">
-          <div class="card-tag">Girly Neon</div>
           <div class="card-name">GAMING GIRLY NEON</div>
           <div class="card-desc">ダーク背景にポップなネオンカラーが映えるガーリーゲーミングデザイン。</div>
           <div class="card-actions">
@@ -1755,30 +1590,9 @@
       </div>
 
       <!-- SWEET LOLITA ROSE -->
-      <div class="card card--light" style="--card-accent:#df6ba6; --card-bg:#fff0f7; --card-livebadge:#df6ba6;">
-        <div class="preview" style="background:#fff0f7;">
-          <div class="preview-inner">
-            <div class="preview-topbar">
-              <span class="preview-live" style="background:#df6ba6; color:#fff;">LIVE</span>
-              <span class="preview-title-text" style="color:#df6ba6;">SWEET LOLITA</span>
-            </div>
-            <div class="preview-boxes">
-              <div class="preview-box" style="border-color:rgba(223,107,166,0.4); background:rgba(223,107,166,0.06);">
-                <div class="preview-box-label" style="color:#df6ba6;">TITLE</div>
-                <div class="preview-box-bar" style="background:#df6ba6;"></div>
-                <div class="preview-box-bar" style="background:#df6ba6;"></div>
-              </div>
-              <div class="preview-box" style="border-color:rgba(223,107,166,0.4); background:rgba(223,107,166,0.06);">
-                <div class="preview-box-label" style="color:#df6ba6;">COMMENT</div>
-                <div class="preview-box-bar" style="background:#df6ba6;"></div>
-                <div class="preview-box-bar" style="background:#df6ba6;"></div>
-              </div>
-            </div>
-          </div>
-          <div class="preview-glow"></div>
-        </div>
+      <div class="card">
+        <a class="shot" href="sweet_lolita_rose/sweet_lolita_rose.html"><img src="sweet_lolita_rose/images/1.webp?v=20270102b" width="1280" height="1280" loading="lazy" decoding="async" alt="SWEET LOLITA ROSE の配信画面と待機画面"></a>
         <div class="card-body">
-          <div class="card-tag">Sweet Lolita</div>
           <div class="card-name">SWEET LOLITA ROSE</div>
           <div class="card-desc">ピンク×白のふんわりロリータデザイン。かわいらしい配信画面を演出。</div>
           <div class="card-actions">
@@ -1792,34 +1606,9 @@
       </div>
 
       <!-- WA -->
-      <div class="card card--light" style="--card-accent:#b5627e; --card-bg:#faf6f0; --card-livebadge:#8b3a56;">
-        <div class="preview" style="background:#faf6f0;">
-          <div class="preview-inner">
-            <div class="preview-topbar">
-              <span class="preview-live"
-                style="background:#8b3a56; color:#fff; font-family:'Noto Sans JP',sans-serif; font-size:9px; letter-spacing:0;">配信中</span>
-              <span class="preview-title-text"
-                style="color:#b5627e; font-family:'Noto Sans JP',sans-serif; letter-spacing:0.1em;">和　WA</span>
-            </div>
-            <div class="preview-boxes">
-              <div class="preview-box" style="border-color:rgba(181,98,126,0.4); background:rgba(181,98,126,0.06);">
-                <div class="preview-box-label"
-                  style="color:#b5627e; font-family:'Noto Sans JP',sans-serif; letter-spacing:0;">タイトル</div>
-                <div class="preview-box-bar" style="background:#b5627e;"></div>
-                <div class="preview-box-bar" style="background:#b5627e;"></div>
-              </div>
-              <div class="preview-box" style="border-color:rgba(181,98,126,0.4); background:rgba(181,98,126,0.06);">
-                <div class="preview-box-label"
-                  style="color:#b5627e; font-family:'Noto Sans JP',sans-serif; letter-spacing:0;">コメント</div>
-                <div class="preview-box-bar" style="background:#b5627e;"></div>
-                <div class="preview-box-bar" style="background:#b5627e;"></div>
-              </div>
-            </div>
-          </div>
-          <div class="preview-glow"></div>
-        </div>
+      <div class="card">
+        <a class="shot" href="wa/wa.html"><img src="wa/images/1.webp?v=20270102b" width="1280" height="1280" loading="lazy" decoding="async" alt="和 WA の配信画面と待機画面"></a>
         <div class="card-body">
-          <div class="card-tag">Japanese Style</div>
           <div class="card-name">和 WA</div>
           <div class="card-desc">くすみローズ×ベージュの落ち着いた和風デザイン。上品な配信画面を演出。</div>
           <div class="card-actions">
@@ -1833,30 +1622,9 @@
       </div>
 
       <!-- POP -->
-      <div class="card card--light" style="--card-accent:#7ec8e3; --card-bg:#f0faff; --card-livebadge:#5bb3d8;">
-        <div class="preview" style="background:#f0faff;">
-          <div class="preview-inner">
-            <div class="preview-topbar">
-              <span class="preview-live" style="background:#5bb3d8; color:#fff;">LIVE</span>
-              <span class="preview-title-text" style="color:#3a8bb5;">POP ★</span>
-            </div>
-            <div class="preview-boxes">
-              <div class="preview-box" style="border-color:rgba(126,200,227,0.5); background:rgba(126,200,227,0.08);">
-                <div class="preview-box-label" style="color:#3a8bb5;">TITLE</div>
-                <div class="preview-box-bar" style="background:#7ec8e3;"></div>
-                <div class="preview-box-bar" style="background:#7ec8e3;"></div>
-              </div>
-              <div class="preview-box" style="border-color:rgba(126,200,227,0.5); background:rgba(126,200,227,0.08);">
-                <div class="preview-box-label" style="color:#3a8bb5;">COMMENT</div>
-                <div class="preview-box-bar" style="background:#7ec8e3;"></div>
-                <div class="preview-box-bar" style="background:#7ec8e3;"></div>
-              </div>
-            </div>
-          </div>
-          <div class="preview-glow"></div>
-        </div>
+      <div class="card">
+        <a class="shot" href="pop/pop.html"><img src="pop/images/1.webp?v=20270102b" width="1280" height="1280" loading="lazy" decoding="async" alt="POP の配信画面と待機画面"></a>
         <div class="card-body">
-          <div class="card-tag">Pop</div>
           <div class="card-name">POP</div>
           <div class="card-desc">水色×白の明るいポップデザイン。元気で親しみやすい配信画面を演出。</div>
           <div class="card-actions">
@@ -1911,30 +1679,9 @@
       -->
 
       <!-- CITY POP -->
-      <div class="card" style="--card-accent:#f59e0b; --card-bg:#1c0a00; --card-livebadge:#c2410c;">
-        <div class="preview" style="background:#1c0a00;">
-          <div class="preview-inner">
-            <div class="preview-topbar">
-              <span class="preview-live" style="background:#c2410c;">ON AIR</span>
-              <span class="preview-title-text" style="color:#f59e0b;">CITY POP</span>
-            </div>
-            <div class="preview-boxes">
-              <div class="preview-box" style="border-color:rgba(245,158,11,0.4); background:rgba(245,158,11,0.06);">
-                <div class="preview-box-label" style="color:#f59e0b;">TITLE</div>
-                <div class="preview-box-bar" style="background:#f59e0b;"></div>
-                <div class="preview-box-bar" style="background:#f59e0b;"></div>
-              </div>
-              <div class="preview-box" style="border-color:rgba(245,158,11,0.4); background:rgba(245,158,11,0.06);">
-                <div class="preview-box-label" style="color:#f59e0b;">COMMENT</div>
-                <div class="preview-box-bar" style="background:#f59e0b;"></div>
-                <div class="preview-box-bar" style="background:#f59e0b;"></div>
-              </div>
-            </div>
-          </div>
-          <div class="preview-glow"></div>
-        </div>
+      <div class="card">
+        <a class="shot" href="citypop/citypop.html"><img src="citypop/images/1.webp?v=20270102b" width="1280" height="1280" loading="lazy" decoding="async" alt="CITY POP の配信画面と待機画面"></a>
         <div class="card-body">
-          <div class="card-tag">City Pop</div>
           <div class="card-name">CITY POP</div>
           <div class="card-desc">レトロな80年代シティポップデザイン。オレンジ×深いブラウンで大人っぽい配信画面を演出。</div>
           <div class="card-actions">
@@ -1948,34 +1695,9 @@
       </div>
 
       <!-- MINIMAL -->
-      <div class="card card--light" style="--card-accent:#141414; --card-bg:#f4f2ee; --card-livebadge:#e5484d;">
-        <div class="preview" style="background:#f4f2ee;">
-          <div class="preview-inner">
-            <div class="preview-topbar" style="border-bottom:1px solid #141414;">
-              <span class="preview-live"
-                style="background:transparent; color:#141414; font-family:'Inter',sans-serif; letter-spacing:0.12em;"><span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#e5484d;margin-right:4px;vertical-align:1px;"></span>LIVE</span>
-              <span class="preview-title-text"
-                style="color:#141414; font-family:'Inter',sans-serif; font-weight:700; letter-spacing:-0.01em;">MINIMAL</span>
-            </div>
-            <div class="preview-boxes">
-              <div class="preview-box" style="border-color:transparent; background:#fff; border-radius:8px;">
-                <div class="preview-box-label"
-                  style="color:#141414; font-family:'Inter',sans-serif; letter-spacing:0.12em;">TITLE</div>
-                <div class="preview-box-bar" style="background:#141414;"></div>
-                <div class="preview-box-bar" style="background:#141414;"></div>
-              </div>
-              <div class="preview-box" style="border-color:transparent; background:#fff; border-radius:8px;">
-                <div class="preview-box-label"
-                  style="color:#141414; font-family:'Inter',sans-serif; letter-spacing:0.12em;">COMMENT</div>
-                <div class="preview-box-bar" style="background:#141414;"></div>
-                <div class="preview-box-bar" style="background:#141414;"></div>
-              </div>
-            </div>
-          </div>
-          <div class="preview-glow"></div>
-        </div>
+      <div class="card">
+        <a class="shot" href="minimal/minimal.html"><img src="minimal/images/1.webp?v=20270102b" width="1280" height="1280" loading="lazy" decoding="async" alt="MINIMAL の配信画面と待機画面"></a>
         <div class="card-body">
-          <div class="card-tag">Minimal</div>
           <div class="card-name">MINIMAL</div>
           <div class="card-desc">枠も飾りもない、文字と余白だけのミニマルデザイン。白い紙に黒い文字と小さな赤い点。</div>
           <div class="card-actions">
@@ -1989,34 +1711,9 @@
       </div>
 
       <!-- MINIMAL BLACK -->
-      <div class="card" style="--card-accent:#e5484d; --card-bg:#141414; --card-livebadge:#e5484d;">
-        <div class="preview" style="background:#141414;">
-          <div class="preview-inner">
-            <div class="preview-topbar" style="border-bottom:1px solid #f1efea;">
-              <span class="preview-live"
-                style="background:transparent; color:#f1efea; font-family:'Inter',sans-serif; letter-spacing:0.12em;"><span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#e5484d;margin-right:4px;vertical-align:1px;"></span>LIVE</span>
-              <span class="preview-title-text"
-                style="color:#f1efea; font-family:'Inter',sans-serif; font-weight:700; letter-spacing:-0.01em;">MINIMAL BLACK</span>
-            </div>
-            <div class="preview-boxes">
-              <div class="preview-box" style="border-color:transparent; background:#1e1e1e; border-radius:8px;">
-                <div class="preview-box-label"
-                  style="color:#f1efea; font-family:'Inter',sans-serif; letter-spacing:0.12em;">TITLE</div>
-                <div class="preview-box-bar" style="background:#f1efea;"></div>
-                <div class="preview-box-bar" style="background:#f1efea;"></div>
-              </div>
-              <div class="preview-box" style="border-color:transparent; background:#1e1e1e; border-radius:8px;">
-                <div class="preview-box-label"
-                  style="color:#f1efea; font-family:'Inter',sans-serif; letter-spacing:0.12em;">COMMENT</div>
-                <div class="preview-box-bar" style="background:#f1efea;"></div>
-                <div class="preview-box-bar" style="background:#f1efea;"></div>
-              </div>
-            </div>
-          </div>
-          <div class="preview-glow"></div>
-        </div>
+      <div class="card">
+        <a class="shot" href="minimal-black/minimal-black.html"><img src="minimal-black/images/1.webp?v=20270102b" width="1280" height="1280" loading="lazy" decoding="async" alt="MINIMAL BLACK の配信画面と待機画面"></a>
         <div class="card-body">
-          <div class="card-tag">Minimal Black</div>
           <div class="card-name">MINIMAL BLACK</div>
           <div class="card-desc">MINIMAL の黒い版。黒い地に白い文字と小さな赤い点。暗いゲーム画面にもなじみます。</div>
           <div class="card-actions">
@@ -2030,34 +1727,9 @@
       </div>
 
       <!-- AURORA -->
-      <div class="card" style="--card-accent:#8b5cf6; --card-bg:#07060f; --card-livebadge:#8b5cf6;">
-        <div class="preview" style="background:radial-gradient(circle at 12% 0%,rgba(124,58,237,.6),transparent 58%),radial-gradient(circle at 92% 110%,rgba(20,184,166,.55),transparent 60%),#07060f;">
-          <div class="preview-inner">
-            <div class="preview-topbar" style="border-bottom:1px solid #f1efff;">
-              <span class="preview-live"
-                style="background:transparent; color:#f1efff; font-family:'Outfit',sans-serif; letter-spacing:0.12em;"><span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#8b5cf6;margin-right:4px;vertical-align:1px;"></span>LIVE</span>
-              <span class="preview-title-text"
-                style="color:#f1efff; font-family:'Outfit',sans-serif; font-weight:700; letter-spacing:-0.01em;">AURORA</span>
-            </div>
-            <div class="preview-boxes">
-              <div class="preview-box" style="border-color:transparent; background:rgba(255,255,255,.07); border-radius:8px;">
-                <div class="preview-box-label"
-                  style="color:#f1efff; font-family:'Outfit',sans-serif; letter-spacing:0.12em;">TITLE</div>
-                <div class="preview-box-bar" style="background:#f1efff;"></div>
-                <div class="preview-box-bar" style="background:#f1efff;"></div>
-              </div>
-              <div class="preview-box" style="border-color:transparent; background:rgba(255,255,255,.07); border-radius:8px;">
-                <div class="preview-box-label"
-                  style="color:#f1efff; font-family:'Outfit',sans-serif; letter-spacing:0.12em;">COMMENT</div>
-                <div class="preview-box-bar" style="background:#f1efff;"></div>
-                <div class="preview-box-bar" style="background:#f1efff;"></div>
-              </div>
-            </div>
-          </div>
-          <div class="preview-glow"></div>
-        </div>
+      <div class="card">
+        <a class="shot" href="aurora/aurora.html"><img src="aurora/images/1.webp?v=20270102b" width="1280" height="1280" loading="lazy" decoding="async" alt="AURORA の配信画面と待機画面"></a>
         <div class="card-body">
-          <div class="card-tag">Aurora</div>
           <div class="card-name">AURORA</div>
           <div class="card-desc">暗い夜空に、光がゆっくり流れるテーマ。光は4色、星や箱の板のあり・なしも選べます。</div>
           <div class="card-actions">
@@ -2071,34 +1743,9 @@
       </div>
 
       <!-- PIXEL -->
-      <div class="card" style="--card-accent:#e0a800; --card-bg:#10123a; --card-livebadge:#e03a3a;">
-        <div class="preview" style="background:#10123a url(pixel/images/bg-night.webp?v=20270102) center / cover;">
-          <div class="preview-inner">
-            <div class="preview-topbar" style="border-bottom:1px solid #fff;">
-              <span class="preview-live"
-                style="background:#e03a3a; color:#fff; font-family:'Press Start 2P',monospace;">LIVE</span>
-              <span class="preview-title-text"
-                style="color:#fff; font-family:'Press Start 2P',monospace;">PIXEL</span>
-            </div>
-            <div class="preview-boxes">
-              <div class="preview-box" style="border:3px solid #fff; background:rgba(13,15,52,.94); border-radius:0;">
-                <div class="preview-box-label"
-                  style="color:#ffd84a; font-family:'Press Start 2P',monospace;">TITLE</div>
-                <div class="preview-box-bar" style="background:#fff;"></div>
-                <div class="preview-box-bar" style="background:#fff;"></div>
-              </div>
-              <div class="preview-box" style="border:3px solid #fff; background:rgba(13,15,52,.94); border-radius:0;">
-                <div class="preview-box-label"
-                  style="color:#ffd84a; font-family:'Press Start 2P',monospace;">COMMENT</div>
-                <div class="preview-box-bar" style="background:#fff;"></div>
-                <div class="preview-box-bar" style="background:#fff;"></div>
-              </div>
-            </div>
-          </div>
-          <div class="preview-glow"></div>
-        </div>
+      <div class="card">
+        <a class="shot" href="pixel/pixel.html"><img src="pixel/images/1.webp?v=20270102b" width="1280" height="1280" loading="lazy" decoding="async" alt="PIXEL の配信画面と待機画面"></a>
         <div class="card-body">
-          <div class="card-tag">Pixel</div>
           <div class="card-name">PIXEL</div>
           <div class="card-desc">レトロ RPG のドット絵。お城とスライムの景色を、夜・夕方・昼・洞窟から選べます。</div>
           <div class="card-actions">
@@ -2112,34 +1759,9 @@
       </div>
 
       <!-- COMIC -->
-      <div class="card" style="--card-accent:#d3122f; --card-bg:#ffd21a; --card-livebadge:#e3172f;">
-        <div class="preview" style="background:#ffd21a url(comic/images/bg-yellow.webp?v=20270102) center / cover;">
-          <div class="preview-inner">
-            <div class="preview-topbar" style="border-bottom:1px solid #161616;">
-              <span class="preview-live"
-                style="background:#e3172f; color:#fff; font-family:'Bangers',sans-serif;">LIVE</span>
-              <span class="preview-title-text"
-                style="color:#161616; font-family:'Bangers',sans-serif;">COMIC</span>
-            </div>
-            <div class="preview-boxes">
-              <div class="preview-box" style="border:3px solid #161616; background:#fff; border-radius:4px;">
-                <div class="preview-box-label"
-                  style="color:#d3122f; font-family:'Bangers',sans-serif;">TITLE</div>
-                <div class="preview-box-bar" style="background:#161616;"></div>
-                <div class="preview-box-bar" style="background:#161616;"></div>
-              </div>
-              <div class="preview-box" style="border:3px solid #161616; background:#fff; border-radius:4px;">
-                <div class="preview-box-label"
-                  style="color:#d3122f; font-family:'Bangers',sans-serif;">COMMENT</div>
-                <div class="preview-box-bar" style="background:#161616;"></div>
-                <div class="preview-box-bar" style="background:#161616;"></div>
-              </div>
-            </div>
-          </div>
-          <div class="preview-glow"></div>
-        </div>
+      <div class="card">
+        <a class="shot" href="comic/comic.html"><img src="comic/images/1.webp?v=20270102b" width="1280" height="1280" loading="lazy" decoding="async" alt="COMIC の配信画面と待機画面"></a>
         <div class="card-body">
-          <div class="card-tag">Comic</div>
           <div class="card-name">COMIC</div>
           <div class="card-desc">太い線と集中線のアメコミ風。ゲーム実況やお祭り配信に。色は4つから選べます。</div>
           <div class="card-actions">
@@ -2153,34 +1775,9 @@
       </div>
 
       <!-- NOTE -->
-      <div class="card" style="--card-accent:#b0584a; --card-bg:#f7f0df; --card-livebadge:#d9695a;">
-        <div class="preview" style="background:#f7f0df url(note/images/bg-cream.webp?v=20270102) center / cover;">
-          <div class="preview-inner">
-            <div class="preview-topbar" style="border-bottom:1px solid #4d4033;">
-              <span class="preview-live"
-                style="background:#d9695a; color:#fff; font-family:'Caveat',cursive;">LIVE</span>
-              <span class="preview-title-text"
-                style="color:#4d4033; font-family:'Caveat',cursive;">NOTE</span>
-            </div>
-            <div class="preview-boxes">
-              <div class="preview-box" style="border:1px solid #e0d4be; background:#fffdf8; border-radius:2px;">
-                <div class="preview-box-label"
-                  style="color:#b0584a; font-family:'Caveat',cursive;">TITLE</div>
-                <div class="preview-box-bar" style="background:#4d4033;"></div>
-                <div class="preview-box-bar" style="background:#4d4033;"></div>
-              </div>
-              <div class="preview-box" style="border:1px solid #e0d4be; background:#fffdf8; border-radius:2px;">
-                <div class="preview-box-label"
-                  style="color:#b0584a; font-family:'Caveat',cursive;">COMMENT</div>
-                <div class="preview-box-bar" style="background:#4d4033;"></div>
-                <div class="preview-box-bar" style="background:#4d4033;"></div>
-              </div>
-            </div>
-          </div>
-          <div class="preview-glow"></div>
-        </div>
+      <div class="card">
+        <a class="shot" href="note/note.html"><img src="note/images/1.webp?v=20270102b" width="1280" height="1280" loading="lazy" decoding="async" alt="NOTE の配信画面と待機画面"></a>
         <div class="card-body">
-          <div class="card-tag">Notebook</div>
           <div class="card-name">NOTE</div>
           <div class="card-desc">手帳に紙をマスキングテープで留めたような見た目。雑談・お絵かき・作業配信に。</div>
           <div class="card-actions">
@@ -2194,34 +1791,9 @@
       </div>
 
       <!-- AQUA -->
-      <div class="card" style="--card-accent:#0b7fa8; --card-bg:#2093c4; --card-livebadge:#f2604f;">
-        <div class="preview" style="background:#2093c4 url(aqua/images/bg-lagoon.webp?v=20270102) center / cover;">
-          <div class="preview-inner">
-            <div class="preview-topbar" style="border-bottom:1px solid #fff;">
-              <span class="preview-live"
-                style="background:#f2604f; color:#fff; font-family:'Comfortaa',sans-serif;">LIVE</span>
-              <span class="preview-title-text"
-                style="color:#fff; font-family:'Comfortaa',sans-serif;">AQUA</span>
-            </div>
-            <div class="preview-boxes">
-              <div class="preview-box" style="border:1px solid rgba(255,255,255,.6); background:rgba(6,62,104,.55); border-radius:12px;">
-                <div class="preview-box-label"
-                  style="color:#fff; font-family:'Comfortaa',sans-serif;">TITLE</div>
-                <div class="preview-box-bar" style="background:#fff;"></div>
-                <div class="preview-box-bar" style="background:#fff;"></div>
-              </div>
-              <div class="preview-box" style="border:1px solid rgba(255,255,255,.6); background:rgba(6,62,104,.55); border-radius:12px;">
-                <div class="preview-box-label"
-                  style="color:#fff; font-family:'Comfortaa',sans-serif;">COMMENT</div>
-                <div class="preview-box-bar" style="background:#fff;"></div>
-                <div class="preview-box-bar" style="background:#fff;"></div>
-              </div>
-            </div>
-          </div>
-          <div class="preview-glow"></div>
-        </div>
+      <div class="card">
+        <a class="shot" href="aqua/aqua.html"><img src="aqua/images/1.webp?v=20270102b" width="1280" height="1280" loading="lazy" decoding="async" alt="AQUA の配信画面と待機画面"></a>
         <div class="card-body">
-          <div class="card-tag">Aquarium</div>
           <div class="card-name">AQUA</div>
           <div class="card-desc">あわがのぼり、魚やくじらの影が泳ぐ水族館。水の色は4つから選べます。</div>
           <div class="card-actions">
@@ -2235,34 +1807,9 @@
       </div>
 
       <!-- KISSA -->
-      <div class="card" style="--card-accent:#a8452f; --card-bg:#4a2c1c; --card-livebadge:#8f2f24;">
-        <div class="preview" style="background:#4a2c1c url(kissa/images/bg-coffee.webp?v=20270102) center / cover;">
-          <div class="preview-inner">
-            <div class="preview-topbar" style="border-bottom:1px solid #f8ecd0;">
-              <span class="preview-live"
-                style="background:#8f2f24; color:#fff; font-family:'Limelight',serif;">LIVE</span>
-              <span class="preview-title-text"
-                style="color:#f8ecd0; font-family:'Limelight',serif;">KISSA</span>
-            </div>
-            <div class="preview-boxes">
-              <div class="preview-box" style="border:2px solid #e0b25e; background:#f8ecd0; border-radius:3px;">
-                <div class="preview-box-label"
-                  style="color:#8f2f24; font-family:'Limelight',serif;">TITLE</div>
-                <div class="preview-box-bar" style="background:#45291a;"></div>
-                <div class="preview-box-bar" style="background:#45291a;"></div>
-              </div>
-              <div class="preview-box" style="border:2px solid #e0b25e; background:#f8ecd0; border-radius:3px;">
-                <div class="preview-box-label"
-                  style="color:#8f2f24; font-family:'Limelight',serif;">COMMENT</div>
-                <div class="preview-box-bar" style="background:#45291a;"></div>
-                <div class="preview-box-bar" style="background:#45291a;"></div>
-              </div>
-            </div>
-          </div>
-          <div class="preview-glow"></div>
-        </div>
+      <div class="card">
+        <a class="shot" href="kissa/kissa.html"><img src="kissa/images/1.webp?v=20270102b" width="1280" height="1280" loading="lazy" decoding="async" alt="KISSA の配信画面と待機画面"></a>
         <div class="card-body">
-          <div class="card-tag">Retro Cafe</div>
           <div class="card-name">KISSA</div>
           <div class="card-desc">昭和の純喫茶。お品書き風の箱とステンドグラス、待機画面ではランプが揺れます。</div>
           <div class="card-actions">
