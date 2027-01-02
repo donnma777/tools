@@ -8,6 +8,7 @@
     'SWEET LOLITA ROSE': 'sweet_lolita_rose', 'LOLITA ROSE': 'sweet_lolita_rose', '和 WA': 'wa', 'POP': 'pop', 'CITY POP': 'citypop', 'MINIMAL': 'minimal', 'MINIMAL BLACK': 'minimal-black', 'AURORA': 'aurora',
     'PIXEL': 'pixel', 'COMIC': 'comic', 'NOTE': 'note', 'AQUA': 'aqua', 'KISSA': 'kissa',
     'CHALK': 'chalk', 'STATION': 'station', 'CAMP': 'camp', 'ARCANA': 'arcana', 'KNIT': 'knit',
+    'DESKTOP': 'desktop', 'COSMO': 'cosmo', 'MATSURI': 'matsuri', 'ROYAL': 'royal', 'NEWS': 'news',
   };
   window.overlayLink = name => {
     const a = document.querySelector('#overlay-link [data-overlay]'), d = DIR[name];

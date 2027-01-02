@@ -1,0 +1,2545 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="OBS Studio用の配信待機画面（まもなく開始・休憩中・配信終了）。花火が上がり、屋台のならぶ夏祭りの夜。">
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Potta+One&display=swap" rel="stylesheet">
+    <title>待機画面 - MATSURI</title>
+
+    <script>
+        /**
+         * =====================================================
+         *  ★ 待機画面の初期値 ★（MATSURI）
+         *  画面をダブルクリック（OBS ではソースの「対話」）で開く設定画面から変えられます。
+         *  変えた内容はブラウザに保存されるので、ここを書き換えるのは最初の値を変えたいときだけ。
+         *  URL に ?mode=break のように付けると、そのソースはいつもその場面を出します（soon / break / end / free）。
+         *  設定画面の「OBS 用の URL」でコピーできます。
+         * =====================================================
+         */
+        const CONFIG = {
+            color: {
+                /** メインカラー（枠線・見出し） */
+                accent: "#c42c34",
+            },
+            /** 場面ごとの文字（free は自由に使う4つ目）。time は "21:00" の形（空なら残り時間を出さない）。ticker は下を流れる文字（空なら帯を出さない） */
+            modes: {
+                soon: { label: "まもなく開始", header: "まもなく開幕", main: "まもなく開始", sub: "STARTING SOON", countLabel: "開始まで", reached: "まもなく始まります", time: "", ticker: "ご来場ありがとうございます！ 配信開始までもう少しお待ちください ♪" },
+                break: { label: "休憩中", header: "ひとやすみ", main: "休憩中", sub: "BE RIGHT BACK", countLabel: "再開まで", reached: "まもなく再開します", time: "", ticker: "ただいま休憩中です。少しだけお待ちください ♪" },
+                end: { label: "配信終了", header: "またね", main: "おつかれさまでした", sub: "THANK YOU", countLabel: "", reached: "", time: "", ticker: "ご視聴ありがとうございました！ また遊びに来てね ♪" },
+                free: { label: "おしらせ", header: "おしらせ", main: "おしらせ", sub: "INFORMATION", countLabel: "あと", reached: "", time: "", ticker: "" },
+            },
+            mode: 'soon',
+            title: '今日の配信タイトル',
+            profile: [
+                'どんま / donnma',
+                'WEB: donnma.com',
+                'X: @donnma777',
+                '#どんま生',
+            ],
+            /** 出す部品（false で隠す）。設定画面の「表示する部品」でも変えられる */
+            show: {
+                badge: true,    // 左上の場面のバッジ
+                date: true,     // 右上の日付
+                time: true,     // 右上の時刻
+                bunnies: true,  // 大きな文字の両側のアイコン
+                sub: true,      // 大きな文字の下の英字
+                count: true,    // 残り時間
+                title: true,    // 配信タイトル
+                profile: true,  // 枠の下のプロフィール
+                ticker: true,   // 下の流れる文字
+            },
+            /** 背景の種類：'pattern' = 柄 / 'image' = 画像 / 'color' = 単色 / 'none' = なし（透明） */
+            bgType: 'pattern',
+            /** 柄の下の色（THEME.patterns の値か 'none'） */
+            bg: "night",
+            /** 柄をゆっくり動かす */
+            bgMove: true,
+            /** 単色のときの色（画像を「全体を入れる」にしたときのすき間の色にも使う） */
+            bgColor: '#333344',
+            /** 画像の合わせ方：'cover' = 全体を覆う / 'contain' = 全体を入れる / 'fill' = 引き伸ばす / 'tile' = 並べる */
+            bgFit: 'cover',
+            /** 「並べる」ときの大きさ（10〜200 %） */
+            bgTile: 100,
+            /** 画像を流す向き：'none' / 'left' / 'right' / 'up' / 'down' / 'upleft' / 'downright' */
+            bgScroll: 'none',
+            /** 画像を流す速さ（1秒に何px） */
+            bgSpeed: 40,
+            /** 画像をうすめる（0〜80 %）。文字を読みやすくしたいとき */
+            bgDim: 0,
+            /** 画像のぼかし（0〜20 px） */
+            bgBlur: 0,
+            /** 画像の上に柄を重ねる */
+            bgPatternOver: false,
+            /** 保存に使うキー（ほかのページと重ならないように） */
+            storageKey: "matsuriWaiting",
+            // -----------------------------------------------
+            // 【OBS接続の初期値】設定画面の「OBS」タブに最初から入る値。
+            // -----------------------------------------------
+            obs: {
+                /** ポート番号 */
+                port: 4455,
+                /** パスワード（このファイルを人に渡すとパスワードも渡るので注意） */
+                password: '',
+                /** 反映のしかた：'auto' = リアルタイム / 'manual' = 確定したときだけ */
+                mode: 'auto',
+                /** ページを開いたら自動で接続する */
+                autoConnect: false,
+            },
+        };
+
+        /**
+         * テーマの見た目のうち、絵と呼び名（共通の動きから使う）
+         *  icon(place, side)：アイコンの絵。place は 'badge'（左上）/ 'main'（大きな文字の両側）/ 'ticker'（下の帯）、
+         *                     side は大きな文字の左 'l' / 右 'r'。色は currentColor（色はテーマの CSS で決める）
+         *  patterns：柄の下に敷く色（値はテーマの CSS の #bg-pat.pat-値）
+         */
+        const THEME = {
+            patternName: "花火と屋台",
+            iconName: "うちわ",
+            tickerTag: "INFO",
+            patterns: [["night", "夜"], ["dusk", "夕ぐれ"], ["river", "川べり"], ["violet", "むらさき"]],
+            extraShow: [['deco', 'ちょうちん', true]],
+            icon(place, side) {
+                return { viewBox: '-12 -12 24 24', svg: '<path d="M-1.4 4.4H1.4V11.4H-1.4Z" fill="currentColor"/><path d="M0 -11.4A9.6 8.6 0 0 1 9.6 -2.8C9.6 2.4 4 4.8 0 4.8S-9.6 2.4 -9.6 -2.8A9.6 8.6 0 0 1 0 -11.4ZM0 -6.6A3.6 3.6 0 1 0 .1 -6.6Z" fill="currentColor" fill-rule="evenodd"/>' };
+            },
+        };
+    </script>
+
+    <style>
+        /* waiting-css:start */
+        /* 待機画面の共通の見た目（overlay/_shared/waiting/waiting.css から build_waiting.py で流し込み。ここは直接編集しない）。
+           色・書体・形はテーマの側で、下の変数と、各部品のセレクタの上書きで変える */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --font: 'M PLUS Rounded 1c', sans-serif;      /* ふだんの文字 */
+            --font-main: var(--font);                       /* 大きな文字 */
+            --font-num: var(--font);                        /* 時刻・残り時間の数字 */
+            --accent: #8B4513;                              /* メインの色（枠・見出し） */
+            --on-accent: #fff;                              /* メインの色の上の文字 */
+            --text: var(--accent);                          /* 枠の中の文字 */
+            --box-bg: rgba(255, 248, 252, 0.96);            /* 枠の中の色 */
+            --dot: rgba(255, 220, 230, 0.75);               /* 見出しの丸 */
+            --shadow: color-mix(in srgb, var(--accent) 22%, transparent);
+            --pat-size: 300px;                              /* 柄の1マスの大きさ（動かすときに使う） */
+            --veil: 255 250 245;                            /* 画像をうすめる色（R G B） */
+            /* 設定画面 */
+            --panel-bg: #fffafc;
+            --panel-fg: var(--accent);
+            --input-bg: #fff;
+            --input-fg: #4a2a12;
+            --tab-bg: #f6ece4;
+        }
+
+        body,
+        input,
+        textarea,
+        select,
+        button {
+            font-family: var(--font);
+        }
+
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: transparent;
+        }
+
+        /* 1920×1080 の舞台。窓の大きさに合わせて縮める（OBS の 1920×1080 ではそのまま） */
+        #stage {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 1920px;
+            height: 1080px;
+            overflow: hidden;
+            transform-origin: 0 0;
+            color: var(--text);
+        }
+
+        /* ---- 背景（画像 → 白いうすめ → 柄 の順に重ねる。柄の絵と色はテーマの側） ---- */
+        #bg {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+        }
+
+        #bg-img,
+        #bg-veil,
+        #bg-pat {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+        }
+
+        #bg-img {
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        #bg-img[hidden],
+        #bg-veil[hidden],
+        #bg-pat[hidden] {
+            display: none;
+        }
+
+
+        #bg-pat::before {
+            content: '';
+            position: absolute;
+            left: calc(var(--pat-size) * -1);
+            top: calc(var(--pat-size) * -1);
+            right: 0;
+            bottom: 0;
+        }
+
+        /* 飾り（角のかぎ括弧など。テーマの側で ::before / ::after を使う） */
+        #deco {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+        }
+
+        #bg-pat.move::before {
+            animation: bg-drift 40s linear infinite;
+            will-change: transform;
+        }
+
+        @keyframes bg-drift {
+            to {
+                transform: translate(var(--pat-size), var(--pat-size));
+            }
+        }
+
+
+        /* アイコンの色（絵は currentColor で描く）。メインの色の上にあるものは --on-accent */
+        .icon {
+            color: var(--accent);
+            overflow: visible;
+        }
+
+        #badge .icon,
+        #ticker .icon {
+            color: var(--on-accent);
+        }
+
+        /* ---- 共通の丸い枠 ---- */
+        .pill {
+            position: absolute;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 28px;
+            border-radius: 30px;
+            border: 2.5px solid var(--accent);
+            background: var(--box-bg);
+            font-weight: 700;
+            font-size: 26px;
+            box-shadow: 0 3px 12px var(--shadow);
+            white-space: nowrap;
+        }
+
+        /* 左上：場面のバッジ（LIVE バッジと同じ形） */
+        #badge {
+            left: 24px;
+            top: 24px;
+            background: var(--accent);
+            color: var(--on-accent);
+            gap: 12px;
+            padding: 0 30px 0 22px;
+        }
+
+        #badge .icon {
+            width: 32px;
+            height: 32px;
+            animation: hop 1.6s ease-in-out infinite;
+        }
+
+        /* 右上：日付と時刻 */
+        #clock {
+            right: 24px;
+            top: 24px;
+            min-width: 200px;
+            gap: 22px;
+        }
+
+        /* 隠した部品（.pill などは display: flex なので、hidden だけでは消えない） */
+        #stage [hidden] {
+            display: none !important;
+        }
+
+        #clock .date {
+            font-size: 18px;
+            opacity: 0.8;
+        }
+
+        #clock .time {
+            font-size: 30px;
+            letter-spacing: 1px;
+            font-family: var(--font-num);
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* ---- 真ん中の大きな枠 ---- */
+        #card {
+            position: absolute;
+            left: 50%;
+            top: 150px;
+            width: 1240px;
+            margin-left: -620px;
+            border: 3px solid var(--accent);
+            border-radius: 26px;
+            background: var(--box-bg);
+            box-shadow: 0 10px 40px var(--shadow);
+            overflow: hidden;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        #card .head {
+            position: relative;
+            height: 56px;
+            background: var(--accent);
+            color: var(--on-accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 24px;
+            letter-spacing: 4px;
+        }
+
+        #card .head .dots {
+            position: absolute;
+            right: 26px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            gap: 10px;
+        }
+
+        #card .head .dots i {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--dot);
+        }
+
+        #card .body {
+            padding: 46px 60px 50px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        #main-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 34px;
+            width: 100%;
+        }
+
+        #main-row .icon {
+            width: 92px;
+            height: 92px;
+            flex: none;
+            animation: hop 1.8s ease-in-out infinite;
+        }
+
+        #main-row .icon.r {
+            animation-delay: 0.9s;
+        }
+
+        @keyframes hop {
+            0%, 60%, 100% { transform: translateY(0) scale(1, 1); }
+            15% { transform: translateY(0) scale(1.08, 0.9); }
+            32% { transform: translateY(-18px) scale(0.95, 1.06); }
+            48% { transform: translateY(0) scale(1.05, 0.94); }
+        }
+
+        #main {
+            font-family: var(--font-main);
+            font-size: 128px;
+            font-weight: 800;
+            line-height: 1.15;
+            white-space: nowrap;
+            text-shadow: 0 4px 0 color-mix(in srgb, var(--accent) 12%, transparent);
+        }
+
+        /* 一文字ずつ波のように跳ねる */
+        #main span {
+            display: inline-block;
+            animation: wave 3.2s ease-in-out infinite;
+            animation-delay: calc(var(--i) * 0.09s);
+        }
+
+        @keyframes wave {
+            0%, 40%, 100% { transform: translateY(0); }
+            20% { transform: translateY(-14px); }
+        }
+
+        #sub {
+            margin-top: 6px;
+            font-size: 34px;
+            font-weight: 700;
+            letter-spacing: 12px;
+            opacity: 0.75;
+        }
+
+        #count {
+            margin-top: 34px;
+            display: flex;
+            align-items: center;
+            gap: 26px;
+            padding: 12px 44px;
+            border-radius: 50px;
+            background: var(--accent);
+            color: var(--on-accent);
+            font-weight: 700;
+        }
+
+        #count[hidden] {
+            display: none;
+        }
+
+        #count .label {
+            font-size: 30px;
+        }
+
+        #count .num {
+            font-size: 58px;
+            line-height: 1.1;
+            letter-spacing: 2px;
+            font-family: var(--font-num);
+            font-variant-numeric: tabular-nums;
+        }
+
+        #count.reached .num {
+            font-size: 40px;
+            letter-spacing: 1px;
+            animation: blink 1.6s ease-in-out infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.45; }
+        }
+
+        #title {
+            margin-top: 34px;
+            max-width: 100%;
+            font-size: 38px;
+            font-weight: 700;
+            padding: 6px 30px;
+            border-bottom: 3px dotted color-mix(in srgb, var(--accent) 45%, transparent);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        #title:empty {
+            display: none;
+        }
+
+        /* 枠の下：プロフィール（順番に切り替わる） */
+        #profile {
+            left: 50%;
+            transform: translateX(-50%);
+            top: 0;
+            min-width: 440px;
+        }
+
+        #profile .txt {
+            transition: opacity 0.4s;
+        }
+
+        #profile .txt.fade {
+            opacity: 0;
+        }
+
+        /* 下：流れる文字 */
+        #ticker {
+            left: 24px;
+            right: 24px;
+            bottom: 24px;
+            justify-content: flex-start;
+            padding: 0;
+            overflow: hidden;
+        }
+
+        #ticker .tag {
+            flex: none;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0 26px 0 20px;
+            background: var(--accent);
+            color: var(--on-accent);
+            font-size: 22px;
+            z-index: 1;
+        }
+
+        #ticker .tag .icon {
+            width: 26px;
+            height: 26px;
+        }
+
+        #ticker .win {
+            flex: 1;
+            overflow: hidden;
+            height: 100%;
+            display: flex;
+            align-items: center;
+        }
+
+        #ticker .track {
+            display: inline-flex;
+            white-space: nowrap;
+            animation: scroll linear infinite;
+            will-change: transform;
+        }
+
+        #ticker .track span {
+            padding-right: 160px;
+        }
+
+        @keyframes scroll {
+            to { transform: translateX(-50%); }
+        }
+
+        #ticker[hidden] {
+            display: none;
+        }
+
+        /* ---- 設定画面（OBS では「対話」から開く） ---- */
+        #gear {
+            position: fixed;
+            right: 14px;
+            bottom: 14px;
+            z-index: 10;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            border: 2px solid var(--accent);
+            background: var(--panel-bg);
+            color: var(--panel-fg);
+            font-size: 24px;
+            cursor: pointer;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        body:hover #gear {
+            opacity: 0.85;
+        }
+
+        body.in-obs #gear {
+            display: none;
+        }
+
+        #panel-wrap {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: rgba(20, 10, 10, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        #panel-wrap[hidden] {
+            display: none;
+        }
+
+        #panel {
+            width: 760px;
+            max-width: 100%;
+            max-height: 92vh;
+            display: flex;
+            flex-direction: column;
+            border: 2.5px solid var(--accent);
+            border-radius: 18px;
+            background: var(--panel-bg);
+            color: var(--panel-fg);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        #panel .p-head {
+            background: var(--accent);
+            color: var(--on-accent);
+            font-weight: 700;
+            font-size: 17px;
+            padding: 12px 20px;
+            letter-spacing: 1px;
+        }
+
+        #panel .p-body {
+            overflow-y: auto;
+            padding: 16px 22px 8px;
+        }
+
+        #panel fieldset {
+            border: 1.5px solid color-mix(in srgb, var(--accent) 30%, transparent);
+            border-radius: 12px;
+            padding: 10px 14px 12px;
+            margin-bottom: 14px;
+        }
+
+        #panel legend {
+            padding: 0 6px;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        #panel .row {
+            display: grid;
+            grid-template-columns: 130px 1fr;
+            align-items: center;
+            gap: 6px 10px;
+            margin-top: 8px;
+            font-size: 14px;
+        }
+
+        #panel input[type=text],
+        #panel input[type=password],
+        #panel input[type=time],
+        #panel textarea,
+        #panel select {
+            width: 100%;
+            padding: 7px 10px;
+            border: 1.5px solid color-mix(in srgb, var(--accent) 35%, transparent);
+            border-radius: 8px;
+            background: var(--input-bg);
+            color: var(--input-fg);
+            font-size: 15px;
+        }
+
+        #panel textarea {
+            resize: vertical;
+            min-height: 92px;
+        }
+
+        #panel .hint {
+            font-size: 12px;
+            opacity: 0.75;
+            margin-top: 4px;
+        }
+
+        .mode-btns {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            border: 2px solid var(--accent);
+            background: var(--input-bg);
+            color: var(--panel-fg);
+            font-weight: 700;
+            font-size: 15px;
+            border-radius: 999px;
+            padding: 7px 18px;
+            cursor: pointer;
+        }
+
+        .btn.on,
+        .btn.primary {
+            background: var(--accent);
+            color: var(--on-accent);
+        }
+
+        .time-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .time-row input[type=time] {
+            width: 150px !important;
+        }
+
+        .time-row .btn {
+            padding: 5px 12px;
+            font-size: 13px;
+        }
+
+        .url-row {
+            display: grid;
+            grid-template-columns: 150px 1fr auto;
+            gap: 8px;
+            align-items: center;
+            margin-top: 8px;
+            font-size: 14px;
+        }
+
+        #panel .url-row input {
+            font-size: 12px;
+            color: var(--input-fg);
+            background: color-mix(in srgb, var(--input-bg) 85%, var(--accent));
+        }
+
+        .url-row .btn {
+            padding: 5px 14px;
+            font-size: 13px;
+            min-width: 92px;
+        }
+
+        .check-line {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            margin-top: 6px;
+            font-size: 14px;
+        }
+
+        .warn {
+            margin-top: 8px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            background: #fff1dc;
+            color: #8a4b00;
+            font-size: 13px;
+        }
+
+        .warn[hidden] {
+            display: none;
+        }
+
+        /* 背景の設定 */
+        #panel input[type=range] {
+            width: 100%;
+            accent-color: var(--accent);
+        }
+
+        #panel input[type=color] {
+            width: 64px;
+            height: 34px;
+            padding: 2px;
+            border: 1.5px solid color-mix(in srgb, var(--accent) 35%, transparent);
+            border-radius: 8px;
+            background: var(--input-bg);
+        }
+
+        .range-line {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .range-line output {
+            min-width: 46px;
+            text-align: right;
+            font-size: 13px;
+        }
+
+        .img-line {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        #bg-thumb {
+            width: 128px;
+            height: 72px;
+            border-radius: 8px;
+            border: 1.5px solid color-mix(in srgb, var(--accent) 35%, transparent);
+            background: var(--tab-bg) center / cover no-repeat;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        #panel .row[hidden] {
+            display: none;
+        }
+
+        /* 画像をドラッグしているとき */
+        body.dragging #stage::after {
+            content: 'ここに画像を落とすと背景になります';
+            position: absolute;
+            inset: 30px;
+            border: 6px dashed var(--accent);
+            border-radius: 30px;
+            background: color-mix(in srgb, var(--panel-bg) 78%, transparent);
+            color: var(--panel-fg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 56px;
+            font-weight: 800;
+            z-index: 50;
+        }
+
+        /* 表示する部品 */
+        .show-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px 12px;
+            margin-top: 8px;
+            font-size: 14px;
+        }
+
+        @media (max-width: 600px) {
+            .show-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* タブ */
+        .tabs {
+            display: flex;
+            gap: 6px;
+            padding: 10px 22px 0;
+            border-bottom: 2px solid color-mix(in srgb, var(--accent) 25%, transparent);
+        }
+
+        .tab-btn {
+            border: 2px solid color-mix(in srgb, var(--accent) 35%, transparent);
+            border-bottom: none;
+            background: var(--tab-bg);
+            color: var(--panel-fg);
+            font-weight: 700;
+            font-size: 14px;
+            border-radius: 10px 10px 0 0;
+            padding: 7px 18px;
+            cursor: pointer;
+            margin-bottom: -2px;
+        }
+
+        .tab-btn.on {
+            background: var(--panel-bg);
+            border-color: var(--accent);
+            border-bottom: 2px solid var(--panel-bg);
+        }
+
+        .tab-pane[hidden] {
+            display: none;
+        }
+
+        /* プリセット */
+        .preset-add {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .preset-add input {
+            flex: 1;
+        }
+
+        .preset-item {
+            display: grid;
+            grid-template-columns: 1fr auto auto auto auto;
+            gap: 6px;
+            align-items: center;
+            padding: 6px 4px;
+            border-bottom: 1px dashed color-mix(in srgb, var(--accent) 20%, transparent);
+            font-size: 14px;
+        }
+
+        .preset-item .name {
+            font-weight: 700;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .preset-item .date {
+            font-size: 12px;
+            opacity: 0.7;
+        }
+
+        .btn.small {
+            padding: 4px 11px;
+            font-size: 12px;
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+
+        .status {
+            margin-top: 8px;
+            font-size: 13px;
+            min-height: 1.2em;
+        }
+
+        /* OBS接続 */
+        .conn-state {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 4px 12px;
+            border-radius: 999px;
+            background: #e5f4e8;
+            color: #23733a;
+            font-weight: 700;
+            font-size: 13px;
+        }
+
+        .conn-state.off {
+            background: #eee;
+            color: #777;
+        }
+
+        .conn-state.dirty {
+            background: #fff1dc;
+            color: #a35a00;
+        }
+
+        .radio-line {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        /* 確認（confirm の代わり。OBS の「対話」では confirm が出ないことがあるため） */
+        #ask-wrap {
+            position: fixed;
+            inset: 0;
+            z-index: 200;
+            background: rgba(20, 10, 10, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        #ask-wrap[hidden] {
+            display: none;
+        }
+
+        #ask-box {
+            width: 440px;
+            max-width: 100%;
+            border: 2.5px solid var(--accent);
+            border-radius: 16px;
+            background: var(--panel-bg);
+            color: var(--panel-fg);
+            padding: 20px 22px 16px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        #ask-msg {
+            font-size: 15px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+        }
+
+        #ask-box .btn-row {
+            justify-content: flex-end;
+            margin-top: 16px;
+        }
+
+        /* OBS の中のプルダウンの代わり（enhanceSelectsForObs） */
+        .fake-select-wrap {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .fake-select {
+            width: 100%;
+            text-align: left;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .fake-select-list {
+            display: flex;
+            flex-direction: column;
+            margin-top: 4px;
+            max-height: 240px;
+            overflow-y: auto;
+        }
+
+        .fake-select-list[hidden] {
+            display: none;
+        }
+
+        .fake-select-list button {
+            text-align: left;
+            cursor: pointer;
+            font-family: inherit;
+            border: none;
+            padding: 7px 10px;
+        }
+
+        /* 一覧を開いても、左の項目名は上にそろえる */
+        #panel .row:has(.fake-select-wrap) {
+            align-items: start;
+        }
+
+        #panel .row:has(.fake-select-wrap) > label {
+            padding-top: 8px;
+        }
+
+        #panel .fake-select {
+            padding: 7px 10px;
+            border: 1.5px solid color-mix(in srgb, var(--accent) 35%, transparent);
+            border-radius: 8px;
+            background: var(--input-bg);
+            color: var(--input-fg);
+            font-size: 15px;
+        }
+
+        #panel .fake-select-list {
+            border: 1.5px solid color-mix(in srgb, var(--accent) 35%, transparent);
+            border-radius: 8px;
+            background: var(--input-bg);
+        }
+
+        #panel .fake-select-list button {
+            background: transparent;
+            color: var(--input-fg);
+            font-size: 14px;
+        }
+
+        #panel .fake-select-list button.on,
+        #panel .fake-select-list button:hover {
+            background: color-mix(in srgb, var(--accent) 18%, transparent);
+        }
+
+        #panel .p-foot {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            padding: 12px 22px 16px;
+            border-top: 1.5px solid color-mix(in srgb, var(--accent) 15%, transparent);
+        }
+
+        #panel .p-foot .note {
+            margin-right: auto;
+            align-self: center;
+            font-size: 12px;
+            opacity: 0.75;
+        }
+
+        @media (max-width: 600px) {
+            #panel .row,
+            .url-row {
+                grid-template-columns: 1fr;
+            }
+        }
+        /* waiting-css:end */
+
+        /* ===== テーマ：MATSURI（共通の見た目を、ここで上書きする） ===== */
+        :root {
+            --font: 'M PLUS Rounded 1c', sans-serif; --font-main: 'Potta One', 'M PLUS Rounded 1c', sans-serif; --font-num: 'Potta One', sans-serif;
+            --accent: #c42c34; --on-accent: #fff6dc; --text: #3a2230; --box-bg: #fff7e6; --shadow: transparent;
+            --main-size: 128px; --pat-size: 0px; --veil: 255 247 230;
+            --panel-bg: #fff7e6; --panel-fg: #3a2230; --input-bg: #ffffff; --input-fg: #3a2230; --tab-bg: #f3dfc2;
+        }
+        .pill { border: none; border-radius: 14px; box-shadow: inset 0 0 0 4px #7a4a30, 0 12px 22px rgba(12, 6, 24, 0.45); }
+        #badge { left: 44px; top: 40px; background: radial-gradient(ellipse at 50% 50%, #ff7a55, #c8242e); color: #fff6dc; border-radius: 28px / 36px; padding-left: 34px; padding-right: 34px; box-shadow: inset 12px 0 0 #2a1a20, inset -12px 0 0 #2a1a20, 0 0 34px rgba(255, 150, 80, 0.6); }
+        #stage #badge .icon { color: #ffe08a; }
+        #clock { right: 44px; top: 40px; }
+        #clock .time { font-weight: 400; }
+        html #stage #bg-pat::after { top: 0; -webkit-mask-image: linear-gradient(90deg, transparent 340px, #000 400px 1425px, transparent 1440px); mask-image: linear-gradient(90deg, transparent 340px, #000 400px 1425px, transparent 1440px); }
+        #card { top: 196px; border: none; border-radius: 0 0 26px 26px; overflow: visible; animation: none; box-shadow: inset 0 0 0 6px #7a4a30, 0 26px 54px rgba(12, 6, 24, 0.55); }
+        #card::before { content: ''; position: absolute; left: -32px; right: -32px; top: -24px; height: 78px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='30' viewBox='0 0 56 30'%3E%3Cpath d='M0 0H56V18H0Z' fill='%23fff6e6'/%3E%3Cpath d='M0 0H28V18A14 12 0 0 1 0 18ZM0 18' fill='%23d9363c'/%3E%3Cpath d='M28 17h28v1a14 12 0 0 1 -28 0z' fill='%23fff6e6'/%3E%3Cpath d='M0 0H56V4H0Z' fill='%23000' opacity='.14'/%3E%3C/svg%3E") center 0 / 145px 78px repeat-x; filter: drop-shadow(0 7px 4px rgba(40, 20, 10, 0.35)); z-index: 1; }
+        #card .head { background: none; color: #c42c34; height: 112px; padding-top: 66px; font-family: 'Potta One', 'M PLUS Rounded 1c', sans-serif; font-weight: 400; font-size: 32px; letter-spacing: 6px; }
+        #card .head .dots { display: none; }
+        #card .body { padding: 8px 60px 40px; }
+        #main { font-weight: 400; color: #c42c34; text-shadow: 4px 4px 0 #ffd98a; }
+        #main span { animation: mt-jump 3.6s ease-in-out infinite; animation-delay: calc(var(--i) * 0.14s); }
+        @keyframes mt-jump { 0%, 55%, 100% { transform: none; } 70% { transform: translateY(-14px) rotate(-2deg); } 82% { transform: translateY(0) rotate(1deg); } }
+        #main-row .icon { color: #e88a2c; }
+        #sub { font-family: 'Potta One', sans-serif; font-weight: 400; font-size: 27px; letter-spacing: 5px; opacity: 0.85; margin-top: 8px; }
+        #count { border-radius: 14px; margin-top: 18px; }
+        #count .num { font-weight: 400; }
+        #title { border-bottom: none; margin-top: 16px; }
+        /* テロップの分だけ、屋台を上げる */
+        #stage:has(#ticker:not([hidden])) #bg-pat { --gy: calc(100% - 74px); }
+        #ticker { left: 0; right: 0; bottom: 0; height: 76px; border-radius: 0; box-shadow: inset 0 6px 0 #7a4a30; }
+        #ticker .tag { font-family: 'Potta One', sans-serif; font-weight: 400; }
+
+        /* 背景：夜空と屋台・花火（動く。3つの場面を切り替える）・ちょうちん（飾り） */
+        #stage #bg-pat {
+            --s1: rgba(70, 60, 140, 0.55); --s2: rgba(255, 150, 80, 0.5);
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1920' height='300' viewBox='0 0 1920 300'%3E%3Cpath d='M0 250H1920V300H0Z' fill='%231a1420'/%3E%3Cpath d='M0 250H1920V256H0Z' fill='%234a3340'/%3E%3CradialGradient id='l0' cx='.5' cy='.3' r='.8'%3E%3Cstop stop-color='%23ffd98a'/%3E%3Cstop offset='1' stop-color='%23d9823c'/%3E%3C/radialGradient%3E%3Cpath d='M30 96H290V190H30Z' fill='url(%23l0)'/%3E%3Cpath d='M30 96h9v160h-9zM281 96h9v160h-9z' fill='%235a3a28'/%3E%3Cpath d='M22 186H298V254H22Z' fill='%23d9363c'/%3E%3Cpath d='M22 186H298V196H22Z' fill='%23fff' opacity='.85'/%3E%3Crect x='100' y='204' width='120' height='42' rx='6' fill='%23fff6e0'/%3E%3Cg transform='translate(160 228) rotate(0) scale(0.68)'%3E%3Cpath d='M-26 0C-14 -16 8 -14 18 -2L32 -14V14L18 2C8 14 -14 16 -26 0Z' fill='%23e8483c'/%3E%3Ccircle cx='-14' cy='-3' r='2.6' fill='%23fff'/%3E%3C/g%3E%3Cg transform='translate(80 156) rotate(0) scale(0.8)'%3E%3Cpath d='M-26 0C-14 -16 8 -14 18 -2L32 -14V14L18 2C8 14 -14 16 -26 0Z' fill='%23e8483c'/%3E%3Ccircle cx='-14' cy='-3' r='2.6' fill='%23fff'/%3E%3C/g%3E%3Cg transform='translate(134 156) rotate(0) scale(0.8)'%3E%3Cpath d='M-26 0C-14 -16 8 -14 18 -2L32 -14V14L18 2C8 14 -14 16 -26 0Z' fill='%23e8483c'/%3E%3Ccircle cx='-14' cy='-3' r='2.6' fill='%23fff'/%3E%3C/g%3E%3Cg transform='translate(188 156) rotate(0) scale(0.8)'%3E%3Cpath d='M-26 0C-14 -16 8 -14 18 -2L32 -14V14L18 2C8 14 -14 16 -26 0Z' fill='%23e8483c'/%3E%3Ccircle cx='-14' cy='-3' r='2.6' fill='%23fff'/%3E%3C/g%3E%3Cg transform='translate(242 156) rotate(0) scale(0.8)'%3E%3Cpath d='M-26 0C-14 -16 8 -14 18 -2L32 -14V14L18 2C8 14 -14 16 -26 0Z' fill='%23e8483c'/%3E%3Ccircle cx='-14' cy='-3' r='2.6' fill='%23fff'/%3E%3C/g%3E%3Cpath d='M40 50H280L304 92H16Z' fill='%23fff6e6'/%3E%3Cpath d='M40 50H70L52 92H16ZM16 92h36v8a18 16 0 0 1 -36 0z' fill='%23d9363c'/%3E%3Cpath d='M70 50H100L88 92H52ZM52 92h36v8a18 16 0 0 1 -36 0z' fill='%23fff6e6'/%3E%3Cpath d='M100 50H130L124 92H88ZM88 92h36v8a18 16 0 0 1 -36 0z' fill='%23d9363c'/%3E%3Cpath d='M130 50H160L160 92H124ZM124 92h36v8a18 16 0 0 1 -36 0z' fill='%23fff6e6'/%3E%3Cpath d='M160 50H190L196 92H160ZM160 92h36v8a18 16 0 0 1 -36 0z' fill='%23d9363c'/%3E%3Cpath d='M190 50H220L232 92H196ZM196 92h36v8a18 16 0 0 1 -36 0z' fill='%23fff6e6'/%3E%3Cpath d='M220 50H250L268 92H232ZM232 92h36v8a18 16 0 0 1 -36 0z' fill='%23d9363c'/%3E%3Cpath d='M250 50H280L304 92H268ZM268 92h36v8a18 16 0 0 1 -36 0z' fill='%23fff6e6'/%3E%3CradialGradient id='l1' cx='.5' cy='.3' r='.8'%3E%3Cstop stop-color='%23ffd98a'/%3E%3Cstop offset='1' stop-color='%23d9823c'/%3E%3C/radialGradient%3E%3Cpath d='M350 96H610V190H350Z' fill='url(%23l1)'/%3E%3Cpath d='M350 96h9v160h-9zM601 96h9v160h-9z' fill='%235a3a28'/%3E%3Cpath d='M342 186H618V254H342Z' fill='%232f6fb8'/%3E%3Cpath d='M342 186H618V196H342Z' fill='%23fff' opacity='.85'/%3E%3Crect x='420' y='204' width='120' height='42' rx='6' fill='%23fff6e0'/%3E%3Cg transform='translate(480 228) rotate(0) scale(0.68)'%3E%3Cpath d='M-20 0H20L12 26H-12Z' fill='%237fc8ff'/%3E%3Cpath d='M-20 0Q0 -44 20 0Z' fill='%23fff'/%3E%3Cpath d='M-13 -12Q0 -40 13 -12Q0 -4 -13 -12Z' fill='%23ff6b8a'/%3E%3C/g%3E%3Cg transform='translate(400 156) rotate(0) scale(0.8)'%3E%3Cpath d='M-20 0H20L12 26H-12Z' fill='%237fc8ff'/%3E%3Cpath d='M-20 0Q0 -44 20 0Z' fill='%23fff'/%3E%3Cpath d='M-13 -12Q0 -40 13 -12Q0 -4 -13 -12Z' fill='%23ff6b8a'/%3E%3C/g%3E%3Cg transform='translate(454 156) rotate(0) scale(0.8)'%3E%3Cpath d='M-20 0H20L12 26H-12Z' fill='%237fc8ff'/%3E%3Cpath d='M-20 0Q0 -44 20 0Z' fill='%23fff'/%3E%3Cpath d='M-13 -12Q0 -40 13 -12Q0 -4 -13 -12Z' fill='%23ff6b8a'/%3E%3C/g%3E%3Cg transform='translate(508 156) rotate(0) scale(0.8)'%3E%3Cpath d='M-20 0H20L12 26H-12Z' fill='%237fc8ff'/%3E%3Cpath d='M-20 0Q0 -44 20 0Z' fill='%23fff'/%3E%3Cpath d='M-13 -12Q0 -40 13 -12Q0 -4 -13 -12Z' fill='%23ff6b8a'/%3E%3C/g%3E%3Cg transform='translate(562 156) rotate(0) scale(0.8)'%3E%3Cpath d='M-20 0H20L12 26H-12Z' fill='%237fc8ff'/%3E%3Cpath d='M-20 0Q0 -44 20 0Z' fill='%23fff'/%3E%3Cpath d='M-13 -12Q0 -40 13 -12Q0 -4 -13 -12Z' fill='%23ff6b8a'/%3E%3C/g%3E%3Cpath d='M360 50H600L624 92H336Z' fill='%23fff6e6'/%3E%3Cpath d='M360 50H390L372 92H336ZM336 92h36v8a18 16 0 0 1 -36 0z' fill='%232f6fb8'/%3E%3Cpath d='M390 50H420L408 92H372ZM372 92h36v8a18 16 0 0 1 -36 0z' fill='%23fff6e6'/%3E%3Cpath d='M420 50H450L444 92H408ZM408 92h36v8a18 16 0 0 1 -36 0z' fill='%232f6fb8'/%3E%3Cpath d='M450 50H480L480 92H444ZM444 92h36v8a18 16 0 0 1 -36 0z' fill='%23fff6e6'/%3E%3Cpath d='M480 50H510L516 92H480ZM480 92h36v8a18 16 0 0 1 -36 0z' fill='%232f6fb8'/%3E%3Cpath d='M510 50H540L552 92H516ZM516 92h36v8a18 16 0 0 1 -36 0z' fill='%23fff6e6'/%3E%3Cpath d='M540 50H570L588 92H552ZM552 92h36v8a18 16 0 0 1 -36 0z' fill='%232f6fb8'/%3E%3Cpath d='M570 50H600L624 92H588ZM588 92h36v8a18 16 0 0 1 -36 0z' fill='%23fff6e6'/%3E%3CradialGradient id='l2' cx='.5' cy='.3' r='.8'%3E%3Cstop stop-color='%23ffd98a'/%3E%3Cstop offset='1' stop-color='%23d9823c'/%3E%3C/radialGradient%3E%3Cpath d='M670 96H930V190H670Z' fill='url(%23l2)'/%3E%3Cpath d='M670 96h9v160h-9zM921 96h9v160h-9z' fill='%235a3a28'/%3E%3Cpath d='M662 186H938V254H662Z' fill='%23d9363c'/%3E%3Cpath d='M662 186H938V196H662Z' fill='%23fff' opacity='.85'/%3E%3Crect x='740' y='204' width='120' height='42' rx='6' fill='%23fff6e0'/%3E%3Cg transform='translate(800 228) rotate(0) scale(0.68)'%3E%3Ccircle cy='-8' r='15' fill='%23d9283c'/%3E%3Cpath d='M-7 -14q4 -5 9 -3' stroke='%23fff' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3Cpath d='M0 7V28' stroke='%23e8d3a8' stroke-width='5'/%3E%3C/g%3E%3Cg transform='translate(720 156) rotate(0) scale(0.8)'%3E%3Ccircle cy='-8' r='15' fill='%23d9283c'/%3E%3Cpath d='M-7 -14q4 -5 9 -3' stroke='%23fff' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3Cpath d='M0 7V28' stroke='%23e8d3a8' stroke-width='5'/%3E%3C/g%3E%3Cg transform='translate(774 156) rotate(0) scale(0.8)'%3E%3Ccircle cy='-8' r='15' fill='%23d9283c'/%3E%3Cpath d='M-7 -14q4 -5 9 -3' stroke='%23fff' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3Cpath d='M0 7V28' stroke='%23e8d3a8' stroke-width='5'/%3E%3C/g%3E%3Cg transform='translate(828 156) rotate(0) scale(0.8)'%3E%3Ccircle cy='-8' r='15' fill='%23d9283c'/%3E%3Cpath d='M-7 -14q4 -5 9 -3' stroke='%23fff' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3Cpath d='M0 7V28' stroke='%23e8d3a8' stroke-width='5'/%3E%3C/g%3E%3Cg transform='translate(882 156) rotate(0) scale(0.8)'%3E%3Ccircle cy='-8' r='15' fill='%23d9283c'/%3E%3Cpath d='M-7 -14q4 -5 9 -3' stroke='%23fff' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3Cpath d='M0 7V28' stroke='%23e8d3a8' stroke-width='5'/%3E%3C/g%3E%3Cpath d='M680 50H920L944 92H656Z' fill='%23fff6e6'/%3E%3Cpath d='M680 50H710L692 92H656ZM656 92h36v8a18 16 0 0 1 -36 0z' fill='%23d9363c'/%3E%3Cpath d='M710 50H740L728 92H692ZM692 92h36v8a18 16 0 0 1 -36 0z' fill='%23fff6e6'/%3E%3Cpath d='M740 50H770L764 92H728ZM728 92h36v8a18 16 0 0 1 -36 0z' fill='%23d9363c'/%3E%3Cpath d='M770 50H800L800 92H764ZM764 92h36v8a18 16 0 0 1 -36 0z' fill='%23fff6e6'/%3E%3Cpath d='M800 50H830L836 92H800ZM800 92h36v8a18 16 0 0 1 -36 0z' fill='%23d9363c'/%3E%3Cpath d='M830 50H860L872 92H836ZM836 92h36v8a18 16 0 0 1 -36 0z' fill='%23fff6e6'/%3E%3Cpath d='M860 50H890L908 92H872ZM872 92h36v8a18 16 0 0 1 -36 0z' fill='%23d9363c'/%3E%3Cpath d='M890 50H920L944 92H908ZM908 92h36v8a18 16 0 0 1 -36 0z' fill='%23fff6e6'/%3E%3CradialGradient id='l3' cx='.5' cy='.3' r='.8'%3E%3Cstop stop-color='%23ffd98a'/%3E%3Cstop offset='1' stop-color='%23d9823c'/%3E%3C/radialGradient%3E%3Cpath d='M990 96H1250V190H990Z' fill='url(%23l3)'/%3E%3Cpath d='M990 96h9v160h-9zM1241 96h9v160h-9z' fill='%235a3a28'/%3E%3Cpath d='M982 186H1258V254H982Z' fill='%232f8f6a'/%3E%3Cpath d='M982 186H1258V196H982Z' fill='%23fff' opacity='.85'/%3E%3Crect x='1060' y='204' width='120' height='42' rx='6' fill='%23fff6e0'/%3E%3Cg transform='translate(1120 228) rotate(0) scale(0.68)'%3E%3Cpath d='M-20 -2C-30 -20 -8 -34 2 -24C18 -32 30 -12 18 -2C22 12 -16 14 -20 -2Z' fill='%23ffc2d8'/%3E%3Cpath d='M0 8V28' stroke='%23e8d3a8' stroke-width='5'/%3E%3C/g%3E%3Cg transform='translate(1040 156) rotate(0) scale(0.8)'%3E%3Cpath d='M-20 -2C-30 -20 -8 -34 2 -24C18 -32 30 -12 18 -2C22 12 -16 14 -20 -2Z' fill='%23ffc2d8'/%3E%3Cpath d='M0 8V28' stroke='%23e8d3a8' stroke-width='5'/%3E%3C/g%3E%3Cg transform='translate(1094 156) rotate(0) scale(0.8)'%3E%3Cpath d='M-20 -2C-30 -20 -8 -34 2 -24C18 -32 30 -12 18 -2C22 12 -16 14 -20 -2Z' fill='%23ffc2d8'/%3E%3Cpath d='M0 8V28' stroke='%23e8d3a8' stroke-width='5'/%3E%3C/g%3E%3Cg transform='translate(1148 156) rotate(0) scale(0.8)'%3E%3Cpath d='M-20 -2C-30 -20 -8 -34 2 -24C18 -32 30 -12 18 -2C22 12 -16 14 -20 -2Z' fill='%23ffc2d8'/%3E%3Cpath d='M0 8V28' stroke='%23e8d3a8' stroke-width='5'/%3E%3C/g%3E%3Cg transform='translate(1202 156) rotate(0) scale(0.8)'%3E%3Cpath d='M-20 -2C-30 -20 -8 -34 2 -24C18 -32 30 -12 18 -2C22 12 -16 14 -20 -2Z' fill='%23ffc2d8'/%3E%3Cpath d='M0 8V28' stroke='%23e8d3a8' stroke-width='5'/%3E%3C/g%3E%3Cpath d='M1000 50H1240L1264 92H976Z' fill='%23fff6e6'/%3E%3Cpath d='M1000 50H1030L1012 92H976ZM976 92h36v8a18 16 0 0 1 -36 0z' fill='%232f8f6a'/%3E%3Cpath d='M1030 50H1060L1048 92H1012ZM1012 92h36v8a18 16 0 0 1 -36 0z' fill='%23fff6e6'/%3E%3Cpath d='M1060 50H1090L1084 92H1048ZM1048 92h36v8a18 16 0 0 1 -36 0z' fill='%232f8f6a'/%3E%3Cpath d='M1090 50H1120L1120 92H1084ZM1084 92h36v8a18 16 0 0 1 -36 0z' fill='%23fff6e6'/%3E%3Cpath d='M1120 50H1150L1156 92H1120ZM1120 92h36v8a18 16 0 0 1 -36 0z' fill='%232f8f6a'/%3E%3Cpath d='M1150 50H1180L1192 92H1156ZM1156 92h36v8a18 16 0 0 1 -36 0z' fill='%23fff6e6'/%3E%3Cpath d='M1180 50H1210L1228 92H1192ZM1192 92h36v8a18 16 0 0 1 -36 0z' fill='%232f8f6a'/%3E%3Cpath d='M1210 50H1240L1264 92H1228ZM1228 92h36v8a18 16 0 0 1 -36 0z' fill='%23fff6e6'/%3E%3CradialGradient id='l4' cx='.5' cy='.3' r='.8'%3E%3Cstop stop-color='%23ffd98a'/%3E%3Cstop offset='1' stop-color='%23d9823c'/%3E%3C/radialGradient%3E%3Cpath d='M1310 96H1570V190H1310Z' fill='url(%23l4)'/%3E%3Cpath d='M1310 96h9v160h-9zM1561 96h9v160h-9z' fill='%235a3a28'/%3E%3Cpath d='M1302 186H1578V254H1302Z' fill='%23d9363c'/%3E%3Cpath d='M1302 186H1578V196H1302Z' fill='%23fff' opacity='.85'/%3E%3Crect x='1380' y='204' width='120' height='42' rx='6' fill='%23fff6e0'/%3E%3Cg transform='translate(1440 228) rotate(0) scale(0.68)'%3E%3Cpath d='M-20 0H20L12 26H-12Z' fill='%237fc8ff'/%3E%3Cpath d='M-20 0Q0 -44 20 0Z' fill='%23fff'/%3E%3Cpath d='M-13 -12Q0 -40 13 -12Q0 -4 -13 -12Z' fill='%23ff6b8a'/%3E%3C/g%3E%3Cg transform='translate(1360 156) rotate(0) scale(0.8)'%3E%3Cpath d='M-20 0H20L12 26H-12Z' fill='%237fc8ff'/%3E%3Cpath d='M-20 0Q0 -44 20 0Z' fill='%23fff'/%3E%3Cpath d='M-13 -12Q0 -40 13 -12Q0 -4 -13 -12Z' fill='%23ff6b8a'/%3E%3C/g%3E%3Cg transform='translate(1414 156) rotate(0) scale(0.8)'%3E%3Cpath d='M-20 0H20L12 26H-12Z' fill='%237fc8ff'/%3E%3Cpath d='M-20 0Q0 -44 20 0Z' fill='%23fff'/%3E%3Cpath d='M-13 -12Q0 -40 13 -12Q0 -4 -13 -12Z' fill='%23ff6b8a'/%3E%3C/g%3E%3Cg transform='translate(1468 156) rotate(0) scale(0.8)'%3E%3Cpath d='M-20 0H20L12 26H-12Z' fill='%237fc8ff'/%3E%3Cpath d='M-20 0Q0 -44 20 0Z' fill='%23fff'/%3E%3Cpath d='M-13 -12Q0 -40 13 -12Q0 -4 -13 -12Z' fill='%23ff6b8a'/%3E%3C/g%3E%3Cg transform='translate(1522 156) rotate(0) scale(0.8)'%3E%3Cpath d='M-20 0H20L12 26H-12Z' fill='%237fc8ff'/%3E%3Cpath d='M-20 0Q0 -44 20 0Z' fill='%23fff'/%3E%3Cpath d='M-13 -12Q0 -40 13 -12Q0 -4 -13 -12Z' fill='%23ff6b8a'/%3E%3C/g%3E%3Cpath d='M1320 50H1560L1584 92H1296Z' fill='%23fff6e6'/%3E%3Cpath d='M1320 50H1350L1332 92H1296ZM1296 92h36v8a18 16 0 0 1 -36 0z' fill='%23d9363c'/%3E%3Cpath d='M1350 50H1380L1368 92H1332ZM1332 92h36v8a18 16 0 0 1 -36 0z' fill='%23fff6e6'/%3E%3Cpath d='M1380 50H1410L1404 92H1368ZM1368 92h36v8a18 16 0 0 1 -36 0z' fill='%23d9363c'/%3E%3Cpath d='M1410 50H1440L1440 92H1404ZM1404 92h36v8a18 16 0 0 1 -36 0z' fill='%23fff6e6'/%3E%3Cpath d='M1440 50H1470L1476 92H1440ZM1440 92h36v8a18 16 0 0 1 -36 0z' fill='%23d9363c'/%3E%3Cpath d='M1470 50H1500L1512 92H1476ZM1476 92h36v8a18 16 0 0 1 -36 0z' fill='%23fff6e6'/%3E%3Cpath d='M1500 50H1530L1548 92H1512ZM1512 92h36v8a18 16 0 0 1 -36 0z' fill='%23d9363c'/%3E%3Cpath d='M1530 50H1560L1584 92H1548ZM1548 92h36v8a18 16 0 0 1 -36 0z' fill='%23fff6e6'/%3E%3CradialGradient id='l5' cx='.5' cy='.3' r='.8'%3E%3Cstop stop-color='%23ffd98a'/%3E%3Cstop offset='1' stop-color='%23d9823c'/%3E%3C/radialGradient%3E%3Cpath d='M1630 96H1890V190H1630Z' fill='url(%23l5)'/%3E%3Cpath d='M1630 96h9v160h-9zM1881 96h9v160h-9z' fill='%235a3a28'/%3E%3Cpath d='M1622 186H1898V254H1622Z' fill='%238a4ab0'/%3E%3Cpath d='M1622 186H1898V196H1622Z' fill='%23fff' opacity='.85'/%3E%3Crect x='1700' y='204' width='120' height='42' rx='6' fill='%23fff6e0'/%3E%3Cg transform='translate(1760 228) rotate(0) scale(0.68)'%3E%3Cpath d='M-26 0C-14 -16 8 -14 18 -2L32 -14V14L18 2C8 14 -14 16 -26 0Z' fill='%23e8483c'/%3E%3Ccircle cx='-14' cy='-3' r='2.6' fill='%23fff'/%3E%3C/g%3E%3Cg transform='translate(1680 156) rotate(0) scale(0.8)'%3E%3Cpath d='M-26 0C-14 -16 8 -14 18 -2L32 -14V14L18 2C8 14 -14 16 -26 0Z' fill='%23e8483c'/%3E%3Ccircle cx='-14' cy='-3' r='2.6' fill='%23fff'/%3E%3C/g%3E%3Cg transform='translate(1734 156) rotate(0) scale(0.8)'%3E%3Cpath d='M-26 0C-14 -16 8 -14 18 -2L32 -14V14L18 2C8 14 -14 16 -26 0Z' fill='%23e8483c'/%3E%3Ccircle cx='-14' cy='-3' r='2.6' fill='%23fff'/%3E%3C/g%3E%3Cg transform='translate(1788 156) rotate(0) scale(0.8)'%3E%3Cpath d='M-26 0C-14 -16 8 -14 18 -2L32 -14V14L18 2C8 14 -14 16 -26 0Z' fill='%23e8483c'/%3E%3Ccircle cx='-14' cy='-3' r='2.6' fill='%23fff'/%3E%3C/g%3E%3Cg transform='translate(1842 156) rotate(0) scale(0.8)'%3E%3Cpath d='M-26 0C-14 -16 8 -14 18 -2L32 -14V14L18 2C8 14 -14 16 -26 0Z' fill='%23e8483c'/%3E%3Ccircle cx='-14' cy='-3' r='2.6' fill='%23fff'/%3E%3C/g%3E%3Cpath d='M1640 50H1880L1904 92H1616Z' fill='%23fff6e6'/%3E%3Cpath d='M1640 50H1670L1652 92H1616ZM1616 92h36v8a18 16 0 0 1 -36 0z' fill='%238a4ab0'/%3E%3Cpath d='M1670 50H1700L1688 92H1652ZM1652 92h36v8a18 16 0 0 1 -36 0z' fill='%23fff6e6'/%3E%3Cpath d='M1700 50H1730L1724 92H1688ZM1688 92h36v8a18 16 0 0 1 -36 0z' fill='%238a4ab0'/%3E%3Cpath d='M1730 50H1760L1760 92H1724ZM1724 92h36v8a18 16 0 0 1 -36 0z' fill='%23fff6e6'/%3E%3Cpath d='M1760 50H1790L1796 92H1760ZM1760 92h36v8a18 16 0 0 1 -36 0z' fill='%238a4ab0'/%3E%3Cpath d='M1790 50H1820L1832 92H1796ZM1796 92h36v8a18 16 0 0 1 -36 0z' fill='%23fff6e6'/%3E%3Cpath d='M1820 50H1850L1868 92H1832ZM1832 92h36v8a18 16 0 0 1 -36 0z' fill='%238a4ab0'/%3E%3Cpath d='M1850 50H1880L1904 92H1868ZM1868 92h36v8a18 16 0 0 1 -36 0z' fill='%23fff6e6'/%3E%3C/svg%3E") left var(--gy, 100%) / 1920px 300px repeat-x, radial-gradient(ellipse 1300px 330px at 50% 100%, var(--s2), transparent), linear-gradient(transparent 20%, var(--s1) 80%);
+        }
+        #stage #bg-pat.pat-dusk { --s1: rgba(255, 150, 90, 0.75); }
+        #stage #bg-pat.pat-river { --s1: rgba(40, 130, 140, 0.6); }
+        #stage #bg-pat.pat-violet { --s1: rgba(170, 70, 160, 0.5); }
+        #stage #bg-pat::before {
+            left: 0; top: 40px; right: auto; bottom: auto; width: 1920px; height: 720px;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='5760' height='720' viewBox='0 0 5760 720'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Ccircle cx='520' cy='300' r='231' fill='%23ffd76a' fill-opacity='.07' stroke='none'/%3E%3Cpath d='M583 300Q652 294 722 310' stroke='%23ffd76a' stroke-width='5' stroke-dasharray='42 15 21 15'/%3E%3Ccircle cx='736' cy='313' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M553 305Q599 306 644 330' stroke='%23ff8fb2' stroke-width='4' stroke-dasharray='42 15 21 15'/%3E%3Cpath d='M580 319Q646 335 712 373' stroke='%23ffd76a' stroke-width='5' stroke-dasharray='42 15 21 15'/%3E%3Ccircle cx='726' cy='379' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M550 315Q591 330 632 368' stroke='%23ff8fb2' stroke-width='4' stroke-dasharray='42 15 21 15'/%3E%3Cpath d='M571 337Q627 371 683 429' stroke='%23ffd76a' stroke-width='5' stroke-dasharray='42 15 21 15'/%3E%3Ccircle cx='695' cy='440' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M544 324Q576 350 609 400' stroke='%23ff8fb2' stroke-width='4' stroke-dasharray='42 15 21 15'/%3E%3Cpath d='M557 351Q598 401 638 474' stroke='%23ffd76a' stroke-width='5' stroke-dasharray='42 15 21 15'/%3E%3Ccircle cx='647' cy='488' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M535 330Q556 365 577 423' stroke='%23ff8fb2' stroke-width='4' stroke-dasharray='42 15 21 15'/%3E%3Cpath d='M539 360Q561 420 582 502' stroke='%23ffd76a' stroke-width='5' stroke-dasharray='42 15 21 15'/%3E%3Ccircle cx='587' cy='518' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M525 333Q532 373 540 435' stroke='%23ff8fb2' stroke-width='4' stroke-dasharray='42 15 21 15'/%3E%3Cpath d='M520 363Q520 426 520 512' stroke='%23ffd76a' stroke-width='5' stroke-dasharray='42 15 21 15'/%3E%3Ccircle cx='520' cy='529' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M515 333Q508 373 500 435' stroke='%23ff8fb2' stroke-width='4' stroke-dasharray='42 15 21 15'/%3E%3Cpath d='M501 360Q479 420 458 502' stroke='%23ffd76a' stroke-width='5' stroke-dasharray='42 15 21 15'/%3E%3Ccircle cx='453' cy='518' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M505 330Q484 365 463 423' stroke='%23ff8fb2' stroke-width='4' stroke-dasharray='42 15 21 15'/%3E%3Cpath d='M483 351Q442 401 402 474' stroke='%23ffd76a' stroke-width='5' stroke-dasharray='42 15 21 15'/%3E%3Ccircle cx='393' cy='488' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M496 324Q464 350 431 400' stroke='%23ff8fb2' stroke-width='4' stroke-dasharray='42 15 21 15'/%3E%3Cpath d='M469 337Q413 371 357 429' stroke='%23ffd76a' stroke-width='5' stroke-dasharray='42 15 21 15'/%3E%3Ccircle cx='345' cy='440' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M490 315Q449 330 408 368' stroke='%23ff8fb2' stroke-width='4' stroke-dasharray='42 15 21 15'/%3E%3Cpath d='M460 319Q394 335 328 373' stroke='%23ffd76a' stroke-width='5' stroke-dasharray='42 15 21 15'/%3E%3Ccircle cx='314' cy='379' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M487 305Q441 306 396 330' stroke='%23ff8fb2' stroke-width='4' stroke-dasharray='42 15 21 15'/%3E%3Cpath d='M457 300Q388 294 318 310' stroke='%23ffd76a' stroke-width='5' stroke-dasharray='42 15 21 15'/%3E%3Ccircle cx='304' cy='313' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M487 295Q441 281 396 291' stroke='%23ff8fb2' stroke-width='4' stroke-dasharray='42 15 21 15'/%3E%3Cpath d='M460 281Q394 253 328 248' stroke='%23ffd76a' stroke-width='5' stroke-dasharray='42 15 21 15'/%3E%3Ccircle cx='314' cy='246' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M490 285Q449 257 408 253' stroke='%23ff8fb2' stroke-width='4' stroke-dasharray='42 15 21 15'/%3E%3Cpath d='M469 263Q413 216 357 192' stroke='%23ffd76a' stroke-width='5' stroke-dasharray='42 15 21 15'/%3E%3Ccircle cx='345' cy='185' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M496 276Q464 237 431 221' stroke='%23ff8fb2' stroke-width='4' stroke-dasharray='42 15 21 15'/%3E%3Cpath d='M483 249Q442 187 402 147' stroke='%23ffd76a' stroke-width='5' stroke-dasharray='42 15 21 15'/%3E%3Ccircle cx='393' cy='138' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M505 270Q484 223 463 198' stroke='%23ff8fb2' stroke-width='4' stroke-dasharray='42 15 21 15'/%3E%3Cpath d='M501 240Q479 168 458 119' stroke='%23ffd76a' stroke-width='5' stroke-dasharray='42 15 21 15'/%3E%3Ccircle cx='453' cy='107' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M515 267Q508 215 500 186' stroke='%23ff8fb2' stroke-width='4' stroke-dasharray='42 15 21 15'/%3E%3Cpath d='M520 237Q520 161 520 109' stroke='%23ffd76a' stroke-width='5' stroke-dasharray='42 15 21 15'/%3E%3Ccircle cx='520' cy='96' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M525 267Q532 215 540 186' stroke='%23ff8fb2' stroke-width='4' stroke-dasharray='42 15 21 15'/%3E%3Cpath d='M539 240Q561 168 582 119' stroke='%23ffd76a' stroke-width='5' stroke-dasharray='42 15 21 15'/%3E%3Ccircle cx='587' cy='107' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M535 270Q556 223 577 198' stroke='%23ff8fb2' stroke-width='4' stroke-dasharray='42 15 21 15'/%3E%3Cpath d='M557 249Q598 187 638 147' stroke='%23ffd76a' stroke-width='5' stroke-dasharray='42 15 21 15'/%3E%3Ccircle cx='647' cy='138' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M544 276Q576 237 609 221' stroke='%23ff8fb2' stroke-width='4' stroke-dasharray='42 15 21 15'/%3E%3Cpath d='M571 263Q627 216 683 192' stroke='%23ffd76a' stroke-width='5' stroke-dasharray='42 15 21 15'/%3E%3Ccircle cx='695' cy='185' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M550 285Q591 257 632 253' stroke='%23ff8fb2' stroke-width='4' stroke-dasharray='42 15 21 15'/%3E%3Cpath d='M580 281Q646 253 712 248' stroke='%23ffd76a' stroke-width='5' stroke-dasharray='42 15 21 15'/%3E%3Ccircle cx='726' cy='246' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M553 295Q599 281 644 291' stroke='%23ff8fb2' stroke-width='4' stroke-dasharray='42 15 21 15'/%3E%3Ccircle cx='520' cy='300' r='13' fill='%23fff' stroke='none'/%3E%3Ccircle cx='1120' cy='220' r='165' fill='%237fc8ff' fill-opacity='.07' stroke='none'/%3E%3Cpath d='M1165 220Q1214 216 1264 228' stroke='%237fc8ff' stroke-width='5' stroke-dasharray='30 11 15 11'/%3E%3Ccircle cx='1274' cy='229' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1144 224Q1176 224 1209 242' stroke='%23fff3cf' stroke-width='4' stroke-dasharray='30 11 15 11'/%3E%3Cpath d='M1163 234Q1210 245 1257 272' stroke='%237fc8ff' stroke-width='5' stroke-dasharray='30 11 15 11'/%3E%3Ccircle cx='1267' cy='277' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1141 231Q1171 241 1200 268' stroke='%23fff3cf' stroke-width='4' stroke-dasharray='30 11 15 11'/%3E%3Cpath d='M1156 246Q1196 271 1236 312' stroke='%237fc8ff' stroke-width='5' stroke-dasharray='30 11 15 11'/%3E%3Ccircle cx='1245' cy='320' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1137 237Q1160 256 1184 291' stroke='%23fff3cf' stroke-width='4' stroke-dasharray='30 11 15 11'/%3E%3Cpath d='M1146 256Q1176 292 1205 344' stroke='%237fc8ff' stroke-width='5' stroke-dasharray='30 11 15 11'/%3E%3Ccircle cx='1211' cy='354' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1131 241Q1146 266 1161 308' stroke='%23fff3cf' stroke-width='4' stroke-dasharray='30 11 15 11'/%3E%3Cpath d='M1134 263Q1149 305 1164 364' stroke='%237fc8ff' stroke-width='5' stroke-dasharray='30 11 15 11'/%3E%3Ccircle cx='1168' cy='376' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1124 244Q1129 272 1134 316' stroke='%23fff3cf' stroke-width='4' stroke-dasharray='30 11 15 11'/%3E%3Cpath d='M1120 265Q1120 310 1120 372' stroke='%237fc8ff' stroke-width='5' stroke-dasharray='30 11 15 11'/%3E%3Ccircle cx='1120' cy='384' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1116 244Q1111 272 1106 316' stroke='%23fff3cf' stroke-width='4' stroke-dasharray='30 11 15 11'/%3E%3Cpath d='M1106 263Q1091 305 1076 364' stroke='%237fc8ff' stroke-width='5' stroke-dasharray='30 11 15 11'/%3E%3Ccircle cx='1072' cy='376' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1109 241Q1094 266 1079 308' stroke='%23fff3cf' stroke-width='4' stroke-dasharray='30 11 15 11'/%3E%3Cpath d='M1094 256Q1064 292 1035 344' stroke='%237fc8ff' stroke-width='5' stroke-dasharray='30 11 15 11'/%3E%3Ccircle cx='1029' cy='354' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1103 237Q1080 256 1056 291' stroke='%23fff3cf' stroke-width='4' stroke-dasharray='30 11 15 11'/%3E%3Cpath d='M1084 246Q1044 271 1004 312' stroke='%237fc8ff' stroke-width='5' stroke-dasharray='30 11 15 11'/%3E%3Ccircle cx='995' cy='320' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1099 231Q1069 241 1040 268' stroke='%23fff3cf' stroke-width='4' stroke-dasharray='30 11 15 11'/%3E%3Cpath d='M1077 234Q1030 245 983 272' stroke='%237fc8ff' stroke-width='5' stroke-dasharray='30 11 15 11'/%3E%3Ccircle cx='973' cy='277' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1096 224Q1064 224 1031 242' stroke='%23fff3cf' stroke-width='4' stroke-dasharray='30 11 15 11'/%3E%3Cpath d='M1075 220Q1026 216 976 228' stroke='%237fc8ff' stroke-width='5' stroke-dasharray='30 11 15 11'/%3E%3Ccircle cx='966' cy='229' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1096 216Q1064 207 1031 213' stroke='%23fff3cf' stroke-width='4' stroke-dasharray='30 11 15 11'/%3E%3Cpath d='M1077 206Q1030 186 983 183' stroke='%237fc8ff' stroke-width='5' stroke-dasharray='30 11 15 11'/%3E%3Ccircle cx='973' cy='181' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1099 209Q1069 190 1040 187' stroke='%23fff3cf' stroke-width='4' stroke-dasharray='30 11 15 11'/%3E%3Cpath d='M1084 194Q1044 160 1004 143' stroke='%237fc8ff' stroke-width='5' stroke-dasharray='30 11 15 11'/%3E%3Ccircle cx='995' cy='138' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1103 203Q1080 175 1056 164' stroke='%23fff3cf' stroke-width='4' stroke-dasharray='30 11 15 11'/%3E%3Cpath d='M1094 184Q1064 139 1035 111' stroke='%237fc8ff' stroke-width='5' stroke-dasharray='30 11 15 11'/%3E%3Ccircle cx='1029' cy='104' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1109 199Q1094 165 1079 147' stroke='%23fff3cf' stroke-width='4' stroke-dasharray='30 11 15 11'/%3E%3Cpath d='M1106 177Q1091 126 1076 91' stroke='%237fc8ff' stroke-width='5' stroke-dasharray='30 11 15 11'/%3E%3Ccircle cx='1072' cy='82' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1116 196Q1111 159 1106 139' stroke='%23fff3cf' stroke-width='4' stroke-dasharray='30 11 15 11'/%3E%3Cpath d='M1120 175Q1120 121 1120 84' stroke='%237fc8ff' stroke-width='5' stroke-dasharray='30 11 15 11'/%3E%3Ccircle cx='1120' cy='74' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1124 196Q1129 159 1134 139' stroke='%23fff3cf' stroke-width='4' stroke-dasharray='30 11 15 11'/%3E%3Cpath d='M1134 177Q1149 126 1164 91' stroke='%237fc8ff' stroke-width='5' stroke-dasharray='30 11 15 11'/%3E%3Ccircle cx='1168' cy='82' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1131 199Q1146 165 1161 147' stroke='%23fff3cf' stroke-width='4' stroke-dasharray='30 11 15 11'/%3E%3Cpath d='M1146 184Q1176 139 1205 111' stroke='%237fc8ff' stroke-width='5' stroke-dasharray='30 11 15 11'/%3E%3Ccircle cx='1211' cy='104' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1137 203Q1160 175 1184 164' stroke='%23fff3cf' stroke-width='4' stroke-dasharray='30 11 15 11'/%3E%3Cpath d='M1156 194Q1196 160 1236 143' stroke='%237fc8ff' stroke-width='5' stroke-dasharray='30 11 15 11'/%3E%3Ccircle cx='1245' cy='138' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1141 209Q1171 190 1200 187' stroke='%23fff3cf' stroke-width='4' stroke-dasharray='30 11 15 11'/%3E%3Cpath d='M1163 206Q1210 186 1257 183' stroke='%237fc8ff' stroke-width='5' stroke-dasharray='30 11 15 11'/%3E%3Ccircle cx='1267' cy='181' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1144 216Q1176 207 1209 213' stroke='%23fff3cf' stroke-width='4' stroke-dasharray='30 11 15 11'/%3E%3Ccircle cx='1120' cy='220' r='9' fill='%23fff' stroke='none'/%3E%3Ccircle cx='1420' cy='470' r='121' fill='%23ff8fb2' fill-opacity='.07' stroke='none'/%3E%3Cpath d='M1453 470Q1489 467 1526 476' stroke='%23ff8fb2' stroke-width='5' stroke-dasharray='22 8 11 8'/%3E%3Ccircle cx='1533' cy='477' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1437 473Q1461 475 1485 488' stroke='%23ffd76a' stroke-width='4' stroke-dasharray='22 8 11 8'/%3E%3Cpath d='M1450 483Q1484 493 1518 516' stroke='%23ff8fb2' stroke-width='5' stroke-dasharray='22 8 11 8'/%3E%3Ccircle cx='1525' cy='520' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1435 480Q1455 490 1475 512' stroke='%23ffd76a' stroke-width='4' stroke-dasharray='22 8 11 8'/%3E%3Cpath d='M1443 493Q1469 516 1495 550' stroke='%23ff8fb2' stroke-width='5' stroke-dasharray='22 8 11 8'/%3E%3Ccircle cx='1500' cy='557' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1430 485Q1443 501 1457 530' stroke='%23ffd76a' stroke-width='4' stroke-dasharray='22 8 11 8'/%3E%3Cpath d='M1433 500Q1447 531 1460 573' stroke='%23ff8fb2' stroke-width='5' stroke-dasharray='22 8 11 8'/%3E%3Ccircle cx='1463' cy='581' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1423 487Q1428 508 1433 540' stroke='%23ffd76a' stroke-width='4' stroke-dasharray='22 8 11 8'/%3E%3Cpath d='M1420 503Q1420 536 1420 581' stroke='%23ff8fb2' stroke-width='5' stroke-dasharray='22 8 11 8'/%3E%3Ccircle cx='1420' cy='590' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1417 487Q1412 508 1407 540' stroke='%23ffd76a' stroke-width='4' stroke-dasharray='22 8 11 8'/%3E%3Cpath d='M1407 500Q1393 531 1380 573' stroke='%23ff8fb2' stroke-width='5' stroke-dasharray='22 8 11 8'/%3E%3Ccircle cx='1377' cy='581' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1410 485Q1397 501 1383 530' stroke='%23ffd76a' stroke-width='4' stroke-dasharray='22 8 11 8'/%3E%3Cpath d='M1397 493Q1371 516 1345 550' stroke='%23ff8fb2' stroke-width='5' stroke-dasharray='22 8 11 8'/%3E%3Ccircle cx='1340' cy='557' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1405 480Q1385 490 1365 512' stroke='%23ffd76a' stroke-width='4' stroke-dasharray='22 8 11 8'/%3E%3Cpath d='M1390 483Q1356 493 1322 516' stroke='%23ff8fb2' stroke-width='5' stroke-dasharray='22 8 11 8'/%3E%3Ccircle cx='1315' cy='520' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1403 473Q1379 475 1355 488' stroke='%23ffd76a' stroke-width='4' stroke-dasharray='22 8 11 8'/%3E%3Cpath d='M1387 470Q1351 467 1314 476' stroke='%23ff8fb2' stroke-width='5' stroke-dasharray='22 8 11 8'/%3E%3Ccircle cx='1307' cy='477' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1403 467Q1379 459 1355 463' stroke='%23ffd76a' stroke-width='4' stroke-dasharray='22 8 11 8'/%3E%3Cpath d='M1390 457Q1356 440 1322 435' stroke='%23ff8fb2' stroke-width='5' stroke-dasharray='22 8 11 8'/%3E%3Ccircle cx='1315' cy='433' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1405 460Q1385 443 1365 439' stroke='%23ffd76a' stroke-width='4' stroke-dasharray='22 8 11 8'/%3E%3Cpath d='M1397 447Q1371 418 1345 401' stroke='%23ff8fb2' stroke-width='5' stroke-dasharray='22 8 11 8'/%3E%3Ccircle cx='1340' cy='396' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1410 455Q1397 432 1383 421' stroke='%23ffd76a' stroke-width='4' stroke-dasharray='22 8 11 8'/%3E%3Cpath d='M1407 440Q1393 403 1380 378' stroke='%23ff8fb2' stroke-width='5' stroke-dasharray='22 8 11 8'/%3E%3Ccircle cx='1377' cy='372' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1417 453Q1412 426 1407 411' stroke='%23ffd76a' stroke-width='4' stroke-dasharray='22 8 11 8'/%3E%3Cpath d='M1420 437Q1420 397 1420 370' stroke='%23ff8fb2' stroke-width='5' stroke-dasharray='22 8 11 8'/%3E%3Ccircle cx='1420' cy='363' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1423 453Q1428 426 1433 411' stroke='%23ffd76a' stroke-width='4' stroke-dasharray='22 8 11 8'/%3E%3Cpath d='M1433 440Q1447 403 1460 378' stroke='%23ff8fb2' stroke-width='5' stroke-dasharray='22 8 11 8'/%3E%3Ccircle cx='1463' cy='372' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1430 455Q1443 432 1457 421' stroke='%23ffd76a' stroke-width='4' stroke-dasharray='22 8 11 8'/%3E%3Cpath d='M1443 447Q1469 418 1495 401' stroke='%23ff8fb2' stroke-width='5' stroke-dasharray='22 8 11 8'/%3E%3Ccircle cx='1500' cy='396' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1435 460Q1455 443 1475 439' stroke='%23ffd76a' stroke-width='4' stroke-dasharray='22 8 11 8'/%3E%3Cpath d='M1450 457Q1484 440 1518 435' stroke='%23ff8fb2' stroke-width='5' stroke-dasharray='22 8 11 8'/%3E%3Ccircle cx='1525' cy='433' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1437 467Q1461 459 1485 463' stroke='%23ffd76a' stroke-width='4' stroke-dasharray='22 8 11 8'/%3E%3Ccircle cx='1420' cy='470' r='7' fill='%23fff' stroke='none'/%3E%3Cg transform='translate(1920 0) rotate(0) scale(1)'%3E%3Ccircle cx='820' cy='290' r='242' fill='%23ff8fb2' fill-opacity='.07' stroke='none'/%3E%3Cpath d='M886 290Q959 283 1031 301' stroke='%23ff8fb2' stroke-width='5' stroke-dasharray='44 15 22 15'/%3E%3Ccircle cx='1047' cy='303' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M855 296Q903 296 950 322' stroke='%23ffd76a' stroke-width='4' stroke-dasharray='44 15 22 15'/%3E%3Cpath d='M883 310Q952 326 1021 366' stroke='%23ff8fb2' stroke-width='5' stroke-dasharray='44 15 22 15'/%3E%3Ccircle cx='1036' cy='373' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M851 306Q894 321 938 361' stroke='%23ffd76a' stroke-width='4' stroke-dasharray='44 15 22 15'/%3E%3Cpath d='M873 329Q932 365 991 425' stroke='%23ff8fb2' stroke-width='5' stroke-dasharray='44 15 22 15'/%3E%3Ccircle cx='1003' cy='436' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M845 315Q879 343 913 394' stroke='%23ffd76a' stroke-width='4' stroke-dasharray='44 15 22 15'/%3E%3Cpath d='M859 343Q901 396 944 472' stroke='%23ff8fb2' stroke-width='5' stroke-dasharray='44 15 22 15'/%3E%3Ccircle cx='953' cy='487' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M836 321Q858 358 880 419' stroke='%23ffd76a' stroke-width='4' stroke-dasharray='44 15 22 15'/%3E%3Cpath d='M840 353Q863 415 885 502' stroke='%23ff8fb2' stroke-width='5' stroke-dasharray='44 15 22 15'/%3E%3Ccircle cx='890' cy='519' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M826 325Q833 366 841 431' stroke='%23ffd76a' stroke-width='4' stroke-dasharray='44 15 22 15'/%3E%3Cpath d='M820 356Q820 422 820 512' stroke='%23ff8fb2' stroke-width='5' stroke-dasharray='44 15 22 15'/%3E%3Ccircle cx='820' cy='530' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M814 325Q807 366 799 431' stroke='%23ffd76a' stroke-width='4' stroke-dasharray='44 15 22 15'/%3E%3Cpath d='M800 353Q777 415 755 502' stroke='%23ff8fb2' stroke-width='5' stroke-dasharray='44 15 22 15'/%3E%3Ccircle cx='750' cy='519' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M804 321Q782 358 760 419' stroke='%23ffd76a' stroke-width='4' stroke-dasharray='44 15 22 15'/%3E%3Cpath d='M781 343Q739 396 696 472' stroke='%23ff8fb2' stroke-width='5' stroke-dasharray='44 15 22 15'/%3E%3Ccircle cx='687' cy='487' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M795 315Q761 343 727 394' stroke='%23ffd76a' stroke-width='4' stroke-dasharray='44 15 22 15'/%3E%3Cpath d='M767 329Q708 365 649 425' stroke='%23ff8fb2' stroke-width='5' stroke-dasharray='44 15 22 15'/%3E%3Ccircle cx='637' cy='436' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M789 306Q746 321 702 361' stroke='%23ffd76a' stroke-width='4' stroke-dasharray='44 15 22 15'/%3E%3Cpath d='M757 310Q688 326 619 366' stroke='%23ff8fb2' stroke-width='5' stroke-dasharray='44 15 22 15'/%3E%3Ccircle cx='604' cy='373' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M785 296Q737 296 690 322' stroke='%23ffd76a' stroke-width='4' stroke-dasharray='44 15 22 15'/%3E%3Cpath d='M754 290Q681 283 609 301' stroke='%23ff8fb2' stroke-width='5' stroke-dasharray='44 15 22 15'/%3E%3Ccircle cx='593' cy='303' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M785 284Q737 270 690 280' stroke='%23ffd76a' stroke-width='4' stroke-dasharray='44 15 22 15'/%3E%3Cpath d='M757 270Q688 241 619 236' stroke='%23ff8fb2' stroke-width='5' stroke-dasharray='44 15 22 15'/%3E%3Ccircle cx='604' cy='233' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M789 274Q746 245 702 241' stroke='%23ffd76a' stroke-width='4' stroke-dasharray='44 15 22 15'/%3E%3Cpath d='M767 251Q708 202 649 177' stroke='%23ff8fb2' stroke-width='5' stroke-dasharray='44 15 22 15'/%3E%3Ccircle cx='637' cy='170' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M795 265Q761 224 727 208' stroke='%23ffd76a' stroke-width='4' stroke-dasharray='44 15 22 15'/%3E%3Cpath d='M781 237Q739 171 696 130' stroke='%23ff8fb2' stroke-width='5' stroke-dasharray='44 15 22 15'/%3E%3Ccircle cx='687' cy='120' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M804 259Q782 209 760 183' stroke='%23ffd76a' stroke-width='4' stroke-dasharray='44 15 22 15'/%3E%3Cpath d='M800 227Q777 152 755 100' stroke='%23ff8fb2' stroke-width='5' stroke-dasharray='44 15 22 15'/%3E%3Ccircle cx='750' cy='88' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M814 255Q807 201 799 171' stroke='%23ffd76a' stroke-width='4' stroke-dasharray='44 15 22 15'/%3E%3Cpath d='M820 224Q820 145 820 90' stroke='%23ff8fb2' stroke-width='5' stroke-dasharray='44 15 22 15'/%3E%3Ccircle cx='820' cy='77' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M826 255Q833 201 841 171' stroke='%23ffd76a' stroke-width='4' stroke-dasharray='44 15 22 15'/%3E%3Cpath d='M840 227Q863 152 885 100' stroke='%23ff8fb2' stroke-width='5' stroke-dasharray='44 15 22 15'/%3E%3Ccircle cx='890' cy='88' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M836 259Q858 209 880 183' stroke='%23ffd76a' stroke-width='4' stroke-dasharray='44 15 22 15'/%3E%3Cpath d='M859 237Q901 171 944 130' stroke='%23ff8fb2' stroke-width='5' stroke-dasharray='44 15 22 15'/%3E%3Ccircle cx='953' cy='120' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M845 265Q879 224 913 208' stroke='%23ffd76a' stroke-width='4' stroke-dasharray='44 15 22 15'/%3E%3Cpath d='M873 251Q932 202 991 177' stroke='%23ff8fb2' stroke-width='5' stroke-dasharray='44 15 22 15'/%3E%3Ccircle cx='1003' cy='170' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M851 274Q894 245 938 241' stroke='%23ffd76a' stroke-width='4' stroke-dasharray='44 15 22 15'/%3E%3Cpath d='M883 270Q952 241 1021 236' stroke='%23ff8fb2' stroke-width='5' stroke-dasharray='44 15 22 15'/%3E%3Ccircle cx='1036' cy='233' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M855 284Q903 270 950 280' stroke='%23ffd76a' stroke-width='4' stroke-dasharray='44 15 22 15'/%3E%3Ccircle cx='820' cy='290' r='13' fill='%23fff' stroke='none'/%3E%3Ccircle cx='320' cy='420' r='143' fill='%239df0a8' fill-opacity='.07' stroke='none'/%3E%3Cpath d='M359 420Q402 416 445 426' stroke='%239df0a8' stroke-width='5' stroke-dasharray='26 9 13 9'/%3E%3Ccircle cx='454' cy='428' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M340 424Q368 426 397 442' stroke='%23fff3cf' stroke-width='4' stroke-dasharray='26 9 13 9'/%3E%3Cpath d='M356 435Q396 447 435 474' stroke='%239df0a8' stroke-width='5' stroke-dasharray='26 9 13 9'/%3E%3Ccircle cx='444' cy='479' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M337 432Q361 444 385 470' stroke='%23fff3cf' stroke-width='4' stroke-dasharray='26 9 13 9'/%3E%3Cpath d='M348 448Q378 474 408 515' stroke='%239df0a8' stroke-width='5' stroke-dasharray='26 9 13 9'/%3E%3Ccircle cx='415' cy='522' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M332 437Q347 457 363 491' stroke='%23fff3cf' stroke-width='4' stroke-dasharray='26 9 13 9'/%3E%3Cpath d='M335 456Q351 492 368 542' stroke='%239df0a8' stroke-width='5' stroke-dasharray='26 9 13 9'/%3E%3Ccircle cx='371' cy='552' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M324 440Q330 465 335 503' stroke='%23fff3cf' stroke-width='4' stroke-dasharray='26 9 13 9'/%3E%3Cpath d='M320 459Q320 498 320 551' stroke='%239df0a8' stroke-width='5' stroke-dasharray='26 9 13 9'/%3E%3Ccircle cx='320' cy='562' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M316 440Q310 465 305 503' stroke='%23fff3cf' stroke-width='4' stroke-dasharray='26 9 13 9'/%3E%3Cpath d='M305 456Q289 492 272 542' stroke='%239df0a8' stroke-width='5' stroke-dasharray='26 9 13 9'/%3E%3Ccircle cx='269' cy='552' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M308 437Q293 457 277 491' stroke='%23fff3cf' stroke-width='4' stroke-dasharray='26 9 13 9'/%3E%3Cpath d='M292 448Q262 474 232 515' stroke='%239df0a8' stroke-width='5' stroke-dasharray='26 9 13 9'/%3E%3Ccircle cx='225' cy='522' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M303 432Q279 444 255 470' stroke='%23fff3cf' stroke-width='4' stroke-dasharray='26 9 13 9'/%3E%3Cpath d='M284 435Q244 447 205 474' stroke='%239df0a8' stroke-width='5' stroke-dasharray='26 9 13 9'/%3E%3Ccircle cx='196' cy='479' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M300 424Q272 426 243 442' stroke='%23fff3cf' stroke-width='4' stroke-dasharray='26 9 13 9'/%3E%3Cpath d='M281 420Q238 416 195 426' stroke='%239df0a8' stroke-width='5' stroke-dasharray='26 9 13 9'/%3E%3Ccircle cx='186' cy='428' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M300 416Q272 406 243 411' stroke='%23fff3cf' stroke-width='4' stroke-dasharray='26 9 13 9'/%3E%3Cpath d='M284 405Q244 385 205 379' stroke='%239df0a8' stroke-width='5' stroke-dasharray='26 9 13 9'/%3E%3Ccircle cx='196' cy='377' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M303 408Q279 389 255 383' stroke='%23fff3cf' stroke-width='4' stroke-dasharray='26 9 13 9'/%3E%3Cpath d='M292 392Q262 358 232 338' stroke='%239df0a8' stroke-width='5' stroke-dasharray='26 9 13 9'/%3E%3Ccircle cx='225' cy='333' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M308 403Q293 375 277 362' stroke='%23fff3cf' stroke-width='4' stroke-dasharray='26 9 13 9'/%3E%3Cpath d='M305 384Q289 340 272 311' stroke='%239df0a8' stroke-width='5' stroke-dasharray='26 9 13 9'/%3E%3Ccircle cx='269' cy='304' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M316 400Q310 368 305 350' stroke='%23fff3cf' stroke-width='4' stroke-dasharray='26 9 13 9'/%3E%3Cpath d='M320 381Q320 334 320 302' stroke='%239df0a8' stroke-width='5' stroke-dasharray='26 9 13 9'/%3E%3Ccircle cx='320' cy='294' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M324 400Q330 368 335 350' stroke='%23fff3cf' stroke-width='4' stroke-dasharray='26 9 13 9'/%3E%3Cpath d='M335 384Q351 340 368 311' stroke='%239df0a8' stroke-width='5' stroke-dasharray='26 9 13 9'/%3E%3Ccircle cx='371' cy='304' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M332 403Q347 375 363 362' stroke='%23fff3cf' stroke-width='4' stroke-dasharray='26 9 13 9'/%3E%3Cpath d='M348 392Q378 358 408 338' stroke='%239df0a8' stroke-width='5' stroke-dasharray='26 9 13 9'/%3E%3Ccircle cx='415' cy='333' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M337 408Q361 389 385 383' stroke='%23fff3cf' stroke-width='4' stroke-dasharray='26 9 13 9'/%3E%3Cpath d='M356 405Q396 385 435 379' stroke='%239df0a8' stroke-width='5' stroke-dasharray='26 9 13 9'/%3E%3Ccircle cx='444' cy='377' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M340 416Q368 406 397 411' stroke='%23fff3cf' stroke-width='4' stroke-dasharray='26 9 13 9'/%3E%3Ccircle cx='320' cy='420' r='8' fill='%23fff' stroke='none'/%3E%3Ccircle cx='1350' cy='250' r='176' fill='%23ffd76a' fill-opacity='.07' stroke='none'/%3E%3Cpath d='M1398 250Q1451 245 1504 258' stroke='%23ffd76a' stroke-width='5' stroke-dasharray='32 11 16 11'/%3E%3Ccircle cx='1515' cy='260' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1375 254Q1410 255 1445 273' stroke='%237fc8ff' stroke-width='4' stroke-dasharray='32 11 16 11'/%3E%3Cpath d='M1396 265Q1446 276 1496 305' stroke='%23ffd76a' stroke-width='5' stroke-dasharray='32 11 16 11'/%3E%3Ccircle cx='1507' cy='311' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1373 262Q1404 273 1436 302' stroke='%237fc8ff' stroke-width='4' stroke-dasharray='32 11 16 11'/%3E%3Cpath d='M1389 278Q1432 304 1474 348' stroke='%23ffd76a' stroke-width='5' stroke-dasharray='32 11 16 11'/%3E%3Ccircle cx='1483' cy='356' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1368 268Q1393 288 1418 326' stroke='%237fc8ff' stroke-width='4' stroke-dasharray='32 11 16 11'/%3E%3Cpath d='M1378 289Q1409 327 1440 382' stroke='%23ffd76a' stroke-width='5' stroke-dasharray='32 11 16 11'/%3E%3Ccircle cx='1447' cy='393' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1362 273Q1378 299 1394 344' stroke='%237fc8ff' stroke-width='4' stroke-dasharray='32 11 16 11'/%3E%3Cpath d='M1365 296Q1381 341 1397 404' stroke='%23ffd76a' stroke-width='5' stroke-dasharray='32 11 16 11'/%3E%3Ccircle cx='1401' cy='416' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1354 275Q1360 305 1365 353' stroke='%237fc8ff' stroke-width='4' stroke-dasharray='32 11 16 11'/%3E%3Cpath d='M1350 298Q1350 346 1350 412' stroke='%23ffd76a' stroke-width='5' stroke-dasharray='32 11 16 11'/%3E%3Ccircle cx='1350' cy='424' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1346 275Q1340 305 1335 353' stroke='%237fc8ff' stroke-width='4' stroke-dasharray='32 11 16 11'/%3E%3Cpath d='M1335 296Q1319 341 1303 404' stroke='%23ffd76a' stroke-width='5' stroke-dasharray='32 11 16 11'/%3E%3Ccircle cx='1299' cy='416' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1338 273Q1322 299 1306 344' stroke='%237fc8ff' stroke-width='4' stroke-dasharray='32 11 16 11'/%3E%3Cpath d='M1322 289Q1291 327 1260 382' stroke='%23ffd76a' stroke-width='5' stroke-dasharray='32 11 16 11'/%3E%3Ccircle cx='1253' cy='393' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1332 268Q1307 288 1282 326' stroke='%237fc8ff' stroke-width='4' stroke-dasharray='32 11 16 11'/%3E%3Cpath d='M1311 278Q1268 304 1226 348' stroke='%23ffd76a' stroke-width='5' stroke-dasharray='32 11 16 11'/%3E%3Ccircle cx='1217' cy='356' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1327 262Q1296 273 1264 302' stroke='%237fc8ff' stroke-width='4' stroke-dasharray='32 11 16 11'/%3E%3Cpath d='M1304 265Q1254 276 1204 305' stroke='%23ffd76a' stroke-width='5' stroke-dasharray='32 11 16 11'/%3E%3Ccircle cx='1193' cy='311' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1325 254Q1290 255 1255 273' stroke='%237fc8ff' stroke-width='4' stroke-dasharray='32 11 16 11'/%3E%3Cpath d='M1302 250Q1249 245 1196 258' stroke='%23ffd76a' stroke-width='5' stroke-dasharray='32 11 16 11'/%3E%3Ccircle cx='1185' cy='260' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1325 246Q1290 236 1255 243' stroke='%237fc8ff' stroke-width='4' stroke-dasharray='32 11 16 11'/%3E%3Cpath d='M1304 235Q1254 214 1204 211' stroke='%23ffd76a' stroke-width='5' stroke-dasharray='32 11 16 11'/%3E%3Ccircle cx='1193' cy='209' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1327 238Q1296 218 1264 214' stroke='%237fc8ff' stroke-width='4' stroke-dasharray='32 11 16 11'/%3E%3Cpath d='M1311 222Q1268 186 1226 168' stroke='%23ffd76a' stroke-width='5' stroke-dasharray='32 11 16 11'/%3E%3Ccircle cx='1217' cy='163' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1332 232Q1307 202 1282 190' stroke='%237fc8ff' stroke-width='4' stroke-dasharray='32 11 16 11'/%3E%3Cpath d='M1322 211Q1291 164 1260 134' stroke='%23ffd76a' stroke-width='5' stroke-dasharray='32 11 16 11'/%3E%3Ccircle cx='1253' cy='126' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1338 227Q1322 191 1306 172' stroke='%237fc8ff' stroke-width='4' stroke-dasharray='32 11 16 11'/%3E%3Cpath d='M1335 204Q1319 149 1303 112' stroke='%23ffd76a' stroke-width='5' stroke-dasharray='32 11 16 11'/%3E%3Ccircle cx='1299' cy='103' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1346 225Q1340 185 1335 163' stroke='%237fc8ff' stroke-width='4' stroke-dasharray='32 11 16 11'/%3E%3Cpath d='M1350 202Q1350 144 1350 104' stroke='%23ffd76a' stroke-width='5' stroke-dasharray='32 11 16 11'/%3E%3Ccircle cx='1350' cy='95' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1354 225Q1360 185 1365 163' stroke='%237fc8ff' stroke-width='4' stroke-dasharray='32 11 16 11'/%3E%3Cpath d='M1365 204Q1381 149 1397 112' stroke='%23ffd76a' stroke-width='5' stroke-dasharray='32 11 16 11'/%3E%3Ccircle cx='1401' cy='103' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1362 227Q1378 191 1394 172' stroke='%237fc8ff' stroke-width='4' stroke-dasharray='32 11 16 11'/%3E%3Cpath d='M1378 211Q1409 164 1440 134' stroke='%23ffd76a' stroke-width='5' stroke-dasharray='32 11 16 11'/%3E%3Ccircle cx='1447' cy='126' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1368 232Q1393 202 1418 190' stroke='%237fc8ff' stroke-width='4' stroke-dasharray='32 11 16 11'/%3E%3Cpath d='M1389 222Q1432 186 1474 168' stroke='%23ffd76a' stroke-width='5' stroke-dasharray='32 11 16 11'/%3E%3Ccircle cx='1483' cy='163' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1373 238Q1404 218 1436 214' stroke='%237fc8ff' stroke-width='4' stroke-dasharray='32 11 16 11'/%3E%3Cpath d='M1396 235Q1446 214 1496 211' stroke='%23ffd76a' stroke-width='5' stroke-dasharray='32 11 16 11'/%3E%3Ccircle cx='1507' cy='209' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1375 246Q1410 236 1445 243' stroke='%237fc8ff' stroke-width='4' stroke-dasharray='32 11 16 11'/%3E%3Ccircle cx='1350' cy='250' r='10' fill='%23fff' stroke='none'/%3E%3C/g%3E%3Cg transform='translate(3840 0) rotate(0) scale(1)'%3E%3Ccircle cx='1230' cy='330' r='231' fill='%237fc8ff' fill-opacity='.07' stroke='none'/%3E%3Cpath d='M1293 330Q1362 324 1432 340' stroke='%237fc8ff' stroke-width='5' stroke-dasharray='42 15 21 15'/%3E%3Ccircle cx='1446' cy='343' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1263 335Q1309 336 1354 360' stroke='%23ff8fb2' stroke-width='4' stroke-dasharray='42 15 21 15'/%3E%3Cpath d='M1290 349Q1356 365 1422 403' stroke='%237fc8ff' stroke-width='5' stroke-dasharray='42 15 21 15'/%3E%3Ccircle cx='1436' cy='409' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1260 345Q1301 360 1342 398' stroke='%23ff8fb2' stroke-width='4' stroke-dasharray='42 15 21 15'/%3E%3Cpath d='M1281 367Q1337 401 1393 459' stroke='%237fc8ff' stroke-width='5' stroke-dasharray='42 15 21 15'/%3E%3Ccircle cx='1405' cy='470' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1254 354Q1286 380 1319 430' stroke='%23ff8fb2' stroke-width='4' stroke-dasharray='42 15 21 15'/%3E%3Cpath d='M1267 381Q1308 431 1348 504' stroke='%237fc8ff' stroke-width='5' stroke-dasharray='42 15 21 15'/%3E%3Ccircle cx='1357' cy='518' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1245 360Q1266 395 1287 453' stroke='%23ff8fb2' stroke-width='4' stroke-dasharray='42 15 21 15'/%3E%3Cpath d='M1249 390Q1271 450 1292 532' stroke='%237fc8ff' stroke-width='5' stroke-dasharray='42 15 21 15'/%3E%3Ccircle cx='1297' cy='548' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1235 363Q1242 403 1250 465' stroke='%23ff8fb2' stroke-width='4' stroke-dasharray='42 15 21 15'/%3E%3Cpath d='M1230 393Q1230 456 1230 542' stroke='%237fc8ff' stroke-width='5' stroke-dasharray='42 15 21 15'/%3E%3Ccircle cx='1230' cy='559' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1225 363Q1218 403 1210 465' stroke='%23ff8fb2' stroke-width='4' stroke-dasharray='42 15 21 15'/%3E%3Cpath d='M1211 390Q1189 450 1168 532' stroke='%237fc8ff' stroke-width='5' stroke-dasharray='42 15 21 15'/%3E%3Ccircle cx='1163' cy='548' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1215 360Q1194 395 1173 453' stroke='%23ff8fb2' stroke-width='4' stroke-dasharray='42 15 21 15'/%3E%3Cpath d='M1193 381Q1152 431 1112 504' stroke='%237fc8ff' stroke-width='5' stroke-dasharray='42 15 21 15'/%3E%3Ccircle cx='1103' cy='518' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1206 354Q1174 380 1141 430' stroke='%23ff8fb2' stroke-width='4' stroke-dasharray='42 15 21 15'/%3E%3Cpath d='M1179 367Q1123 401 1067 459' stroke='%237fc8ff' stroke-width='5' stroke-dasharray='42 15 21 15'/%3E%3Ccircle cx='1055' cy='470' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1200 345Q1159 360 1118 398' stroke='%23ff8fb2' stroke-width='4' stroke-dasharray='42 15 21 15'/%3E%3Cpath d='M1170 349Q1104 365 1038 403' stroke='%237fc8ff' stroke-width='5' stroke-dasharray='42 15 21 15'/%3E%3Ccircle cx='1024' cy='409' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1197 335Q1151 336 1106 360' stroke='%23ff8fb2' stroke-width='4' stroke-dasharray='42 15 21 15'/%3E%3Cpath d='M1167 330Q1098 324 1028 340' stroke='%237fc8ff' stroke-width='5' stroke-dasharray='42 15 21 15'/%3E%3Ccircle cx='1014' cy='343' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1197 325Q1151 311 1106 321' stroke='%23ff8fb2' stroke-width='4' stroke-dasharray='42 15 21 15'/%3E%3Cpath d='M1170 311Q1104 283 1038 278' stroke='%237fc8ff' stroke-width='5' stroke-dasharray='42 15 21 15'/%3E%3Ccircle cx='1024' cy='276' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1200 315Q1159 287 1118 283' stroke='%23ff8fb2' stroke-width='4' stroke-dasharray='42 15 21 15'/%3E%3Cpath d='M1179 293Q1123 246 1067 222' stroke='%237fc8ff' stroke-width='5' stroke-dasharray='42 15 21 15'/%3E%3Ccircle cx='1055' cy='215' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1206 306Q1174 267 1141 251' stroke='%23ff8fb2' stroke-width='4' stroke-dasharray='42 15 21 15'/%3E%3Cpath d='M1193 279Q1152 217 1112 177' stroke='%237fc8ff' stroke-width='5' stroke-dasharray='42 15 21 15'/%3E%3Ccircle cx='1103' cy='168' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1215 300Q1194 253 1173 228' stroke='%23ff8fb2' stroke-width='4' stroke-dasharray='42 15 21 15'/%3E%3Cpath d='M1211 270Q1189 198 1168 149' stroke='%237fc8ff' stroke-width='5' stroke-dasharray='42 15 21 15'/%3E%3Ccircle cx='1163' cy='137' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1225 297Q1218 245 1210 216' stroke='%23ff8fb2' stroke-width='4' stroke-dasharray='42 15 21 15'/%3E%3Cpath d='M1230 267Q1230 191 1230 139' stroke='%237fc8ff' stroke-width='5' stroke-dasharray='42 15 21 15'/%3E%3Ccircle cx='1230' cy='126' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1235 297Q1242 245 1250 216' stroke='%23ff8fb2' stroke-width='4' stroke-dasharray='42 15 21 15'/%3E%3Cpath d='M1249 270Q1271 198 1292 149' stroke='%237fc8ff' stroke-width='5' stroke-dasharray='42 15 21 15'/%3E%3Ccircle cx='1297' cy='137' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1245 300Q1266 253 1287 228' stroke='%23ff8fb2' stroke-width='4' stroke-dasharray='42 15 21 15'/%3E%3Cpath d='M1267 279Q1308 217 1348 177' stroke='%237fc8ff' stroke-width='5' stroke-dasharray='42 15 21 15'/%3E%3Ccircle cx='1357' cy='168' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1254 306Q1286 267 1319 251' stroke='%23ff8fb2' stroke-width='4' stroke-dasharray='42 15 21 15'/%3E%3Cpath d='M1281 293Q1337 246 1393 222' stroke='%237fc8ff' stroke-width='5' stroke-dasharray='42 15 21 15'/%3E%3Ccircle cx='1405' cy='215' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1260 315Q1301 287 1342 283' stroke='%23ff8fb2' stroke-width='4' stroke-dasharray='42 15 21 15'/%3E%3Cpath d='M1290 311Q1356 283 1422 278' stroke='%237fc8ff' stroke-width='5' stroke-dasharray='42 15 21 15'/%3E%3Ccircle cx='1436' cy='276' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M1263 325Q1309 311 1354 321' stroke='%23ff8fb2' stroke-width='4' stroke-dasharray='42 15 21 15'/%3E%3Ccircle cx='1230' cy='330' r='13' fill='%23fff' stroke='none'/%3E%3Ccircle cx='660' cy='230' r='187' fill='%239df0a8' fill-opacity='.07' stroke='none'/%3E%3Cpath d='M711 230Q767 225 823 238' stroke='%239df0a8' stroke-width='5' stroke-dasharray='34 12 17 12'/%3E%3Ccircle cx='835' cy='240' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M687 234Q724 235 761 254' stroke='%23ffd76a' stroke-width='4' stroke-dasharray='34 12 17 12'/%3E%3Cpath d='M709 246Q762 258 815 289' stroke='%239df0a8' stroke-width='5' stroke-dasharray='34 12 17 12'/%3E%3Ccircle cx='827' cy='294' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M684 242Q718 254 751 285' stroke='%23ffd76a' stroke-width='4' stroke-dasharray='34 12 17 12'/%3E%3Cpath d='M701 260Q747 288 792 334' stroke='%239df0a8' stroke-width='5' stroke-dasharray='34 12 17 12'/%3E%3Ccircle cx='802' cy='343' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M679 249Q706 271 732 311' stroke='%23ffd76a' stroke-width='4' stroke-dasharray='34 12 17 12'/%3E%3Cpath d='M690 271Q723 312 756 371' stroke='%239df0a8' stroke-width='5' stroke-dasharray='34 12 17 12'/%3E%3Ccircle cx='763' cy='382' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M672 254Q689 282 706 329' stroke='%23ffd76a' stroke-width='4' stroke-dasharray='34 12 17 12'/%3E%3Cpath d='M676 279Q693 327 710 394' stroke='%239df0a8' stroke-width='5' stroke-dasharray='34 12 17 12'/%3E%3Ccircle cx='714' cy='407' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M664 257Q670 289 676 339' stroke='%23ffd76a' stroke-width='4' stroke-dasharray='34 12 17 12'/%3E%3Cpath d='M660 281Q660 332 660 402' stroke='%239df0a8' stroke-width='5' stroke-dasharray='34 12 17 12'/%3E%3Ccircle cx='660' cy='415' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M656 257Q650 289 644 339' stroke='%23ffd76a' stroke-width='4' stroke-dasharray='34 12 17 12'/%3E%3Cpath d='M644 279Q627 327 610 394' stroke='%239df0a8' stroke-width='5' stroke-dasharray='34 12 17 12'/%3E%3Ccircle cx='606' cy='407' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M648 254Q631 282 614 329' stroke='%23ffd76a' stroke-width='4' stroke-dasharray='34 12 17 12'/%3E%3Cpath d='M630 271Q597 312 564 371' stroke='%239df0a8' stroke-width='5' stroke-dasharray='34 12 17 12'/%3E%3Ccircle cx='557' cy='382' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M641 249Q614 271 588 311' stroke='%23ffd76a' stroke-width='4' stroke-dasharray='34 12 17 12'/%3E%3Cpath d='M619 260Q573 288 528 334' stroke='%239df0a8' stroke-width='5' stroke-dasharray='34 12 17 12'/%3E%3Ccircle cx='518' cy='343' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M636 242Q602 254 569 285' stroke='%23ffd76a' stroke-width='4' stroke-dasharray='34 12 17 12'/%3E%3Cpath d='M611 246Q558 258 505 289' stroke='%239df0a8' stroke-width='5' stroke-dasharray='34 12 17 12'/%3E%3Ccircle cx='493' cy='294' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M633 234Q596 235 559 254' stroke='%23ffd76a' stroke-width='4' stroke-dasharray='34 12 17 12'/%3E%3Cpath d='M609 230Q553 225 497 239' stroke='%239df0a8' stroke-width='5' stroke-dasharray='34 12 17 12'/%3E%3Ccircle cx='485' cy='240' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M633 226Q596 215 559 223' stroke='%23ffd76a' stroke-width='4' stroke-dasharray='34 12 17 12'/%3E%3Cpath d='M611 214Q558 192 505 188' stroke='%239df0a8' stroke-width='5' stroke-dasharray='34 12 17 12'/%3E%3Ccircle cx='493' cy='186' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M636 218Q602 196 569 192' stroke='%23ffd76a' stroke-width='4' stroke-dasharray='34 12 17 12'/%3E%3Cpath d='M619 200Q573 162 528 143' stroke='%239df0a8' stroke-width='5' stroke-dasharray='34 12 17 12'/%3E%3Ccircle cx='518' cy='137' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M641 211Q614 179 588 166' stroke='%23ffd76a' stroke-width='4' stroke-dasharray='34 12 17 12'/%3E%3Cpath d='M630 189Q597 138 564 106' stroke='%239df0a8' stroke-width='5' stroke-dasharray='34 12 17 12'/%3E%3Ccircle cx='557' cy='99' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M648 206Q631 167 614 148' stroke='%23ffd76a' stroke-width='4' stroke-dasharray='34 12 17 12'/%3E%3Cpath d='M644 181Q627 123 610 83' stroke='%239df0a8' stroke-width='5' stroke-dasharray='34 12 17 12'/%3E%3Ccircle cx='606' cy='74' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M656 203Q650 161 644 138' stroke='%23ffd76a' stroke-width='4' stroke-dasharray='34 12 17 12'/%3E%3Cpath d='M660 179Q660 118 660 75' stroke='%239df0a8' stroke-width='5' stroke-dasharray='34 12 17 12'/%3E%3Ccircle cx='660' cy='65' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M664 203Q670 161 676 138' stroke='%23ffd76a' stroke-width='4' stroke-dasharray='34 12 17 12'/%3E%3Cpath d='M676 181Q693 123 710 83' stroke='%239df0a8' stroke-width='5' stroke-dasharray='34 12 17 12'/%3E%3Ccircle cx='714' cy='74' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M672 206Q689 167 706 148' stroke='%23ffd76a' stroke-width='4' stroke-dasharray='34 12 17 12'/%3E%3Cpath d='M690 189Q723 138 756 106' stroke='%239df0a8' stroke-width='5' stroke-dasharray='34 12 17 12'/%3E%3Ccircle cx='763' cy='99' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M679 211Q706 179 732 166' stroke='%23ffd76a' stroke-width='4' stroke-dasharray='34 12 17 12'/%3E%3Cpath d='M701 200Q747 162 792 143' stroke='%239df0a8' stroke-width='5' stroke-dasharray='34 12 17 12'/%3E%3Ccircle cx='802' cy='137' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M684 218Q718 196 751 192' stroke='%23ffd76a' stroke-width='4' stroke-dasharray='34 12 17 12'/%3E%3Cpath d='M709 214Q762 192 815 188' stroke='%239df0a8' stroke-width='5' stroke-dasharray='34 12 17 12'/%3E%3Ccircle cx='827' cy='186' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M687 226Q724 215 761 223' stroke='%23ffd76a' stroke-width='4' stroke-dasharray='34 12 17 12'/%3E%3Ccircle cx='660' cy='230' r='10' fill='%23fff' stroke='none'/%3E%3Ccircle cx='260' cy='300' r='121' fill='%23ffd76a' fill-opacity='.07' stroke='none'/%3E%3Cpath d='M293 300Q329 297 366 306' stroke='%23ffd76a' stroke-width='5' stroke-dasharray='22 8 11 8'/%3E%3Ccircle cx='373' cy='307' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M277 303Q301 305 325 318' stroke='%23fff3cf' stroke-width='4' stroke-dasharray='22 8 11 8'/%3E%3Cpath d='M290 313Q324 323 358 346' stroke='%23ffd76a' stroke-width='5' stroke-dasharray='22 8 11 8'/%3E%3Ccircle cx='365' cy='350' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M275 310Q295 320 315 342' stroke='%23fff3cf' stroke-width='4' stroke-dasharray='22 8 11 8'/%3E%3Cpath d='M283 323Q309 346 335 380' stroke='%23ffd76a' stroke-width='5' stroke-dasharray='22 8 11 8'/%3E%3Ccircle cx='340' cy='387' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M270 315Q283 331 297 360' stroke='%23fff3cf' stroke-width='4' stroke-dasharray='22 8 11 8'/%3E%3Cpath d='M273 330Q287 361 300 403' stroke='%23ffd76a' stroke-width='5' stroke-dasharray='22 8 11 8'/%3E%3Ccircle cx='303' cy='411' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M263 317Q268 338 273 370' stroke='%23fff3cf' stroke-width='4' stroke-dasharray='22 8 11 8'/%3E%3Cpath d='M260 333Q260 366 260 411' stroke='%23ffd76a' stroke-width='5' stroke-dasharray='22 8 11 8'/%3E%3Ccircle cx='260' cy='420' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M257 317Q252 338 247 370' stroke='%23fff3cf' stroke-width='4' stroke-dasharray='22 8 11 8'/%3E%3Cpath d='M247 330Q233 361 220 403' stroke='%23ffd76a' stroke-width='5' stroke-dasharray='22 8 11 8'/%3E%3Ccircle cx='217' cy='411' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M250 315Q237 331 223 360' stroke='%23fff3cf' stroke-width='4' stroke-dasharray='22 8 11 8'/%3E%3Cpath d='M237 323Q211 346 185 380' stroke='%23ffd76a' stroke-width='5' stroke-dasharray='22 8 11 8'/%3E%3Ccircle cx='180' cy='387' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M245 310Q225 320 205 342' stroke='%23fff3cf' stroke-width='4' stroke-dasharray='22 8 11 8'/%3E%3Cpath d='M230 313Q196 323 162 346' stroke='%23ffd76a' stroke-width='5' stroke-dasharray='22 8 11 8'/%3E%3Ccircle cx='155' cy='350' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M243 303Q219 305 195 318' stroke='%23fff3cf' stroke-width='4' stroke-dasharray='22 8 11 8'/%3E%3Cpath d='M227 300Q191 297 154 306' stroke='%23ffd76a' stroke-width='5' stroke-dasharray='22 8 11 8'/%3E%3Ccircle cx='147' cy='307' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M243 297Q219 289 195 293' stroke='%23fff3cf' stroke-width='4' stroke-dasharray='22 8 11 8'/%3E%3Cpath d='M230 287Q196 270 162 265' stroke='%23ffd76a' stroke-width='5' stroke-dasharray='22 8 11 8'/%3E%3Ccircle cx='155' cy='263' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M245 290Q225 273 205 269' stroke='%23fff3cf' stroke-width='4' stroke-dasharray='22 8 11 8'/%3E%3Cpath d='M237 277Q211 248 185 231' stroke='%23ffd76a' stroke-width='5' stroke-dasharray='22 8 11 8'/%3E%3Ccircle cx='180' cy='226' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M250 285Q237 262 223 251' stroke='%23fff3cf' stroke-width='4' stroke-dasharray='22 8 11 8'/%3E%3Cpath d='M247 270Q233 233 220 208' stroke='%23ffd76a' stroke-width='5' stroke-dasharray='22 8 11 8'/%3E%3Ccircle cx='217' cy='202' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M257 283Q252 256 247 241' stroke='%23fff3cf' stroke-width='4' stroke-dasharray='22 8 11 8'/%3E%3Cpath d='M260 267Q260 227 260 200' stroke='%23ffd76a' stroke-width='5' stroke-dasharray='22 8 11 8'/%3E%3Ccircle cx='260' cy='193' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M263 283Q268 256 273 241' stroke='%23fff3cf' stroke-width='4' stroke-dasharray='22 8 11 8'/%3E%3Cpath d='M273 270Q287 233 300 208' stroke='%23ffd76a' stroke-width='5' stroke-dasharray='22 8 11 8'/%3E%3Ccircle cx='303' cy='202' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M270 285Q283 262 297 251' stroke='%23fff3cf' stroke-width='4' stroke-dasharray='22 8 11 8'/%3E%3Cpath d='M283 277Q309 248 335 231' stroke='%23ffd76a' stroke-width='5' stroke-dasharray='22 8 11 8'/%3E%3Ccircle cx='340' cy='226' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M275 290Q295 273 315 269' stroke='%23fff3cf' stroke-width='4' stroke-dasharray='22 8 11 8'/%3E%3Cpath d='M290 287Q324 270 358 265' stroke='%23ffd76a' stroke-width='5' stroke-dasharray='22 8 11 8'/%3E%3Ccircle cx='365' cy='263' r='4.5' fill='%23fff' stroke='none'/%3E%3Cpath d='M277 297Q301 289 325 293' stroke='%23fff3cf' stroke-width='4' stroke-dasharray='22 8 11 8'/%3E%3Ccircle cx='260' cy='300' r='7' fill='%23fff' stroke='none'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") 0 0 / 5760px 720px no-repeat; opacity: 0;
+            animation: mt-hanabi 15s ease-out infinite;
+        }
+        #stage #bg-pat::after { left: 0; right: 0; top: 58px; bottom: auto; height: 170px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1920' height='170' viewBox='0 0 1920 170'%3E%3Cpath d='M0 4Q240 74 480 4' fill='none' stroke='%232a1a20' stroke-width='5'/%3E%3Cpath d='M480 4Q720 74 960 4' fill='none' stroke='%232a1a20' stroke-width='5'/%3E%3Cpath d='M960 4Q1200 74 1440 4' fill='none' stroke='%232a1a20' stroke-width='5'/%3E%3Cpath d='M1440 4Q1680 74 1920 4' fill='none' stroke='%232a1a20' stroke-width='5'/%3E%3CradialGradient id='w'%3E%3Cstop stop-color='%23ffc46a' stop-opacity='.5'/%3E%3Cstop offset='1' stop-color='%23ffc46a' stop-opacity='0'/%3E%3C/radialGradient%3E%3ClinearGradient id='r'%3E%3Cstop stop-color='%23c4242c'/%3E%3Cstop offset='.5' stop-color='%23ff6a4a'/%3E%3Cstop offset='1' stop-color='%23c4242c'/%3E%3C/linearGradient%3E%3ClinearGradient id='y'%3E%3Cstop stop-color='%23e8cfa0'/%3E%3Cstop offset='.5' stop-color='%23fff8e0'/%3E%3Cstop offset='1' stop-color='%23e8cfa0'/%3E%3C/linearGradient%3E%3Cg transform='translate(58 19)'%3E%3Ccircle cy='58' r='74' fill='url(%23w)'/%3E%3Cpath d='M0 -2V16' stroke='%232a1a20' stroke-width='4'/%3E%3Cpath d='M-26 24C-44 40 -44 76 -26 92H26C44 76 44 40 26 24Z' fill='url(%23r)'/%3E%3Cpath d='M-35 38H35M-39 50H39M-39 66H39M-35 79H35' stroke='%235a1418' stroke-opacity='.28' stroke-width='2'/%3E%3Cpath d='M-20 14H20V25H-20ZM-20 91H20V101H-20Z' fill='%232a1a20'/%3E%3Ccircle cy='58' r='13' fill='%23fff3d0'/%3E%3C/g%3E%3Cg transform='translate(178 37)'%3E%3Ccircle cy='58' r='74' fill='url(%23w)'/%3E%3Cpath d='M0 -2V16' stroke='%232a1a20' stroke-width='4'/%3E%3Cpath d='M-26 24C-44 40 -44 76 -26 92H26C44 76 44 40 26 24Z' fill='url(%23y)'/%3E%3Cpath d='M-35 38H35M-39 50H39M-39 66H39M-35 79H35' stroke='%235a1418' stroke-opacity='.28' stroke-width='2'/%3E%3Cpath d='M-20 14H20V25H-20ZM-20 91H20V101H-20Z' fill='%232a1a20'/%3E%3Ccircle cy='58' r='13' fill='%23d9363c'/%3E%3C/g%3E%3Cg transform='translate(302 37)'%3E%3Ccircle cy='58' r='74' fill='url(%23w)'/%3E%3Cpath d='M0 -2V16' stroke='%232a1a20' stroke-width='4'/%3E%3Cpath d='M-26 24C-44 40 -44 76 -26 92H26C44 76 44 40 26 24Z' fill='url(%23r)'/%3E%3Cpath d='M-35 38H35M-39 50H39M-39 66H39M-35 79H35' stroke='%235a1418' stroke-opacity='.28' stroke-width='2'/%3E%3Cpath d='M-20 14H20V25H-20ZM-20 91H20V101H-20Z' fill='%232a1a20'/%3E%3Ccircle cy='58' r='13' fill='%23fff3d0'/%3E%3C/g%3E%3Cg transform='translate(422 19)'%3E%3Ccircle cy='58' r='74' fill='url(%23w)'/%3E%3Cpath d='M0 -2V16' stroke='%232a1a20' stroke-width='4'/%3E%3Cpath d='M-26 24C-44 40 -44 76 -26 92H26C44 76 44 40 26 24Z' fill='url(%23y)'/%3E%3Cpath d='M-35 38H35M-39 50H39M-39 66H39M-35 79H35' stroke='%235a1418' stroke-opacity='.28' stroke-width='2'/%3E%3Cpath d='M-20 14H20V25H-20ZM-20 91H20V101H-20Z' fill='%232a1a20'/%3E%3Ccircle cy='58' r='13' fill='%23d9363c'/%3E%3C/g%3E%3Cg transform='translate(538 19)'%3E%3Ccircle cy='58' r='74' fill='url(%23w)'/%3E%3Cpath d='M0 -2V16' stroke='%232a1a20' stroke-width='4'/%3E%3Cpath d='M-26 24C-44 40 -44 76 -26 92H26C44 76 44 40 26 24Z' fill='url(%23r)'/%3E%3Cpath d='M-35 38H35M-39 50H39M-39 66H39M-35 79H35' stroke='%235a1418' stroke-opacity='.28' stroke-width='2'/%3E%3Cpath d='M-20 14H20V25H-20ZM-20 91H20V101H-20Z' fill='%232a1a20'/%3E%3Ccircle cy='58' r='13' fill='%23fff3d0'/%3E%3C/g%3E%3Cg transform='translate(658 37)'%3E%3Ccircle cy='58' r='74' fill='url(%23w)'/%3E%3Cpath d='M0 -2V16' stroke='%232a1a20' stroke-width='4'/%3E%3Cpath d='M-26 24C-44 40 -44 76 -26 92H26C44 76 44 40 26 24Z' fill='url(%23y)'/%3E%3Cpath d='M-35 38H35M-39 50H39M-39 66H39M-35 79H35' stroke='%235a1418' stroke-opacity='.28' stroke-width='2'/%3E%3Cpath d='M-20 14H20V25H-20ZM-20 91H20V101H-20Z' fill='%232a1a20'/%3E%3Ccircle cy='58' r='13' fill='%23d9363c'/%3E%3C/g%3E%3Cg transform='translate(782 37)'%3E%3Ccircle cy='58' r='74' fill='url(%23w)'/%3E%3Cpath d='M0 -2V16' stroke='%232a1a20' stroke-width='4'/%3E%3Cpath d='M-26 24C-44 40 -44 76 -26 92H26C44 76 44 40 26 24Z' fill='url(%23r)'/%3E%3Cpath d='M-35 38H35M-39 50H39M-39 66H39M-35 79H35' stroke='%235a1418' stroke-opacity='.28' stroke-width='2'/%3E%3Cpath d='M-20 14H20V25H-20ZM-20 91H20V101H-20Z' fill='%232a1a20'/%3E%3Ccircle cy='58' r='13' fill='%23fff3d0'/%3E%3C/g%3E%3Cg transform='translate(902 19)'%3E%3Ccircle cy='58' r='74' fill='url(%23w)'/%3E%3Cpath d='M0 -2V16' stroke='%232a1a20' stroke-width='4'/%3E%3Cpath d='M-26 24C-44 40 -44 76 -26 92H26C44 76 44 40 26 24Z' fill='url(%23y)'/%3E%3Cpath d='M-35 38H35M-39 50H39M-39 66H39M-35 79H35' stroke='%235a1418' stroke-opacity='.28' stroke-width='2'/%3E%3Cpath d='M-20 14H20V25H-20ZM-20 91H20V101H-20Z' fill='%232a1a20'/%3E%3Ccircle cy='58' r='13' fill='%23d9363c'/%3E%3C/g%3E%3Cg transform='translate(1018 19)'%3E%3Ccircle cy='58' r='74' fill='url(%23w)'/%3E%3Cpath d='M0 -2V16' stroke='%232a1a20' stroke-width='4'/%3E%3Cpath d='M-26 24C-44 40 -44 76 -26 92H26C44 76 44 40 26 24Z' fill='url(%23r)'/%3E%3Cpath d='M-35 38H35M-39 50H39M-39 66H39M-35 79H35' stroke='%235a1418' stroke-opacity='.28' stroke-width='2'/%3E%3Cpath d='M-20 14H20V25H-20ZM-20 91H20V101H-20Z' fill='%232a1a20'/%3E%3Ccircle cy='58' r='13' fill='%23fff3d0'/%3E%3C/g%3E%3Cg transform='translate(1138 37)'%3E%3Ccircle cy='58' r='74' fill='url(%23w)'/%3E%3Cpath d='M0 -2V16' stroke='%232a1a20' stroke-width='4'/%3E%3Cpath d='M-26 24C-44 40 -44 76 -26 92H26C44 76 44 40 26 24Z' fill='url(%23y)'/%3E%3Cpath d='M-35 38H35M-39 50H39M-39 66H39M-35 79H35' stroke='%235a1418' stroke-opacity='.28' stroke-width='2'/%3E%3Cpath d='M-20 14H20V25H-20ZM-20 91H20V101H-20Z' fill='%232a1a20'/%3E%3Ccircle cy='58' r='13' fill='%23d9363c'/%3E%3C/g%3E%3Cg transform='translate(1262 37)'%3E%3Ccircle cy='58' r='74' fill='url(%23w)'/%3E%3Cpath d='M0 -2V16' stroke='%232a1a20' stroke-width='4'/%3E%3Cpath d='M-26 24C-44 40 -44 76 -26 92H26C44 76 44 40 26 24Z' fill='url(%23r)'/%3E%3Cpath d='M-35 38H35M-39 50H39M-39 66H39M-35 79H35' stroke='%235a1418' stroke-opacity='.28' stroke-width='2'/%3E%3Cpath d='M-20 14H20V25H-20ZM-20 91H20V101H-20Z' fill='%232a1a20'/%3E%3Ccircle cy='58' r='13' fill='%23fff3d0'/%3E%3C/g%3E%3Cg transform='translate(1382 19)'%3E%3Ccircle cy='58' r='74' fill='url(%23w)'/%3E%3Cpath d='M0 -2V16' stroke='%232a1a20' stroke-width='4'/%3E%3Cpath d='M-26 24C-44 40 -44 76 -26 92H26C44 76 44 40 26 24Z' fill='url(%23y)'/%3E%3Cpath d='M-35 38H35M-39 50H39M-39 66H39M-35 79H35' stroke='%235a1418' stroke-opacity='.28' stroke-width='2'/%3E%3Cpath d='M-20 14H20V25H-20ZM-20 91H20V101H-20Z' fill='%232a1a20'/%3E%3Ccircle cy='58' r='13' fill='%23d9363c'/%3E%3C/g%3E%3Cg transform='translate(1498 19)'%3E%3Ccircle cy='58' r='74' fill='url(%23w)'/%3E%3Cpath d='M0 -2V16' stroke='%232a1a20' stroke-width='4'/%3E%3Cpath d='M-26 24C-44 40 -44 76 -26 92H26C44 76 44 40 26 24Z' fill='url(%23r)'/%3E%3Cpath d='M-35 38H35M-39 50H39M-39 66H39M-35 79H35' stroke='%235a1418' stroke-opacity='.28' stroke-width='2'/%3E%3Cpath d='M-20 14H20V25H-20ZM-20 91H20V101H-20Z' fill='%232a1a20'/%3E%3Ccircle cy='58' r='13' fill='%23fff3d0'/%3E%3C/g%3E%3Cg transform='translate(1618 37)'%3E%3Ccircle cy='58' r='74' fill='url(%23w)'/%3E%3Cpath d='M0 -2V16' stroke='%232a1a20' stroke-width='4'/%3E%3Cpath d='M-26 24C-44 40 -44 76 -26 92H26C44 76 44 40 26 24Z' fill='url(%23y)'/%3E%3Cpath d='M-35 38H35M-39 50H39M-39 66H39M-35 79H35' stroke='%235a1418' stroke-opacity='.28' stroke-width='2'/%3E%3Cpath d='M-20 14H20V25H-20ZM-20 91H20V101H-20Z' fill='%232a1a20'/%3E%3Ccircle cy='58' r='13' fill='%23d9363c'/%3E%3C/g%3E%3Cg transform='translate(1742 37)'%3E%3Ccircle cy='58' r='74' fill='url(%23w)'/%3E%3Cpath d='M0 -2V16' stroke='%232a1a20' stroke-width='4'/%3E%3Cpath d='M-26 24C-44 40 -44 76 -26 92H26C44 76 44 40 26 24Z' fill='url(%23r)'/%3E%3Cpath d='M-35 38H35M-39 50H39M-39 66H39M-35 79H35' stroke='%235a1418' stroke-opacity='.28' stroke-width='2'/%3E%3Cpath d='M-20 14H20V25H-20ZM-20 91H20V101H-20Z' fill='%232a1a20'/%3E%3Ccircle cy='58' r='13' fill='%23fff3d0'/%3E%3C/g%3E%3Cg transform='translate(1862 19)'%3E%3Ccircle cy='58' r='74' fill='url(%23w)'/%3E%3Cpath d='M0 -2V16' stroke='%232a1a20' stroke-width='4'/%3E%3Cpath d='M-26 24C-44 40 -44 76 -26 92H26C44 76 44 40 26 24Z' fill='url(%23y)'/%3E%3Cpath d='M-35 38H35M-39 50H39M-39 66H39M-35 79H35' stroke='%235a1418' stroke-opacity='.28' stroke-width='2'/%3E%3Cpath d='M-20 14H20V25H-20ZM-20 91H20V101H-20Z' fill='%232a1a20'/%3E%3Ccircle cy='58' r='13' fill='%23d9363c'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 1920px 170px no-repeat; }
+        @keyframes mt-hanabi {
+            0% { opacity: 0; transform: scale(0.82); background-position: 0 0; }
+            5%, 20% { opacity: 0.95; transform: scale(1); }
+            32% { opacity: 0; transform: scale(1.03) translateY(14px); background-position: 0 0; }
+            33% { opacity: 0; transform: scale(0.82); background-position: -1920px 0; }
+            38%, 53% { opacity: 0.95; transform: scale(1); }
+            65% { opacity: 0; transform: scale(1.03) translateY(14px); background-position: -1920px 0; }
+            66% { opacity: 0; transform: scale(0.82); background-position: -3840px 0; }
+            71%, 86% { opacity: 0.95; transform: scale(1); }
+            98%, 100% { opacity: 0; transform: scale(1.03) translateY(14px); background-position: -3840px 0; }
+        }
+        #stage #bg-pat::after { content: ''; position: absolute; }
+        #stage #bg-pat:not(.move)::before,
+        #stage #bg-pat:not(.move)::after { animation-play-state: paused; }
+        #stage.off-deco #bg-pat::after { display: none; }
+        #stage #bg-pat.pat-night { background-color: #161a40; }
+        #stage #bg-pat.pat-dusk { background-color: #7a3a6a; }
+        #stage #bg-pat.pat-river { background-color: #0e3348; }
+        #stage #bg-pat.pat-violet { background-color: #35174f; }
+    </style>
+</head>
+
+<body>
+    <!-- waiting-html:start -->
+    <!-- 待機画面の共通の部品と設定画面（overlay/_shared/waiting/waiting.html から build_waiting.py で流し込み。ここは直接編集しない） -->
+    <div id="stage">
+        <div id="bg"><div id="bg-img" hidden></div><div id="bg-veil" hidden></div><div id="bg-pat"></div></div>
+        <div id="deco"></div>
+
+        <div id="badge" class="pill"><svg class="icon" data-icon="badge"></svg><span id="badge-txt"></span></div>
+        <div id="clock" class="pill"><span class="date"></span><span class="time"></span></div>
+
+        <div id="card">
+            <div class="head"><span id="head-txt"></span><span class="dots"><i></i><i></i><i></i></span></div>
+            <div class="body">
+                <div id="main-row">
+                    <svg class="icon l" data-icon="main"></svg>
+                    <div id="main"></div>
+                    <svg class="icon r" data-icon="main"></svg>
+                </div>
+                <div id="sub"></div>
+                <div id="count"><span class="label"></span><span class="num"></span></div>
+                <div id="title"></div>
+            </div>
+        </div>
+
+        <div id="profile" class="pill"><span class="txt"></span></div>
+
+        <div id="ticker" class="pill">
+            <div class="tag"><svg class="icon" data-icon="ticker"></svg><span id="ticker-tag">INFO</span></div>
+            <div class="win"><div class="track"></div></div>
+        </div>
+    </div>
+
+    <button id="gear" type="button" title="設定（画面のダブルクリックでも開けます）">⚙</button>
+
+    <div id="panel-wrap" hidden>
+        <div id="panel" role="dialog" aria-label="待機画面の設定">
+            <div class="p-head">待機画面の設定</div>
+            <div class="tabs" role="tablist">
+                <button type="button" class="tab-btn on" data-tab="view">表示</button>
+                <button type="button" class="tab-btn" data-tab="save">保存・プリセット</button>
+                <button type="button" class="tab-btn" data-tab="obs">OBS</button>
+            </div>
+            <div class="p-body">
+                <div class="tab-pane" data-pane="view">
+                <fieldset>
+                    <legend>出す場面</legend>
+                    <div class="mode-btns" id="mode-btns"></div>
+                    <div class="warn" id="url-state-warn" hidden>いまは URL に入れた設定で表示しています。ここで変えても保存されず、読み込み直すと URL の内容に戻ります。変えたいときは、下の「OBS 用の URL」を作り直して OBS に貼り直してください。</div>
+                    <div class="hint">キーボードの 1〜4 でも切り替えられます（OBS では「対話」の窓で）。</div>
+                </fieldset>
+
+                <fieldset id="mode-fields">
+                    <legend id="mode-legend"></legend>
+                    <div class="row"><label for="f-label">場面の名前</label><input type="text" id="f-label" placeholder="左上のバッジとボタンに出ます"></div>
+                    <div class="row"><label for="f-main">大きな文字</label><input type="text" id="f-main"></div>
+                    <div class="row"><label for="f-sub">下の英字</label><input type="text" id="f-sub"></div>
+                    <div class="row"><label for="f-header">枠の見出し</label><input type="text" id="f-header"></div>
+                    <div class="row" id="countlabel-wrap"><label for="f-countlabel">残り時間の前の文字</label><input type="text" id="f-countlabel" placeholder="空なら残り時間を出しません"></div>
+                    <div class="row" id="time-wrap">
+                        <label for="f-time" id="time-label">時刻</label>
+                        <div>
+                            <div class="time-row">
+                                <input type="time" id="f-time">
+                                <button type="button" class="btn" data-add="5">+5分後</button>
+                                <button type="button" class="btn" data-add="10">+10分後</button>
+                                <button type="button" class="btn" data-add="15">+15分後</button>
+                                <button type="button" class="btn" data-add="0">消す</button>
+                            </div>
+                            <div class="hint">空のときは残り時間を出しません。過ぎたら「時間になったら」の文字に変わります（空なら消えます）。</div>
+                        </div>
+                    </div>
+                    <div class="row"><label for="f-ticker">流れる文字</label><input type="text" id="f-ticker" placeholder="空なら下の帯を出しません"></div>
+                    <div class="row" id="reached-wrap"><label for="f-reached">時間になったら</label><input type="text" id="f-reached"></div>
+                </fieldset>
+
+                <fieldset>
+                    <legend>全部の場面で共通</legend>
+                    <div class="row"><label for="f-title">配信タイトル</label><input type="text" id="f-title" placeholder="空なら出しません"></div>
+                    <div class="row"><label for="f-profile">プロフィール</label><textarea id="f-profile" placeholder="1行に1つ。順番に切り替わります"></textarea></div>
+                </fieldset>
+
+                <fieldset>
+                    <legend>表示する部品（全部の場面で共通）</legend>
+                    <div class="show-grid">
+                        <label><input type="checkbox" data-show="badge"> 場面のバッジ</label>
+                        <label><input type="checkbox" data-show="date"> 日付</label>
+                        <label><input type="checkbox" data-show="time"> 時刻</label>
+                        <label><input type="checkbox" data-show="bunnies"> <span class="t-icon">アイコン</span></label>
+                        <label><input type="checkbox" data-show="sub"> 下の英字</label>
+                        <label><input type="checkbox" data-show="count"> 残り時間</label>
+                        <label><input type="checkbox" data-show="title"> 配信タイトル</label>
+                        <label><input type="checkbox" data-show="profile"> プロフィール</label>
+                        <label><input type="checkbox" data-show="ticker"> 流れる文字</label>
+                    </div>
+                    <div class="hint">チェックを外した部品は出しません（文字を空にしても消えます）。</div>
+                </fieldset>
+
+                <fieldset>
+                    <legend id="bg-legend">背景（全部の場面で共通）</legend>
+                    <div class="row" id="r-own"><span></span><label><input type="checkbox" id="f-bgown"> <span id="l-bgown">この場面だけ別の背景にする</span></label></div>
+                    <div class="hint" id="bg-own-note"></div>
+                    <div class="row">
+                        <label for="f-bgtype">背景の種類</label>
+                        <select id="f-bgtype">
+                            <option value="pattern" id="opt-pattern">柄</option>
+                            <option value="image">画像</option>
+                            <option value="color">単色</option>
+                            <option value="none">なし（透明）</option>
+                        </select>
+                    </div>
+                    <div class="row" id="r-img">
+                        <span>画像</span>
+                        <div>
+                            <div class="img-line">
+                                <div id="bg-thumb">未設定</div>
+                                <button type="button" class="btn" id="bg-pick">🖼️ 画像を選ぶ</button>
+                                <button type="button" class="btn" id="bg-clear">外す</button>
+                            </div>
+                            <div class="hint" id="bg-note">画面に画像をドラッグしても入れられます。大きな画像は 1920×1080 くらいまで縮めて保存します。</div>
+                        </div>
+                    </div>
+                    <div class="row" id="r-fit">
+                        <label for="f-bgfit">合わせ方</label>
+                        <select id="f-bgfit">
+                            <option value="cover">全体を覆う（はみ出たところは切る）</option>
+                            <option value="contain">全体を入れる（すき間は下の色）</option>
+                            <option value="fill">引き伸ばす</option>
+                            <option value="tile">並べる（柄のように敷き詰める）</option>
+                        </select>
+                    </div>
+                    <div class="row" id="r-tile"><label for="f-bgtile">並べる大きさ</label><div class="range-line"><input type="range" id="f-bgtile" min="10" max="200" step="5"><output id="o-bgtile"></output></div></div>
+                    <div class="row" id="r-scroll">
+                        <label for="f-bgscroll">流す</label>
+                        <select id="f-bgscroll">
+                            <option value="none">止める</option>
+                            <option value="left">左へ</option>
+                            <option value="right">右へ</option>
+                            <option value="up">上へ</option>
+                            <option value="down">下へ</option>
+                            <option value="upleft">左上へ（斜め）</option>
+                            <option value="downright">右下へ（斜め）</option>
+                        </select>
+                    </div>
+                    <div class="row" id="r-speed"><label for="f-bgspeed">流す速さ</label><div class="range-line"><input type="range" id="f-bgspeed" min="5" max="300" step="5"><output id="o-bgspeed"></output></div></div>
+                    <div class="row" id="r-dim"><label for="f-bgdim">うすめる</label><div class="range-line"><input type="range" id="f-bgdim" min="0" max="80" step="5"><output id="o-bgdim"></output></div></div>
+                    <div class="row" id="r-blur"><label for="f-bgblur">ぼかし</label><div class="range-line"><input type="range" id="f-bgblur" min="0" max="20" step="1"><output id="o-bgblur"></output></div></div>
+                    <div class="row" id="r-over"><span></span><label><input type="checkbox" id="f-bgover"> 画像の上に<span class="t-pat">柄</span>を重ねる</label></div>
+                    <div class="row" id="r-color"><label for="f-bgcolor" id="l-bgcolor">色</label><input type="color" id="f-bgcolor"></div>
+                    <div class="row" id="r-patcolor">
+                        <label for="f-bg">柄の下の色</label>
+                        <select id="f-bg"></select>
+                    </div>
+                    <div class="row" id="r-move"><span></span><label><input type="checkbox" id="f-move"> <span class="t-pat">柄</span>をゆっくり動かす</label></div>
+                </fieldset>
+                </div>
+
+                <div class="tab-pane" data-pane="save" hidden>
+                <fieldset>
+                    <legend>プリセット（名前を付けて保存）</legend>
+                    <div class="hint">今の文字・時刻・背景・場面をまとめて取っておけます。配信の種類ごとに作っておくと、読み込むだけで切り替えられます。</div>
+                    <div class="preset-add">
+                        <input type="text" id="preset-name" maxlength="40" placeholder="プリセット名（例: 雑談用）" spellcheck="false">
+                        <button type="button" class="btn primary" id="preset-save">＋ 保存</button>
+                    </div>
+                    <div id="preset-list"></div>
+                    <div class="status" id="save-status" role="status"></div>
+                </fieldset>
+                <fieldset>
+                    <legend>ファイル</legend>
+                    <div class="hint">今の設定とプリセットを、まとめて1つのファイルに書き出します。別のパソコンやブラウザ（OBS など）へ持っていったり、バックアップにしたりできます。</div>
+                    <div class="btn-row">
+                        <button type="button" class="btn" id="file-export">⬇️ ファイルに書き出す</button>
+                        <button type="button" class="btn" id="file-import">⬆️ ファイルから読み込む</button>
+                    </div>
+                </fieldset>
+                <fieldset>
+                    <legend>別のタブ</legend>
+                    <div class="hint">同じブラウザで開いているこのページのほかのタブには、変えた内容が自動で反映されます（OBS へは「OBS」タブの接続で送ります）。</div>
+                </fieldset>
+                </div>
+
+                <div class="tab-pane" data-pane="obs" hidden>
+                <fieldset id="size-set">
+                    <legend>OBS に置くとき</legend>
+                    <div class="row"><span>おすすめの大きさ</span><div><strong>幅 1920・高さ 1080</strong></div></div>
+                    <div class="row"><span>いまの大きさ</span><div id="size-now"></div></div>
+                    <div class="hint">OBS の「ブラウザソース」のプロパティで、幅と高さをこの大きさにしてください（配信の解像度が 1920×1080 のとき）。ほかの大きさでも画面に合わせて縮みますが、16:9 でないと上下か左右にすき間ができます。</div>
+                    <div class="warn" id="size-warn" hidden></div>
+                </fieldset>
+
+                <fieldset id="obs-link-set">
+                    <legend>OBS接続（WebSocket）</legend>
+                    <div class="hint">OBS の「ツール → WebSocketサーバー設定」で「WebSocketサーバーを有効にする」をオンにし、「接続情報を表示」のポートとパスワードを入れてください。接続すると、Chrome での変更（場面の切り替えも）を OBS のこのページに送ります。</div>
+                    <div class="row"><label for="obs-port">ポート</label><input type="text" id="obs-port" inputmode="numeric" placeholder="4455"></div>
+                    <div class="row"><label for="obs-password">パスワード</label><input type="password" id="obs-password" autocomplete="off" placeholder="認証なしなら空欄"></div>
+                    <div class="row"><span>反映のしかた</span>
+                        <div class="radio-line">
+                            <label><input type="radio" name="obs-mode" value="auto"> リアルタイム</label>
+                            <label><input type="radio" name="obs-mode" value="manual"> 確定したときだけ</label>
+                        </div>
+                    </div>
+                    <div class="hint">「確定したときだけ」は、「📤 OBSに反映」か Ctrl+Enter を押したときに送ります。配信中にこっそり直したいとき向けです。</div>
+                    <div class="conn-state off" id="obs-state">● 未接続</div>
+                    <div class="btn-row">
+                        <button type="button" class="btn primary" id="obs-connect">🔌 接続</button>
+                        <button type="button" class="btn" id="obs-disconnect" hidden>切断</button>
+                        <button type="button" class="btn" id="obs-commit" hidden>📤 OBSに反映</button>
+                    </div>
+                    <div class="status" id="obs-status" role="status"></div>
+                    <div class="warn" id="obs-in-obs" hidden>いまは OBS の中で開いています。接続は Chrome で開いた編集用のページからします（ここでは受け取るだけ）。</div>
+                </fieldset>
+
+                <fieldset>
+                    <legend>OBS 用の URL</legend>
+                    <div class="hint">OBS の「ブラウザソース」→「URL」に貼ります（「ローカルファイル」のチェックは外す）。場面ごとにシーンを分けるときは、それぞれの URL を使います。</div>
+                    <label class="check-line"><input type="checkbox" id="f-url-state"> 今の文字・設定も URL に入れる（Chrome で作った内容を OBS へ持っていくとき）</label>
+                    <div class="warn" id="url-img-warn" hidden>背景の画像は長すぎて URL に入りません。画像は「OBS接続」か「ファイルに書き出す」で持っていってください。</div>
+                    <div id="url-rows"></div>
+                </fieldset>
+                </div>
+            </div>
+            <div class="p-foot">
+                <span class="note">変えた内容は自動で保存されます</span>
+                <button type="button" class="btn" id="btn-reset">最初の値に戻す</button>
+                <button type="button" class="btn primary" id="btn-close">閉じる</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="ask-wrap" hidden>
+        <div id="ask-box" role="alertdialog" aria-modal="true" aria-labelledby="ask-msg">
+            <div id="ask-msg"></div>
+            <div class="btn-row">
+                <button type="button" class="btn" id="ask-no"></button>
+                <button type="button" class="btn primary" id="ask-yes"></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- waiting-html:end -->
+
+    <script>
+        // waiting-js:start
+        // 待機画面の動き（overlay/_shared/waiting/waiting.js から build_waiting.py で流し込み。ここは直接編集しない）
+        (() => {
+            const $ = (s) => document.querySelector(s);
+            const MODE_KEYS = ['soon', 'break', 'end', 'free'];
+            const inObs = typeof window.obsstudio !== 'undefined';
+            if (inObs) document.body.classList.add('in-obs');
+
+            // URL の ?mode= で場面を決め打ちにする（場面ごとに別のソースを置きたいとき）
+            const urlMode = new URLSearchParams(location.search).get('mode');
+            const fixedMode = MODE_KEYS.includes(urlMode) ? urlMode : null;
+            // URL の ?d= に設定が入っていたら、それで表示する（保存はしない）
+            const urlState = (() => {
+                const d = new URLSearchParams(location.search).get('d');
+                if (!d) return null;
+                try {
+                    const b = d.replace(/-/g, '+').replace(/_/g, '/');
+                    return JSON.parse(decodeURIComponent(escape(atob(b))));
+                } catch (e) { return null; }
+            })();
+
+            document.documentElement.style.setProperty('--accent', CONFIG.color.accent);
+
+            // ---- 保存 ----
+            const clone = (o) => JSON.parse(JSON.stringify(o));
+            function defaults() {
+                return {
+                    mode: CONFIG.mode,
+                    modes: clone(CONFIG.modes),
+                    title: CONFIG.title,
+                    profile: CONFIG.profile.slice(),
+                    show: { ...SHOW_DEF, ...(CONFIG.show || {}) },
+                    bgType: CONFIG.bgType || 'pattern',
+                    bg: CONFIG.bg,
+                    bgMove: CONFIG.bgMove,
+                    bgColor: CONFIG.bgColor || '#efe2d2',
+                    bgImage: '',
+                    bgFit: CONFIG.bgFit || 'cover',
+                    bgTile: CONFIG.bgTile || 100,
+                    bgScroll: CONFIG.bgScroll || 'none',
+                    bgSpeed: CONFIG.bgSpeed || 40,
+                    bgDim: CONFIG.bgDim || 0,
+                    bgBlur: CONFIG.bgBlur || 0,
+                    bgPatternOver: !!CONFIG.bgPatternOver,
+                };
+            }
+            const SHOW_DEF = { badge: true, date: true, time: true, bunnies: true, sub: true, count: true, title: true, profile: true, ticker: true };
+            // テーマが足す部品（THEME.extraShow：[[キー, 名前, 初めは出すか]]）。消すと #stage に off-キー が付くので、見た目はテーマの CSS で消す
+            (THEME.extraShow || []).forEach(([k, , on]) => { SHOW_DEF[k] = on !== false; });
+            const BG_KEYS = ['bgType', 'bg', 'bgMove', 'bgColor', 'bgImage', 'bgFit', 'bgTile', 'bgScroll', 'bgSpeed', 'bgDim', 'bgBlur', 'bgPatternOver'];
+            // 背景の設定は、ふだんは state（全部の場面で共通）に持ち、
+            // 「この場面だけ別の背景にする」場面は modes[場面].bgSet に持つ（bgOwn が true のときだけ使う）
+            function bgOf(k) {
+                const m = state.modes[k];
+                return m && m.bgOwn && m.bgSet ? m.bgSet : state;
+            }
+            // 柄の下の色がこのテーマにあるか（ほかのテーマのプリセットやファイルから来た色は使えない）
+            const okPat = (v) => v === 'none' || THEME.patterns.some((p) => p[0] === v);
+            const bgCopy = (src) => { const o = {}; BG_KEYS.forEach((k) => { o[k] = src[k]; }); return o; };
+            const anyBgImage = () => !!state.bgImage || MODE_KEYS.some((k) => state.modes[k].bgOwn && state.modes[k].bgSet && state.modes[k].bgSet.bgImage);
+            // 保存・プリセット・ファイル・OBS から来た内容を、足りない項目を初期値で埋めて整える
+            function normalize(s) {
+                const d = defaults();
+                try {
+                    if (s && typeof s === 'object') {
+                        for (const k of BG_KEYS.concat(['mode', 'title'])) if (k in s) d[k] = s[k];
+                        if (s.show && typeof s.show === 'object') d.show = { ...d.show, ...s.show };
+                        if (Array.isArray(s.profile)) d.profile = s.profile;
+                        if (s.modes) for (const m of MODE_KEYS) Object.assign(d.modes[m], s.modes[m] || {});
+                        // 場面ごとの背景は、足りない項目を共通の初期値で埋める
+                        const base = defaults();
+                        for (const m of MODE_KEYS) {
+                            const bs = d.modes[m].bgSet;
+                            d.modes[m].bgSet = bs && typeof bs === 'object' ? { ...bgCopy(base), ...bs } : null;
+                            d.modes[m].bgOwn = !!(d.modes[m].bgOwn && d.modes[m].bgSet);
+                        }
+                    }
+                } catch (e) { /* 読めなければ初期値 */ }
+                if (!MODE_KEYS.includes(d.mode)) d.mode = 'soon';
+                if (!okPat(d.bg)) d.bg = CONFIG.bg;
+                MODE_KEYS.forEach((k) => { const bs = d.modes[k].bgSet; if (bs && !okPat(bs.bg)) bs.bg = CONFIG.bg; });
+                return d;
+            }
+            function load() {
+                if (urlState) return normalize(urlState);
+                try { return normalize(JSON.parse(localStorage.getItem(CONFIG.storageKey) || 'null')); } catch (e) { return defaults(); }
+            }
+            let state = load();
+            // 保存できなかったら（画像が大きすぎて localStorage に入らないなど）、設定画面の下に出す
+            let saveFailed = false;
+            function save() {
+                if (urlState) return;
+                try {
+                    localStorage.setItem(CONFIG.storageKey, JSON.stringify(state));
+                    saveFailed = false;
+                } catch (e) {
+                    saveFailed = true;
+                }
+                const note = document.querySelector('#panel .p-foot .note');
+                if (note) note.textContent = saveFailed ? '⚠️ 保存できませんでした（画像が大きすぎるかもしれません）' : '変えた内容は自動で保存されます';
+            }
+            // 別のタブで変えたら、こちらも描き直す
+            window.addEventListener('storage', (e) => {
+                if (e.key === CONFIG.storageKey && !urlState) { state = load(); render(); if (!wrap.hidden) fillPanel(); }
+            });
+
+            const curMode = () => fixedMode || state.mode;
+
+            // ---- アイコン（テーマの THEME.icon で描く。場所は data-icon の badge / main / ticker） ----
+            function drawIcons() {
+                document.querySelectorAll('svg.icon').forEach((svg) => {
+                    const ic = THEME.icon(svg.dataset.icon || 'main', svg.classList.contains('r') ? 'r' : 'l');
+                    svg.setAttribute('viewBox', ic.viewBox);
+                    svg.innerHTML = ic.svg;
+                });
+            }
+            drawIcons();
+            // テーマで違う呼び名（柄・アイコン・帯の見出し）と、柄の色の選びかた
+            document.querySelectorAll('.t-pat').forEach((e) => { e.textContent = THEME.patternName; });
+            document.querySelectorAll('.t-icon').forEach((e) => { e.textContent = THEME.iconName; });
+            $('#opt-pattern').textContent = THEME.patternName;
+            $('#ticker-tag').textContent = THEME.tickerTag || 'INFO';
+            (THEME.extraShow || []).forEach(([k, name]) => {
+                const lb = document.createElement('label');
+                const cb = document.createElement('input');
+                cb.type = 'checkbox';
+                cb.dataset.show = k;
+                lb.append(cb, ' ' + name);
+                document.querySelector('#panel .show-grid').appendChild(lb);
+            });
+            {
+                const sel = $('#f-bg');
+                THEME.patterns.concat([['none', '色なし（透明）']]).forEach(([v, label]) => {
+                    const o = document.createElement('option');
+                    o.value = v;
+                    o.textContent = label;
+                    sel.appendChild(o);
+                });
+            }
+
+            // ---- 舞台を窓に合わせる ----
+            let stageScale = 1;
+            function fit() {
+                const sc = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+                stageScale = sc;
+                const st = $('#stage');
+                st.style.transform = `scale(${sc})`;
+                st.style.left = (window.innerWidth - 1920 * sc) / 2 + 'px';
+                st.style.top = (window.innerHeight - 1080 * sc) / 2 + 'px';
+            }
+            window.addEventListener('resize', () => { fit(); showSize(); });
+            fit();
+            // 設定画面の「OBS に置くとき」：いまの大きさと、16:9 でないときの知らせ
+            function showSize() {
+                const w = window.innerWidth, h = window.innerHeight;
+                const el = document.getElementById('size-now');
+                if (!el) return;
+                el.textContent = `幅 ${w}・高さ ${h}` + (w === 1920 && h === 1080 ? '（ちょうど）' : '');
+                const warn = document.getElementById('size-warn');
+                const off = Math.abs(w / h - 16 / 9) > 0.01;
+                warn.hidden = !off;
+                if (off) warn.textContent = `16:9 ではないので、${w / h > 16 / 9 ? '左右' : '上下'}にすき間ができます。OBS のブラウザソースの幅と高さを 1920・1080 にしてください。`;
+            }
+            showSize();
+
+            // ---- 描画 ----
+            function setMain(text) {
+                const el = $('#main');
+                el.innerHTML = '';
+                [...text].forEach((ch, i) => {
+                    const sp = document.createElement('span');
+                    sp.textContent = ch === ' ' ? ' ' : ch;
+                    sp.style.setProperty('--i', i);
+                    el.appendChild(sp);
+                });
+                // 長い文字は収まるまで小さくする。はじめの大きさはテーマの CSS の --main-size（なければ 128px）。
+                // 縦書き（writing-mode: vertical-*）のテーマは、高さに合わせる
+                el.style.fontSize = '';
+                const cs = getComputedStyle(el);
+                let fs = parseFloat(cs.getPropertyValue('--main-size')) || 128;
+                const vertical = cs.writingMode.startsWith('vertical');
+                el.style.fontSize = fs + 'px';
+                const row = $('#main-row');
+                const gap = parseFloat(vertical ? getComputedStyle(row).rowGap : getComputedStyle(row).columnGap) || 0;
+                let max = vertical ? row.clientHeight : row.clientWidth;
+                row.querySelectorAll('.icon').forEach((ic) => {
+                    if (ic.style.display !== 'none' && getComputedStyle(ic).display !== 'none') {
+                        const r = ic.getBoundingClientRect();
+                        max -= (vertical ? r.height : r.width) / (stageScale || 1) + gap;
+                    }
+                });
+                const size = () => (vertical ? el.scrollHeight : el.scrollWidth);
+                while (size() > max && fs > 40) { fs -= 4; el.style.fontSize = fs + 'px'; }
+            }
+
+            let tickerText = null;
+            function setTicker(text) {
+                const tk = $('#ticker');
+                tk.hidden = !text.trim();
+                if (text === tickerText) return;
+                tickerText = text;
+                const tr = tk.querySelector('.track');
+                tr.innerHTML = '';
+                if (!text.trim()) return;
+                // 窓より短いと途切れるので、窓の幅を超えるまで繰り返して2組にする
+                const one = document.createElement('div');
+                one.style.display = 'inline-flex';
+                tr.appendChild(one);
+                const winW = tk.querySelector('.win').clientWidth || 1600;
+                do {
+                    const sp = document.createElement('span');
+                    sp.textContent = text;
+                    one.appendChild(sp);
+                } while (one.scrollWidth < winW && one.childElementCount < 20);
+                tr.appendChild(one.cloneNode(true));
+                tr.style.animationDuration = Math.max(8, one.scrollWidth / 110) + 's';
+            }
+
+            let profileIdx = 0;
+            function render() {
+                const m = state.modes[curMode()];
+                const sh = state.show;
+                (THEME.extraShow || []).forEach(([k]) => { $('#stage').classList.toggle('off-' + k, !sh[k]); });
+                $('#badge').hidden = !sh.badge;
+                $('#badge-txt').textContent = m.label;
+                $('#clock .date').hidden = !sh.date;
+                $('#clock .time').hidden = !sh.time;
+                $('#clock').hidden = !sh.date && !sh.time;
+                $('#head-txt').textContent = m.header;
+                document.querySelectorAll('#main-row .icon').forEach((b) => { b.style.display = sh.bunnies ? '' : 'none'; });
+                setMain(m.main);
+                $('#sub').textContent = m.sub;
+                $('#sub').hidden = !sh.sub || !m.sub;
+                $('#title').textContent = state.title;
+                $('#title').hidden = !sh.title;
+                renderBg();
+                setTicker(m.ticker || '');
+                if (!sh.ticker) $('#ticker').hidden = true;
+                const lines = state.profile.filter((s) => s.trim());
+                $('#profile').hidden = !sh.profile || !lines.length;
+                if (profileIdx >= lines.length) profileIdx = 0;
+                $('#profile .txt').textContent = lines[profileIdx] || '';
+                tick();
+                placeProfile();
+            }
+
+            // 背景：画像 → うすめ → 柄 の順に重ねる
+            let shownImg = null;
+            // 流す向き（1マスぶん動く向き）
+            const SCROLL_DIRS = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1], upleft: [-1, -1], downright: [1, 1] };
+            // 画像の大きさ（並べる・流すときに使う）。まだ分からなければ読み込んでから描き直す
+            const imgSizes = new Map();
+            function imgSize(src) {
+                if (imgSizes.has(src)) return imgSizes.get(src);
+                imgSizes.set(src, null);
+                const im = new Image();
+                im.onload = () => { imgSizes.set(src, { w: im.naturalWidth, h: im.naturalHeight }); if (bgOf(curMode()).bgImage === src) renderBg(); };
+                im.src = src;
+                return null;
+            }
+            let scrollAnim = null, scrollKey = '';
+            function setScroll(dir, tw, th, spd) {
+                const key = dir ? [dir, tw, th, spd].join(',') : '';
+                if (key === scrollKey) return;
+                scrollKey = key;
+                if (scrollAnim) { scrollAnim.cancel(); scrollAnim = null; }
+                if (!dir) { $('#bg-img').style.willChange = ''; return; }
+                const dx = dir[0] * tw, dy = dir[1] * th;
+                const speed = Math.max(1, +spd || 40);
+                $('#bg-img').style.willChange = 'transform';
+                scrollAnim = $('#bg-img').animate(
+                    [{ transform: 'translate(0, 0)' }, { transform: `translate(${dx}px, ${dy}px)` }],
+                    { duration: Math.hypot(dx, dy) / speed * 1000, iterations: Infinity, easing: 'linear' });
+            }
+            function renderBg() {
+                const B = bgOf(curMode());
+                const t = B.bgType;
+                const isImg = t === 'image' && !!B.bgImage;
+                $('#bg').style.backgroundColor = (t === 'color' || (t === 'image' && B.bgFit === 'contain')) ? B.bgColor : '';
+                const img = $('#bg-img');
+                img.hidden = !isImg;
+                if (isImg) {
+                    if (shownImg !== B.bgImage) { img.style.backgroundImage = `url("${B.bgImage}")`; shownImg = B.bgImage; }
+                    const b = +B.bgBlur || 0;
+                    img.style.filter = b ? `blur(${b}px)` : '';
+                    const fit = B.bgFit;
+                    const dir = SCROLL_DIRS[B.bgScroll] || null;
+                    const sz = imgSize(B.bgImage);
+                    if ((fit === 'tile' || dir) && sz) {
+                        // 画像1枚の大きさ（並べる・流すときの1マス）
+                        let tw, th;
+                        if (fit === 'tile') { const k = (+B.bgTile || 100) / 100; tw = sz.w * k; th = sz.h * k; }
+                        else if (fit === 'cover') { const s = Math.max(1920 / sz.w, 1080 / sz.h); tw = sz.w * s; th = sz.h * s; }
+                        else if (fit === 'contain') { const s = Math.min(1920 / sz.w, 1080 / sz.h); tw = sz.w * s; th = sz.h * s; }
+                        else { tw = 1920; th = 1080; }
+                        tw = Math.max(8, Math.round(tw));
+                        th = Math.max(8, Math.round(th));
+                        // 流す向きの側だけ1マス広げた層に敷き詰め、1マスぶん動かしてくり返す
+                        // （層を大きくしすぎると OBS で重くなるので、動かない向きには広げない。ぼかすときは端が透けないよう少し広げる）
+                        const m = b * 2;
+                        const ax = dir ? dir[0] : 0, ay = dir ? dir[1] : 0;
+                        img.style.inset = 'auto';
+                        img.style.left = (ax > 0 ? -tw : 0) - m + 'px';
+                        img.style.top = (ay > 0 ? -th : 0) - m + 'px';
+                        img.style.width = 1920 + (ax ? tw : 0) + m * 2 + 'px';
+                        img.style.height = 1080 + (ay ? th : 0) + m * 2 + 'px';
+                        img.style.backgroundSize = `${tw}px ${th}px`;
+                        img.style.backgroundRepeat = 'repeat';
+                        img.style.backgroundPosition = `${m}px ${m}px`;
+                        setScroll(dir, tw, th, B.bgSpeed);
+                    } else {
+                        img.style.left = img.style.top = img.style.width = img.style.height = '';
+                        // ぼかすと端が透けるので、そのぶん外へ広げる
+                        img.style.inset = b ? `-${b * 2}px` : '0';
+                        img.style.backgroundSize = fit === 'fill' ? '100% 100%' : (fit === 'tile' ? 'auto' : fit);
+                        img.style.backgroundRepeat = fit === 'tile' ? 'repeat' : 'no-repeat';
+                        img.style.backgroundPosition = 'center';
+                        setScroll(null);
+                    }
+                } else {
+                    if (shownImg) { img.style.backgroundImage = ''; shownImg = null; }
+                    setScroll(null);
+                }
+                const dim = +B.bgDim || 0;
+                $('#bg-veil').hidden = !(isImg && dim);
+                $('#bg-veil').style.background = `rgb(var(--veil) / ${dim / 100})`;
+                const pat = $('#bg-pat');
+                const showPat = t === 'pattern' || (isImg && B.bgPatternOver);
+                pat.hidden = !showPat;
+                const pc = okPat(B.bg) ? B.bg : CONFIG.bg;
+                pat.className = ((t === 'pattern' && pc !== 'none') ? 'pat-' + pc : '') + (B.bgMove ? ' move' : '');
+            }
+
+            // プロフィールは大きな枠のすぐ下に置く
+            function placeProfile() {
+                const card = $('#card');
+                $('#profile').style.top = card.offsetTop + card.offsetHeight + 36 + 'px';
+            }
+
+            // 時計と残り時間（毎秒）
+            const pad = (n) => String(n).padStart(2, '0');
+            function targetDate(hhmm) {
+                const mt = /^(\d{1,2}):(\d{2})$/.exec(hhmm || '');
+                if (!mt) return null;
+                const now = new Date();
+                const t = new Date(now.getFullYear(), now.getMonth(), now.getDate(), +mt[1], +mt[2], 0, 0);
+                // 夜ふかし配信で日をまたぐとき：6時間以上前の時刻なら次の日とみなす
+                if (now - t > 6 * 3600 * 1000) t.setDate(t.getDate() + 1);
+                return t;
+            }
+            function tick() {
+                const now = new Date();
+                const W = '日月火水木金土';
+                $('#clock .date').textContent = `${now.getFullYear()}/${pad(now.getMonth() + 1)}/${pad(now.getDate())} (${W[now.getDay()]})`;
+                $('#clock .time').textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+
+                const m = state.modes[curMode()];
+                const cnt = $('#count');
+                const t = m.countLabel ? targetDate(m.time) : null;
+                if (!t || !state.show.count) { cnt.hidden = true; return; }
+                cnt.hidden = false;
+                const left = Math.ceil((t - now) / 1000);
+                if (left > 0) {
+                    cnt.classList.remove('reached');
+                    const h = Math.floor(left / 3600), mi = Math.floor(left / 60) % 60, s = left % 60;
+                    cnt.querySelector('.label').textContent = `${m.countLabel}（${pad(t.getHours())}:${pad(t.getMinutes())}〜）`;
+                    cnt.querySelector('.num').textContent = (h ? h + ':' + pad(mi) : pad(mi)) + ':' + pad(s);
+                } else if (!m.reached) {
+                    cnt.hidden = true;
+                    return;
+                } else {
+                    cnt.classList.add('reached');
+                    cnt.querySelector('.label').textContent = '';
+                    cnt.querySelector('.num').textContent = m.reached;
+                }
+                cnt.querySelector('.label').hidden = !cnt.querySelector('.label').textContent;
+            }
+            setInterval(tick, 1000);
+
+            setInterval(() => {
+                const lines = state.profile.filter((s) => s.trim());
+                if (lines.length < 2) return;
+                const tx = $('#profile .txt');
+                tx.classList.add('fade');
+                setTimeout(() => {
+                    profileIdx = (profileIdx + 1) % lines.length;
+                    tx.textContent = lines[profileIdx];
+                    tx.classList.remove('fade');
+                }, 400);
+            }, 3000);
+
+            // ---- 設定画面 ----
+            const wrap = $('#panel-wrap');
+            let editMode = curMode();
+            function openPanel() { editMode = curMode(); fillPanel(); wrap.hidden = false; if (curTab === 'save') renderPresets(); }
+            function closePanel() { wrap.hidden = true; }
+            $('#gear').addEventListener('click', openPanel);
+            document.addEventListener('dblclick', (e) => { if (wrap.hidden) openPanel(); });
+            $('#btn-close').addEventListener('click', closePanel);
+            wrap.addEventListener('mousedown', (e) => { if (e.target === wrap) closePanel(); });
+
+            // 日本語の変換中かどうか（変換中は OBS へ送らない。終わったら送る）
+            let composing = false;
+            // いま入力している欄は書き換えない（受け取った内容で描き直すとき、打った文字が消えないように）
+            const editing = (el) => el === document.activeElement && !wrap.hidden;
+            function setVal(sel, v) {
+                const el = $(sel);
+                if (editing(el) && el.type !== 'checkbox') return;
+                el.value = v;
+            }
+            function setChk(sel, v) { $(sel).checked = v; }
+            function fillPanel() {
+                const box = $('#mode-btns');
+                box.innerHTML = '';
+                MODE_KEYS.forEach((k, i) => {
+                    const b = document.createElement('button');
+                    b.type = 'button';
+                    b.className = 'btn' + (k === curMode() ? ' on' : '');
+                    b.textContent = `${i + 1}. ${state.modes[k].label}`;
+                    b.addEventListener('click', () => setMode(k));
+                    box.appendChild(b);
+                });
+                if (fixedMode) {
+                    const n = document.createElement('div');
+                    n.className = 'hint';
+                    n.textContent = `この画面は URL の ?mode=${fixedMode} で「${state.modes[fixedMode].label}」に決めてあります。`;
+                    box.appendChild(n);
+                }
+                const m = state.modes[editMode];
+                $('#mode-legend').textContent = `「${m.label}」の文字`;
+                setVal('#f-label', m.label);
+                $('#countlabel-wrap').hidden = editMode !== 'free';
+                setVal('#f-countlabel', m.countLabel);
+                setVal('#f-main', m.main);
+                setVal('#f-sub', m.sub);
+                setVal('#f-header', m.header);
+                const hasTime = !!m.countLabel || editMode === 'free';
+                $('#time-wrap').hidden = !hasTime;
+                $('#reached-wrap').hidden = !hasTime;
+                $('#time-label').textContent = editMode === 'free' ? '時刻' : m.countLabel.replace(/まで$/, '') + 'の時刻';
+                setVal('#f-time', m.time || '');
+                setVal('#f-reached', m.reached);
+                setVal('#f-title', state.title);
+                setVal('#f-profile', state.profile.join('\n'));
+                document.querySelectorAll('[data-show]').forEach((c) => { c.checked = !!state.show[c.dataset.show]; });
+                setVal('#f-ticker', m.ticker || '');
+                const F = bgOf(editMode);
+                const own = !!state.modes[editMode].bgOwn;
+                setChk('#f-bgown', own);
+                $('#l-bgown').textContent = `「${state.modes[editMode].label}」だけ別の背景にする`;
+                $('#bg-legend').textContent = own ? `背景（「${state.modes[editMode].label}」だけ）` : '背景（全部の場面で共通）';
+                const others = MODE_KEYS.filter((k) => k !== editMode && state.modes[k].bgOwn).map((k) => `「${state.modes[k].label}」`);
+                $('#bg-own-note').textContent = own
+                    ? 'ここで変えた背景は、この場面のときだけ出ます。チェックを外すと共通の背景に戻ります（この場面用の背景は取っておきます）。'
+                    : (others.length ? `${others.join('')}は別の背景にしてあります（その場面を選ぶと変えられます）。` : '');
+                $('#bg-own-note').hidden = !$('#bg-own-note').textContent;
+                setVal('#f-bg', F.bg);
+                setChk('#f-move', !!F.bgMove);
+                setVal('#f-bgtype', F.bgType);
+                setVal('#f-bgfit', F.bgFit);
+                setVal('#f-bgtile', F.bgTile);
+                setVal('#f-bgscroll', F.bgScroll);
+                setVal('#f-bgspeed', F.bgSpeed);
+                setVal('#f-bgdim', F.bgDim);
+                setVal('#f-bgblur', F.bgBlur);
+                setChk('#f-bgover', !!F.bgPatternOver);
+                setVal('#f-bgcolor', F.bgColor);
+                bgRows();
+                $('#url-state-warn').hidden = !urlState;
+                $('#panel .p-foot .note').textContent = urlState ? 'URL の設定で表示中（保存しません）' : '変えた内容は自動で保存されます';
+                renderUrls();
+            }
+
+            // ---- OBS 用の URL ----
+            function baseUrl() {
+                return location.href.split(/[?#]/)[0];
+            }
+            function stateParam() {
+                // 画像は長すぎて URL に入らないので外す
+                const modes = JSON.parse(JSON.stringify(state.modes));
+                MODE_KEYS.forEach((k) => { if (modes[k].bgSet) delete modes[k].bgSet.bgImage; });
+                const s = { modes, title: state.title, profile: state.profile };
+                BG_KEYS.forEach((k) => { if (k !== 'bgImage') s[k] = state[k]; });
+                const json = JSON.stringify(s);
+                return btoa(unescape(encodeURIComponent(json))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+            }
+            function buildUrl(mode) {
+                const q = new URLSearchParams();
+                if (mode) q.set('mode', mode);
+                if ($('#f-url-state').checked) q.set('d', stateParam());
+                const s = q.toString();
+                return baseUrl() + (s ? '?' + s : '');
+            }
+            function renderUrls() {
+                $('#url-img-warn').hidden = !($('#f-url-state').checked && anyBgImage());
+                const box = $('#url-rows');
+                box.innerHTML = '';
+                const rows = [[null, 'ここで切り替える']].concat(MODE_KEYS.map((k) => [k, state.modes[k].label + 'だけ']));
+                rows.forEach(([k, name]) => {
+                    const row = document.createElement('div');
+                    row.className = 'url-row';
+                    const lb = document.createElement('span');
+                    lb.textContent = name;
+                    const inp = document.createElement('input');
+                    inp.type = 'text';
+                    inp.readOnly = true;
+                    inp.value = buildUrl(k);
+                    inp.addEventListener('focus', () => inp.select());
+                    const b = document.createElement('button');
+                    b.type = 'button';
+                    b.className = 'btn';
+                    b.textContent = 'コピー';
+                    b.addEventListener('click', () => copyText(inp, b));
+                    row.append(lb, inp, b);
+                    box.appendChild(row);
+                });
+            }
+            async function copyText(inp, btn) {
+                let ok = false;
+                try { await navigator.clipboard.writeText(inp.value); ok = true; } catch (e) { /* 下のやり方で */ }
+                if (!ok) {
+                    inp.focus(); inp.select();
+                    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+                }
+                btn.textContent = ok ? 'コピーしました' : '選んで Ctrl+C';
+                setTimeout(() => { btn.textContent = 'コピー'; }, 1800);
+            }
+            $('#f-url-state').addEventListener('change', renderUrls);
+            function setMode(k) {
+                if (!fixedMode) state.mode = k;
+                editMode = k;
+                save(); render(); fillPanel();
+                changed();
+            }
+            function fromPanel() {
+                const m = state.modes[editMode];
+                m.label = $('#f-label').value;
+                if (editMode === 'free') m.countLabel = $('#f-countlabel').value;
+                m.main = $('#f-main').value;
+                m.sub = $('#f-sub').value;
+                m.header = $('#f-header').value;
+                m.time = $('#f-time').value;
+                m.reached = $('#f-reached').value;
+                state.title = $('#f-title').value;
+                state.profile = $('#f-profile').value.split('\n');
+                document.querySelectorAll('[data-show]').forEach((c) => { state.show[c.dataset.show] = c.checked; });
+                m.ticker = $('#f-ticker').value;
+                const F = bgOf(editMode);
+                F.bg = $('#f-bg').value || F.bg;
+                F.bgMove = $('#f-move').checked;
+                F.bgType = $('#f-bgtype').value;
+                F.bgFit = $('#f-bgfit').value;
+                F.bgTile = +$('#f-bgtile').value;
+                F.bgScroll = $('#f-bgscroll').value;
+                F.bgSpeed = +$('#f-bgspeed').value;
+                F.bgDim = +$('#f-bgdim').value;
+                F.bgBlur = +$('#f-bgblur').value;
+                F.bgPatternOver = $('#f-bgover').checked;
+                F.bgColor = $('#f-bgcolor').value;
+                bgRows();
+                save(); render();
+                // ボタンの名前・見出し・URL も合わせる（入力中の欄はそのまま）
+                $('#mode-btns').querySelectorAll('.btn').forEach((b, i) => { b.textContent = `${i + 1}. ${state.modes[MODE_KEYS[i]].label}`; });
+                $('#mode-legend').textContent = `「${m.label}」の文字`;
+                renderUrls();
+                changed();
+            }
+            // 「表示」タブの欄だけが設定を書き換える（URL・プリセット・OBS の欄は別）
+            const fromPanelEv = (e) => {
+                if (!e.target.closest('[data-pane="view"]') || e.target.id === 'f-bgown') return;
+                fromPanel();
+            };
+            $('#panel').addEventListener('input', fromPanelEv);
+            $('#panel').addEventListener('change', fromPanelEv);
+            $('#panel').addEventListener('compositionstart', () => { composing = true; });
+            $('#panel').addEventListener('compositionend', (e) => { composing = false; fromPanelEv(e); });
+            document.querySelectorAll('[data-add]').forEach((b) => b.addEventListener('click', () => {
+                const add = +b.dataset.add;
+                if (!add) { $('#f-time').value = ''; }
+                else {
+                    const t = new Date(Date.now() + add * 60000);
+                    // 秒を切り上げて「ちょうど◯分」にする
+                    if (t.getSeconds()) t.setMinutes(t.getMinutes() + 1);
+                    $('#f-time').value = `${pad(t.getHours())}:${pad(t.getMinutes())}`;
+                }
+                fromPanel();
+            }));
+
+            // 「最初の値に戻す」は確認を、ボタンをもう一度押してもらう形にする（OBS では confirm が出ないことがあるため）
+            let resetArmed = null;
+            $('#btn-reset').addEventListener('click', (e) => {
+                const b = e.currentTarget;
+                if (!resetArmed) {
+                    b.textContent = 'もう一度押すと戻します';
+                    resetArmed = setTimeout(() => { b.textContent = '最初の値に戻す'; resetArmed = null; }, 3000);
+                    return;
+                }
+                clearTimeout(resetArmed); resetArmed = null;
+                b.textContent = '最初の値に戻す';
+                state = defaults();
+                save(); render(); fillPanel();
+                changed();
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (!$('#ask-wrap').hidden) {
+                    if (e.key === 'Escape') askFinish(null);
+                    return;
+                }
+                if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && obs.ready) { e.preventDefault(); pushToObs(true); return; }
+                if (e.target.closest && e.target.closest('input, textarea, select')) return;
+                if (e.key === 'Escape') closePanel();
+                const i = ['1', '2', '3', '4'].indexOf(e.key);
+                if (i >= 0) setMode(MODE_KEYS[i]);
+            });
+
+            // ---- 背景の設定：種類に合わせて行を出し分ける ----
+            function bgRows() {
+                const t = $('#f-bgtype').value;
+                const isImg = t === 'image';
+                ['r-img', 'r-fit', 'r-scroll', 'r-dim', 'r-blur', 'r-over'].forEach((id) => { $('#' + id).hidden = !isImg; });
+                $('#r-tile').hidden = !(isImg && $('#f-bgfit').value === 'tile');
+                $('#r-speed').hidden = !(isImg && $('#f-bgscroll').value !== 'none');
+                $('#o-bgtile').textContent = $('#f-bgtile').value + '%';
+                $('#o-bgspeed').textContent = $('#f-bgspeed').value + 'px/秒';
+                $('#r-patcolor').hidden = t !== 'pattern';
+                $('#r-move').hidden = !(t === 'pattern' || (isImg && $('#f-bgover').checked));
+                $('#r-color').hidden = !(t === 'color' || (isImg && $('#f-bgfit').value === 'contain' && $('#f-bgscroll').value === 'none'));
+                $('#l-bgcolor').textContent = t === 'color' ? '色' : 'すき間の色';
+                $('#o-bgdim').textContent = $('#f-bgdim').value + '%';
+                $('#o-bgblur').textContent = $('#f-bgblur').value + 'px';
+                const th = $('#bg-thumb');
+                const FI = bgOf(editMode).bgImage;
+                th.style.backgroundImage = FI ? `url("${FI}")` : '';
+                th.textContent = FI ? '' : '未設定';
+                $('#bg-clear').hidden = !FI;
+            }
+
+            const readFile = (file) => new Promise((resolve, reject) => {
+                const r = new FileReader();
+                r.onload = () => resolve(r.result);
+                r.onerror = () => reject(r.error);
+                r.readAsDataURL(file);
+            });
+            const loadImg = (src) => new Promise((resolve, reject) => {
+                const im = new Image();
+                im.onload = () => resolve(im);
+                im.onerror = () => reject(new Error('画像を読めませんでした'));
+                im.src = src;
+            });
+            // 画像を背景にする。保存・プリセット・OBS への送信が重くならないよう、
+            // 1920×1080 を覆える大きさまで縮めて WebP にする（小さい GIF は動きを残すためそのまま）
+            async function setBgFile(file) {
+                if (!file || !/^image\//.test(file.type)) return;
+                const note = $('#bg-note');
+                note.textContent = '読み込み中…';
+                try {
+                    let out = await readFile(file);
+                    if (!(file.type === 'image/gif' && file.size <= 2 * 1024 * 1024)) {
+                        const im = await loadImg(out);
+                        const sc = Math.min(1, Math.max(1920 / im.naturalWidth, 1080 / im.naturalHeight));
+                        const cv = document.createElement('canvas');
+                        cv.width = Math.round(im.naturalWidth * sc);
+                        cv.height = Math.round(im.naturalHeight * sc);
+                        cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+                        out = cv.toDataURL('image/webp', 0.86);
+                        if (!out.startsWith('data:image/webp')) out = cv.toDataURL('image/jpeg', 0.86);
+                    }
+                    const F = bgOf(editMode);
+                    F.bgImage = out;
+                    F.bgType = 'image';
+                    save(); render(); fillPanel();
+                    changed();
+                    note.textContent = saveFailed
+                        ? '⚠️ 画像が大きすぎて保存できませんでした（表示はしています）。小さめの画像にしてください'
+                        : `画像を入れました（${Math.round(out.length * 0.75 / 1024)}KB）。画面にドラッグしても入れ替えられます。`;
+                } catch (err) {
+                    note.textContent = '⚠️ ' + err.message;
+                }
+            }
+            $('#bg-pick').addEventListener('click', () => {
+                const input = document.createElement('input');
+                input.type = 'file';
+                input.accept = 'image/*';
+                input.onchange = () => setBgFile(input.files[0]);
+                input.click();
+            });
+            $('#bg-clear').addEventListener('click', () => {
+                const F = bgOf(editMode);
+                F.bgImage = '';
+                if (F.bgType === 'image') F.bgType = 'pattern';
+                save(); render(); fillPanel();
+                changed();
+                $('#bg-note').textContent = '画像を外しました';
+            });
+            $('#f-bgown').addEventListener('change', (e) => {
+                const m = state.modes[editMode];
+                m.bgOwn = e.target.checked;
+                // 初めてのときは、今の共通の背景を写して始める
+                if (m.bgOwn && !m.bgSet) m.bgSet = bgCopy(state);
+                save(); render(); fillPanel();
+                changed();
+            });
+            // 画面に画像をドラッグして入れ替える
+            const hasFiles = (e) => e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files');
+            let dragDepth = 0;
+            document.addEventListener('dragenter', (e) => { if (!hasFiles(e)) return; dragDepth++; document.body.classList.add('dragging'); });
+            document.addEventListener('dragleave', () => { if (--dragDepth <= 0) { dragDepth = 0; document.body.classList.remove('dragging'); } });
+            document.addEventListener('dragover', (e) => { if (hasFiles(e)) e.preventDefault(); });
+            document.addEventListener('drop', (e) => {
+                if (!hasFiles(e)) return;
+                e.preventDefault();
+                dragDepth = 0;
+                document.body.classList.remove('dragging');
+                const f = Array.from(e.dataTransfer.files).find((x) => /^image\//.test(x.type));
+                if (f) setBgFile(f);
+            });
+
+            // ---- タブ ----
+            let curTab = 'view';
+            function showTab(name) {
+                curTab = name;
+                document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('on', b.dataset.tab === name));
+                document.querySelectorAll('.tab-pane').forEach((p) => { p.hidden = p.dataset.pane !== name; });
+                if (name === 'save') renderPresets();
+                $('#panel .p-body').scrollTop = 0;
+            }
+            document.querySelectorAll('.tab-btn').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
+
+            // 設定をまるごと入れ替える（プリセット・ファイル）
+            function applyState(s) {
+                state = normalize(s);
+                editMode = curMode();
+                save(); render(); fillPanel();
+                changed();
+            }
+
+            // ---- 確認（はい → true / いいえ → false / Esc・外側 → null） ----
+            let askDone = null;
+            function askFinish(v) {
+                if (!askDone) return;
+                const d = askDone;
+                askDone = null;
+                $('#ask-wrap').hidden = true;
+                d(v);
+            }
+            function ask(msg, { yes = 'OK', no = 'やめる' } = {}) {
+                askFinish(null);
+                $('#ask-msg').textContent = msg;
+                $('#ask-yes').textContent = yes;
+                $('#ask-no').textContent = no || '';
+                $('#ask-no').hidden = !no;
+                $('#ask-wrap').hidden = false;
+                (no ? $('#ask-no') : $('#ask-yes')).focus();
+                return new Promise((resolve) => { askDone = resolve; });
+            }
+            $('#ask-yes').addEventListener('click', () => askFinish(true));
+            $('#ask-no').addEventListener('click', () => askFinish(false));
+            $('#ask-wrap').addEventListener('mousedown', (e) => { if (e.target === $('#ask-wrap')) askFinish(null); });
+
+            const saveStatus = (t) => { $('#save-status').textContent = t ? `✅ ${t}（${new Date().toLocaleTimeString()}）` : ''; };
+            const fmtDate = (t) => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+            const stateCopy = () => JSON.parse(JSON.stringify(state));
+
+            // ---- プリセット（localStorage。中身は文字だけなので小さい） ----
+            const PRESET_KEY = CONFIG.storageKey + 'Presets';
+            function presetAll() {
+                try {
+                    const a = JSON.parse(localStorage.getItem(PRESET_KEY) || '[]');
+                    return Array.isArray(a) ? a.filter((p) => p && p.name && p.state) : [];
+                } catch (e) { return []; }
+            }
+            function presetWrite(list) {
+                try { localStorage.setItem(PRESET_KEY, JSON.stringify(list)); return true; } catch (e) {
+                    $('#save-status').textContent = '⚠️ 保存できませんでした（ブラウザの保存場所がいっぱいの可能性があります）';
+                    return false;
+                }
+            }
+            function presetPut(name, st, savedAt = Date.now()) {
+                const list = presetAll().filter((p) => p.name !== name);
+                list.push({ name, savedAt, state: st });
+                return presetWrite(list);
+            }
+            function renderPresets() {
+                const box = $('#preset-list');
+                box.innerHTML = '';
+                const list = presetAll().sort((a, b) => b.savedAt - a.savedAt);
+                if (!list.length) {
+                    const n = document.createElement('div');
+                    n.className = 'hint';
+                    n.style.marginTop = '8px';
+                    n.textContent = 'まだプリセットはありません';
+                    box.appendChild(n);
+                    return;
+                }
+                list.forEach((p) => {
+                    const row = document.createElement('div');
+                    row.className = 'preset-item';
+                    const nm = document.createElement('span');
+                    nm.className = 'name';
+                    nm.textContent = p.name;
+                    nm.title = p.name;
+                    const dt = document.createElement('span');
+                    dt.className = 'date';
+                    dt.textContent = fmtDate(p.savedAt);
+                    row.append(nm, dt);
+                    const mk = (label, fn) => {
+                        const b = document.createElement('button');
+                        b.type = 'button';
+                        b.className = 'btn small';
+                        b.textContent = label;
+                        b.addEventListener('click', fn);
+                        row.appendChild(b);
+                    };
+                    mk('読み込む', () => { applyState(p.state); saveStatus(`「${p.name}」を読み込みました`); });
+                    mk('上書き', async () => {
+                        if ((await ask(`「${p.name}」を今の設定で上書きしますか？`, { yes: '上書きする' })) !== true) return;
+                        if (presetPut(p.name, stateCopy())) saveStatus(`「${p.name}」を上書きしました`);
+                        renderPresets();
+                    });
+                    mk('削除', async () => {
+                        if ((await ask(`「${p.name}」を削除しますか？`, { yes: '削除する' })) !== true) return;
+                        presetWrite(presetAll().filter((x) => x.name !== p.name));
+                        saveStatus(`「${p.name}」を削除しました`);
+                        renderPresets();
+                    });
+                    box.appendChild(row);
+                });
+            }
+            $('#preset-save').addEventListener('click', async () => {
+                const name = $('#preset-name').value.trim();
+                if (!name) { $('#save-status').textContent = '⚠️ プリセット名を入れてください'; $('#preset-name').focus(); return; }
+                if (presetAll().some((p) => p.name === name)
+                    && (await ask(`「${name}」はすでにあります。上書きしますか？`, { yes: '上書きする' })) !== true) return;
+                if (presetPut(name, stateCopy())) saveStatus(`「${name}」を保存しました`);
+                $('#preset-name').value = '';
+                renderPresets();
+            });
+            $('#preset-name').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#preset-save').click(); });
+
+            // ---- ファイルに書き出す／読み込む ----
+            const EXPORT_FORMAT = 'donnma-waiting';
+            $('#file-export').addEventListener('click', () => {
+                const presets = presetAll();
+                const data = { format: EXPORT_FORMAT, key: CONFIG.storageKey, version: 1, exportedAt: new Date().toISOString(), current: stateCopy(), presets };
+                const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                const n = new Date();
+                a.href = url;
+                a.download = `waiting-${CONFIG.storageKey}_${n.getFullYear()}${pad(n.getMonth() + 1)}${pad(n.getDate())}_${pad(n.getHours())}${pad(n.getMinutes())}.json`;
+                a.click();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+                saveStatus(`ファイルに書き出しました（今の設定＋プリセット ${presets.length}件）`);
+            });
+            async function importData(data) {
+                if (!data || data.format !== EXPORT_FORMAT) {
+                    await ask('待機画面のファイルではないようです（overlay 本体のファイルは読み込めません）。', { yes: 'OK', no: '' });
+                    return;
+                }
+                if (data.key && data.key !== CONFIG.storageKey
+                    && (await ask(`このファイルは別の待機画面（${data.key}）のものです。読み込みますか？`, { yes: '読み込む' })) !== true) return;
+                if (data.current) applyState(data.current);
+                const incoming = Array.isArray(data.presets) ? data.presets.filter((p) => p && p.name && p.state) : [];
+                const existing = presetAll().map((p) => p.name);
+                const dup = incoming.filter((p) => existing.includes(p.name));
+                let overwrite = true;
+                if (dup.length) {
+                    const r = await ask(`同じ名前のプリセットが ${dup.length}件あります（${dup.map((p) => p.name).join('、')}）。`, { yes: '上書きする', no: '同じ名前のものは読み込まない' });
+                    if (r === null) return;
+                    overwrite = r;
+                }
+                let added = 0;
+                for (const p of incoming) {
+                    if (!overwrite && existing.includes(p.name)) continue;
+                    if (presetPut(p.name, p.state, p.savedAt || Date.now())) added++;
+                }
+                saveStatus(`ファイルから読み込みました（プリセット ${added}件）`);
+                renderPresets();
+            }
+            $('#file-import').addEventListener('click', () => {
+                const input = document.createElement('input');
+                input.type = 'file';
+                input.accept = '.json,application/json';
+                input.onchange = () => {
+                    const f = input.files[0];
+                    if (!f) return;
+                    const r = new FileReader();
+                    r.onload = async () => {
+                        let data;
+                        try { data = JSON.parse(r.result); } catch (e) {
+                            await ask('読み込めませんでした。正しい JSON ファイルか確認してください。', { yes: 'OK', no: '' });
+                            return;
+                        }
+                        importData(data);
+                    };
+                    r.readAsText(f);
+                };
+                input.click();
+            });
+
+            /* ---- OBS接続（obs-websocket v5）
+             *  Chrome で開いたこのページから OBS に接続し、obs-browser の emit_event で
+             *  OBS 内のブラウザソースへ設定を送る（overlay 本体と同じやり方。イベント名は別） */
+            const OBS_EVENT = 'donnmaWaitingUpdate';
+            const OBS_LINK_KEY = CONFIG.storageKey + 'ObsLink';
+            const OBS_DEF = { port: 4455, password: '', mode: 'auto', autoConnect: false, ...(CONFIG.obs || {}) };
+            // このページの印（自分が送った合図が戻ってきても、受け取らないように）
+            const PAGE_ID = Math.random().toString(36).slice(2) + Date.now().toString(36);
+            const obs = { ws: null, ready: false, nextId: 1, pending: new Map(), lastKey: '', timer: 0, mode: 'auto', dirty: false };
+
+            // OBS 側：届いたら反映して、このソースにも保存する（URL の設定で表示しているときは保存しない）
+            // 中身は JSON の文字列（json）で受け取る。OBS は途中で内容を OBS の形式に変えるが、
+            // その形式の配列は「項目のまとまり」しか入らず、プロフィールのような文字の配列は空になってしまうため。
+            // （前の形の state も読めるようにしておく）
+            window.addEventListener(OBS_EVENT, (e) => {
+                const d = e.detail;
+                if (!d || d.key !== CONFIG.storageKey || d.from === PAGE_ID) return;
+                let st = d.state;
+                if (typeof d.json === 'string') { try { st = JSON.parse(d.json); } catch (err) { return; } }
+                if (!st || typeof st !== 'object') return;
+                state = normalize(st);
+                save(); render();
+                if (!wrap.hidden) fillPanel();
+            });
+
+            /* 接続先（ポート・パスワード）は overlay 本体と同じ OBS なので、共通で使う。
+             *  待機画面でまだ入れていなければ、共通の保存先（donnmaObsLink）→ overlay 本体の保存（…ObsLink）の順に探す。
+             *  （同じブラウザで file:// や同じサイトから開いているときだけ読める） */
+            const COMMON_LINK_KEY = 'donnmaObsLink';
+            function sharedLink() {
+                const keys = [COMMON_LINK_KEY, 'nainAllObsLink', 'donnma02ObsLink'];
+                try {
+                    for (let i = 0; i < localStorage.length; i++) {
+                        const k = localStorage.key(i);
+                        if (/ObsLink$/.test(k) && k !== OBS_LINK_KEY && !keys.includes(k)) keys.push(k);
+                    }
+                } catch (e) { /* 読めなければ探さない */ }
+                let portOnly = null;
+                for (const k of keys) {
+                    try {
+                        const v = JSON.parse(localStorage.getItem(k) || 'null');
+                        if (!v) continue;
+                        if (v.password) return { port: v.port || OBS_DEF.port, password: v.password };
+                        if (v.port && !portOnly) portOnly = { port: v.port };
+                    } catch (e) { /* 壊れていれば次へ */ }
+                }
+                return portOnly || {};
+            }
+            function loadLink() {
+                let saved = {};
+                try { saved = JSON.parse(localStorage.getItem(OBS_LINK_KEY) || 'null') || {}; } catch (e) { /* なし */ }
+                const out = { port: OBS_DEF.port, password: OBS_DEF.password, mode: OBS_DEF.mode === 'manual' ? 'manual' : 'auto', auto: !!OBS_DEF.autoConnect, ...saved };
+                // パスワードが空なら（入れていない・前に空のまま切断した）、共通・overlay 本体の設定を使う
+                if (!out.password && !OBS_DEF.password) {
+                    const sh = sharedLink();
+                    if (sh.password) { out.password = sh.password; if (!saved.port || +saved.port === +OBS_DEF.port) out.port = sh.port; }
+                    else if (sh.port && !saved.port) out.port = sh.port;
+                }
+                return out;
+            }
+            function saveLink(patch) {
+                try { localStorage.setItem(OBS_LINK_KEY, JSON.stringify({ ...loadLink(), ...patch })); } catch (e) { /* 覚えられなくても接続はできる */ }
+            }
+            // つながった接続先は、ほかのページ（overlay 本体など）でも使えるように共通の保存先にも書く
+            function saveCommonLink(port, password) {
+                try { localStorage.setItem(COMMON_LINK_KEY, JSON.stringify({ port, password })); } catch (e) { /* なくても困らない */ }
+            }
+            const setObsStatus = (t) => { $('#obs-status').textContent = t; };
+            function refreshObsUi() {
+                $('#obs-connect').hidden = obs.ready;
+                $('#obs-disconnect').hidden = !obs.ready;
+                const manual = obs.mode === 'manual';
+                const dirty = obs.ready && manual && obs.dirty;
+                $('#obs-commit').hidden = !(obs.ready && manual);
+                $('#obs-commit').textContent = dirty ? '📤 OBSに反映 ●' : '📤 OBSに反映';
+                const st = $('#obs-state');
+                st.classList.toggle('off', !obs.ready);
+                st.classList.toggle('dirty', dirty);
+                st.textContent = !obs.ready ? '● 未接続'
+                    : !manual ? '● 接続中（リアルタイム）'
+                        : dirty ? '● 接続中（確定モード）・未反映の変更あり' : '● 接続中（確定モード）';
+                document.querySelectorAll('input[name="obs-mode"]').forEach((r) => { r.checked = r.value === obs.mode; });
+                // 設定画面の下の行にも出す（閉じていても分かるように、⚙ の色も変える）
+                $('#gear').style.background = obs.ready ? (dirty ? '#fff1dc' : '#e5f4e8') : '#fff';
+            }
+            async function obsAuth(password, salt, challenge) {
+                const enc = new TextEncoder();
+                const b64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)));
+                const secret = b64(await crypto.subtle.digest('SHA-256', enc.encode(password + salt)));
+                return b64(await crypto.subtle.digest('SHA-256', enc.encode(secret + challenge)));
+            }
+            function obsDisconnect() {
+                if (obs.ws) { const ws = obs.ws; obs.ws = null; obs.ready = false; ws.close(); }
+                obs.lastKey = '';
+                obs.dirty = false;
+                refreshObsUi();
+            }
+            function obsConnect(port, password) {
+                obsDisconnect();
+                return new Promise((resolve, reject) => {
+                    let ws;
+                    try { ws = new WebSocket(`ws://127.0.0.1:${port}`, 'obswebsocket.json'); } catch (e) { reject(new Error('接続先が正しくありません')); return; }
+                    obs.ws = ws;
+                    ws.onmessage = async (ev) => {
+                        const msg = JSON.parse(ev.data);
+                        if (msg.op === 0) { // Hello
+                            const identify = { rpcVersion: 1, eventSubscriptions: 0 };
+                            const auth = msg.d.authentication;
+                            if (auth) {
+                                if (!password) { reject(new Error('パスワードが必要です')); ws.close(); return; }
+                                identify.authentication = await obsAuth(password, auth.salt, auth.challenge);
+                            }
+                            ws.send(JSON.stringify({ op: 1, d: identify }));
+                        } else if (msg.op === 2) { // Identified
+                            obs.ready = true;
+                            refreshObsUi();
+                            resolve();
+                        } else if (msg.op === 7) { // RequestResponse
+                            const p = obs.pending.get(msg.d.requestId);
+                            if (!p) return;
+                            obs.pending.delete(msg.d.requestId);
+                            if (msg.d.requestStatus.result) p.resolve(msg.d.responseData);
+                            else p.reject(new Error(msg.d.requestStatus.comment || `エラー ${msg.d.requestStatus.code}`));
+                        }
+                    };
+                    ws.onclose = (ev) => {
+                        const wasReady = obs.ready;
+                        if (obs.ws === ws) { obs.ws = null; obs.ready = false; }
+                        obs.pending.forEach((p) => p.reject(new Error('切断されました')));
+                        obs.pending.clear();
+                        refreshObsUi();
+                        if (ev.code === 4009) reject(new Error('パスワードが違います'));
+                        else if (!wasReady) reject(new Error('OBSに接続できません（OBSが起動しているか、WebSocketサーバーが有効か確認してください）'));
+                        else setObsStatus('OBSとの接続が切れました');
+                    };
+                });
+            }
+            function obsRequest(requestType, requestData) {
+                return new Promise((resolve, reject) => {
+                    if (!obs.ready) { reject(new Error('OBSに接続していません')); return; }
+                    const requestId = String(obs.nextId++);
+                    obs.pending.set(requestId, { resolve, reject });
+                    obs.ws.send(JSON.stringify({ op: 6, d: { requestType, requestId, requestData } }));
+                });
+            }
+            async function pushToObs(force) {
+                if (!obs.ready) return;
+                const key = JSON.stringify(state);
+                if (!force && key === obs.lastKey) return;
+                obs.lastKey = key;
+                obs.dirty = false;
+                refreshObsUi();
+                try {
+                    await obsRequest('CallVendorRequest', {
+                        vendorName: 'obs-browser',
+                        requestType: 'emit_event',
+                        requestData: { event_name: OBS_EVENT, event_data: { key: CONFIG.storageKey, from: PAGE_ID, json: key } },
+                    });
+                    setObsStatus('✅ OBSに反映しました（' + new Date().toLocaleTimeString() + '）');
+                } catch (err) {
+                    obs.lastKey = '';
+                    obs.dirty = true;
+                    refreshObsUi();
+                    setObsStatus('⚠️ 送れませんでした：' + err.message);
+                }
+            }
+            // 設定が変わったとき（自分の操作）。リアルタイムなら少し待って送る、確定モードなら「未反映」にする
+            function changed() {
+                if (!obs.ready || composing) return;
+                clearTimeout(obs.timer);
+                obs.timer = setTimeout(() => {
+                    if (obs.mode === 'auto') pushToObs(false);
+                    else { obs.dirty = JSON.stringify(state) !== obs.lastKey; refreshObsUi(); }
+                }, 300);
+            }
+            async function connectFromPanel(silent) {
+                const port = parseInt($('#obs-port').value, 10) || 4455;
+                const password = $('#obs-password').value;
+                setObsStatus('接続中…');
+                try {
+                    await obsConnect(port, password);
+                    saveLink({ port, password, auto: true, mode: obs.mode });
+                    saveCommonLink(port, password);
+                    if (obs.mode === 'auto') {
+                        setObsStatus('✅ 接続しました。変えるとOBSに自動で反映されます');
+                        pushToObs(true);
+                    } else {
+                        setObsStatus('✅ 接続しました。「OBSに反映」か Ctrl+Enter でOBSに送ります');
+                        obs.dirty = true;
+                        refreshObsUi();
+                    }
+                } catch (err) {
+                    setObsStatus('⚠️ ' + err.message);
+                    if (!silent) { /* 設定画面は開いたまま */ }
+                }
+            }
+            $('#obs-connect').addEventListener('click', () => connectFromPanel(false));
+            $('#obs-disconnect').addEventListener('click', () => { obsDisconnect(); saveLink({ auto: false }); setObsStatus('切断しました'); });
+            $('#obs-commit').addEventListener('click', () => pushToObs(true));
+            document.querySelectorAll('input[name="obs-mode"]').forEach((r) => r.addEventListener('change', () => {
+                if (!r.checked) return;
+                obs.mode = r.value;
+                saveLink({ mode: obs.mode });
+                if (obs.mode === 'auto') pushToObs(false);
+                else { obs.dirty = JSON.stringify(state) !== obs.lastKey; }
+                refreshObsUi();
+            }));
+            {
+                const l = loadLink();
+                obs.mode = l.mode === 'manual' ? 'manual' : 'auto';
+                $('#obs-port').value = l.port || 4455;
+                $('#obs-password').value = l.password || '';
+                $('#obs-in-obs').hidden = !inObs;
+                if (inObs) $('#obs-connect').disabled = true;
+                refreshObsUi();
+                // 前回つないでいたら、開いたときに自動で再接続する（OBS の中ではつながない）
+                if (!inObs && l.auto) connectFromPanel(true);
+            }
+
+
+            /* ---- OBS の中のプルダウン（<select>）
+             *  OBS のブラウザソースの「対話」やドックでは、プルダウンを開いても選択肢が出ないことがある。
+             *  どこで開いても（OBS のドックは OBS の中だと見分けられないので）、ボタン＋選択肢の一覧に置き換える（元の select は隠して残し、値はそこに入れる。
+             *  選んだら input / change を送るので、ほかの処理はそのまま）。一覧は場所を取って開く（スクロールする枠に切られないように） */
+            function enhanceSelectsForObs(root) {
+                const valueProp = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+                root.querySelectorAll('select').forEach((sel) => {
+                    if (sel._fakeSelect) return;
+                    const wrap = document.createElement('span');
+                    wrap.className = 'fake-select-wrap';
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'fake-select';
+                    const list = document.createElement('div');
+                    list.className = 'fake-select-list';
+                    list.hidden = true;
+                    sel.parentNode.insertBefore(wrap, sel);
+                    wrap.append(sel, btn, list);
+                    sel.style.display = 'none';
+                    const label = () => {
+                        const o = sel.options[sel.selectedIndex];
+                        btn.textContent = (o ? o.textContent : '') + ' ▾';
+                    };
+                    // コードから value を入れたときも、ボタンの文字を合わせる
+                    Object.defineProperty(sel, 'value', {
+                        configurable: true,
+                        get() { return valueProp.get.call(this); },
+                        set(v) { valueProp.set.call(this, v); label(); },
+                    });
+                    btn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        if (!list.hidden) { list.hidden = true; return; }
+                        document.querySelectorAll('.fake-select-list').forEach((l) => { l.hidden = true; });
+                        list.textContent = '';
+                        Array.from(sel.options).forEach((o) => {
+                            const b = document.createElement('button');
+                            b.type = 'button';
+                            b.textContent = o.textContent;
+                            if (o.value === sel.value) b.className = 'on';
+                            b.addEventListener('click', (ev) => {
+                                ev.stopPropagation();
+                                sel.value = o.value;
+                                list.hidden = true;
+                                sel.dispatchEvent(new Event('input', { bubbles: true }));
+                                sel.dispatchEvent(new Event('change', { bubbles: true }));
+                            });
+                            list.appendChild(b);
+                        });
+                        list.hidden = false;
+                    });
+                    sel._fakeSelect = true;
+                    label();
+                });
+            }
+            document.addEventListener('click', () => { document.querySelectorAll('.fake-select-list').forEach((l) => { l.hidden = true; }); });
+            enhanceSelectsForObs(document.getElementById('panel'));
+
+            render();
+            // フォントが届いたら幅が変わるので、もう一度合わせる
+            if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { tickerText = null; render(); });
+        })();
+        // waiting-js:end
+    </script>
+</body>
+
+</html>

@@ -337,6 +337,36 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://donnma.com/tool/overlay/desktop/</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://donnma.com/tool/overlay/cosmo/</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://donnma.com/tool/overlay/matsuri/</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://donnma.com/tool/overlay/royal/</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://donnma.com/tool/overlay/news/</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://donnma.com/tool/authenticator-autofill/</loc>
     <lastmod>2026-11-04</lastmod>
     <changefreq>monthly</changefreq>

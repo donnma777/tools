@@ -678,6 +678,131 @@
       color: var(--a);
     }
 
+    /* DESKTOP：昔のパソコンの窓 */
+    .t-desktop #stage,
+    .t-desktop .face {
+      font-family: 'VT323', 'M PLUS 1 Code', monospace;
+      font-weight: 400;
+      color: #2b2840;
+      background: #f1eef8;
+      border: calc(3px * var(--k)) solid #2b2840;
+      border-radius: 0;
+      box-shadow: inset calc(4px * var(--k)) calc(4px * var(--k)) 0 #fff, inset calc(-4px * var(--k)) calc(-4px * var(--k)) 0 #a59fbd;
+      --sep: rgba(85, 70, 196, 0.35);
+    }
+
+    .t-desktop .time .d {
+      width: 0.5em;
+    }
+
+    .t-desktop .lab,
+    .t-desktop .date {
+      font-family: 'M PLUS 1 Code', monospace;
+      font-weight: 600;
+      color: var(--a);
+    }
+
+    /* COSMO：クリーム色の丸い札 */
+    .t-cosmo #stage,
+    .t-cosmo .face {
+      font-family: 'Righteous', 'RocknRoll One', sans-serif;
+      font-weight: 400;
+      color: #2a2346;
+      background: #fdf3dc;
+      border: calc(5px * var(--k)) solid #2a2346;
+      border-radius: calc(26px * var(--k));
+      --sep: rgba(232, 87, 60, 0.45);
+    }
+
+    .t-cosmo .time .d {
+      width: 0.68em;
+    }
+
+    .t-cosmo .lab,
+    .t-cosmo .date {
+      font-family: 'RocknRoll One', sans-serif;
+      font-weight: 400;
+      color: var(--a);
+    }
+
+    /* MATSURI：紅白の屋台の札 */
+    .t-matsuri #stage,
+    .t-matsuri .face {
+      font-family: 'Potta One', 'M PLUS Rounded 1c', sans-serif;
+      font-weight: 400;
+      color: #3a2230;
+      background: repeating-linear-gradient(90deg, #d9363c 0 24px, #fff 24px 48px) 0 0 / 100% calc(8px * var(--k)) no-repeat, #fff7e6;
+      border: calc(4px * var(--k)) solid #c42c34;
+      border-radius: calc(12px * var(--k));
+      --sep: rgba(196, 44, 52, 0.35);
+    }
+
+    .t-matsuri .time .d {
+      width: 0.66em;
+    }
+
+    .t-matsuri .lab,
+    .t-matsuri .date {
+      font-family: 'M PLUS Rounded 1c', sans-serif;
+      font-weight: 700;
+      color: var(--a);
+    }
+
+    /* ROYAL：トランプのカード */
+    .t-royal #stage,
+    .t-royal .face {
+      font-family: 'Playfair Display', 'Noto Serif JP', serif;
+      font-weight: 700;
+      color: #25222a;
+      background: #fffaf0;
+      border: calc(2px * var(--k)) solid #c79a3c;
+      border-radius: calc(14px * var(--k));
+      box-shadow: inset 0 0 0 calc(5px * var(--k)) #fffaf0, inset 0 0 0 calc(6px * var(--k)) #d4a94e;
+      --sep: rgba(199, 154, 60, 0.5);
+    }
+
+    .t-royal .time .d {
+      width: 0.62em;
+    }
+
+    .t-royal .lab,
+    .t-royal .date {
+      font-family: 'Noto Serif JP', serif;
+      font-weight: 700;
+      color: var(--a);
+    }
+
+    /* NEWS：ニュースのテロップ */
+    .t-news #stage,
+    .t-news .face {
+      font-family: 'Oswald', 'Noto Sans JP', sans-serif;
+      font-weight: 600;
+      color: #14213d;
+      background: linear-gradient(#fff, #e6eefa);
+      border: calc(2px * var(--k)) solid #fff;
+      border-bottom: calc(7px * var(--k)) solid #1550b0;
+      border-radius: 0;
+      --sep: rgba(21, 80, 176, 0.35);
+    }
+
+    .t-news .time .d {
+      width: 0.58em;
+    }
+
+    .t-news .lab,
+    .t-news .date {
+      font-family: 'Noto Sans JP', sans-serif;
+      font-weight: 700;
+      color: var(--a);
+    }
+
+    /* 数字の高さをそろえる（Playfair Display ははじめ昔ふうの数字） */
+    .t-royal .d,
+    .t-royal .date,
+    .t-royal .time {
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+
     /* ── 円（アナログ）：1つずつ丸い文字盤にする。台の見た目は .face に移す ── */
     .f-dial #stage {
       align-items: center;
@@ -931,6 +1056,39 @@
       --hand: #5a3430;
     }
 
+    .t-desktop.f-dial #stage {
+      --ink: #2b2840;
+      --hand: #2b2840;
+    }
+
+    .t-cosmo.f-dial #stage {
+      --ink: #2a2346;
+      --hand: #2a2346;
+    }
+
+    .t-matsuri.f-dial #stage {
+      --ink: #3a2230;
+      --hand: #3a2230;
+    }
+
+    .t-royal.f-dial #stage {
+      --ink: #25222a;
+      --hand: #25222a;
+    }
+
+    .t-news.f-dial #stage {
+      --ink: #14213d;
+      --hand: #14213d;
+    }
+
+    .t-desktop.f-dial .face,
+    .t-matsuri.f-dial .face,
+    .t-news.f-dial .face {
+      border: calc(5px * var(--k)) solid var(--a);
+      background: #fff;
+      box-shadow: none;
+    }
+
     .t-minimal.f-dial #stage {
       --ink: #141414;
       --hand: #141414;
@@ -983,16 +1141,16 @@
         dial: get('f', '') === 'dial',  // 円（アナログ）
         nums: get('n', 'q'),            // 文字盤の数字：all（12個）/ q（4つ）/ none
       };
-      const THEMES = ['simple', 'gaming', 'cyber', 'neon', 'rose', 'wa', 'pop', 'city', 'minimal', 'mblack', 'aurora', 'pixel', 'comic', 'note', 'aqua', 'kissa', 'chalk', 'station', 'camp', 'arcana', 'knit'];
+      const THEMES = ['simple', 'gaming', 'cyber', 'neon', 'rose', 'wa', 'pop', 'city', 'minimal', 'mblack', 'aurora', 'pixel', 'comic', 'note', 'aqua', 'kissa', 'chalk', 'station', 'camp', 'arcana', 'knit', 'desktop', 'cosmo', 'matsuri', 'royal', 'news'];
       // このテーマのときだけ読み込むフォント（日本語フォントは一覧が大きいので、全部は読まない）
-      const LAZY = { pixel: 'Press+Start+2P&family=DotGothic16', comic: 'Bangers&family=Dela+Gothic+One', note: 'Caveat:wght@700&family=Klee+One:wght@600', aqua: 'Comfortaa:wght@700', kissa: 'Limelight&family=Shippori+Mincho:wght@700', chalk: 'Cabin+Sketch:wght@700&family=Yusei+Magic', station: 'DotGothic16&family=BIZ+UDPGothic:wght@700', camp: 'Concert+One&family=Kiwi+Maru:wght@500', arcana: 'Cinzel:wght@600&family=Kaisei+Tokumin:wght@500', knit: 'Fredoka:wght@600&family=M+PLUS+Rounded+1c:wght@700' }[C.theme];
+      const LAZY = { pixel: 'Press+Start+2P&family=DotGothic16', comic: 'Bangers&family=Dela+Gothic+One', note: 'Caveat:wght@700&family=Klee+One:wght@600', aqua: 'Comfortaa:wght@700', kissa: 'Limelight&family=Shippori+Mincho:wght@700', chalk: 'Cabin+Sketch:wght@700&family=Yusei+Magic', station: 'DotGothic16&family=BIZ+UDPGothic:wght@700', camp: 'Concert+One&family=Kiwi+Maru:wght@500', arcana: 'Cinzel:wght@600&family=Kaisei+Tokumin:wght@500', knit: 'Fredoka:wght@600&family=M+PLUS+Rounded+1c:wght@700', desktop: 'VT323&family=M+PLUS+1+Code:wght@600', cosmo: 'Righteous&family=RocknRoll+One', matsuri: 'Potta+One&family=M+PLUS+Rounded+1c:wght@700', royal: 'Playfair+Display:wght@700&family=Noto+Serif+JP:wght@700', news: 'Oswald:wght@600&family=Noto+Sans+JP:wght@700' }[C.theme];
       if (LAZY) document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: `https://fonts.googleapis.com/css2?family=${LAZY}&display=swap` }));
       document.body.classList.add('t-' + (THEMES.includes(C.theme) ? C.theme : 'simple'), 'al-' + C.align);
       if (C.panel) document.body.classList.add('panel');
       if (C.layout === 'col') $('stage').classList.add('col');
       document.body.style.setProperty('--k', C.size / 100);
       if (/^[0-9a-f]{6}$/i.test(C.accent)) document.body.style.setProperty('--a', '#' + C.accent);
-      else document.body.style.setProperty('--a', { simple: '#ff85a1', gaming: '#00fff7', cyber: '#ff007f', neon: '#ff6ec7', rose: '#ea92c1', wa: '#b5627e', pop: '#7ec8e3', city: '#f59e0b', minimal: '#141414', mblack: '#f1efea', aurora: '#cfc6ff', pixel: '#ffd84a', comic: '#e3172f', note: '#b0584a', aqua: '#a8ecf7', kissa: '#8f2f24', chalk: '#ffe27a', station: '#3fd0c9', camp: '#ffcf7a', arcana: '#e3c070', knit: '#b5413c' }[C.theme] || '#ff85a1');
+      else document.body.style.setProperty('--a', { simple: '#ff85a1', gaming: '#00fff7', cyber: '#ff007f', neon: '#ff6ec7', rose: '#ea92c1', wa: '#b5627e', pop: '#7ec8e3', city: '#f59e0b', minimal: '#141414', mblack: '#f1efea', aurora: '#cfc6ff', pixel: '#ffd84a', comic: '#e3172f', note: '#b0584a', aqua: '#a8ecf7', kissa: '#8f2f24', chalk: '#ffe27a', station: '#3fd0c9', camp: '#ffcf7a', arcana: '#e3c070', knit: '#b5413c', desktop: '#5546c4', cosmo: '#c4432a', matsuri: '#c42c34', royal: '#b01c2a', news: '#1550b0' }[C.theme] || '#ff85a1');
 
       $('b-clock').hidden = !C.clock;
       $('b-tz').hidden = !C.tz;

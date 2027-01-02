@@ -23,6 +23,8 @@
     ['Reggae One', 'レゲエ', ''],
     ['DotGothic16', 'ドットゴシック16', ''],
     ['Yusei Magic', '油性マジック', ''],
+    ['Potta One', 'ポッタ One（極太の筆文字）', ''],
+    ['M PLUS 1 Code', 'M PLUS 1 Code（等幅）', '100..700'],
     ['Klee One', 'クレー（手書き風）', '400;600'],
     ['Kaisei Decol', '解星デコール', '400;500;700'],
     ['Noto Serif JP', 'Noto Serif JP（明朝）', '200..900'],

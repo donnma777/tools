@@ -2351,8 +2351,8 @@
   <!-- chat-core.js を変えたら v を上げる（サーバーとブラウザのキャッシュ対策） -->
   <!-- 確認はページの中に出す（OBSのドックでは confirm() が出ないことがあるので） -->
   <script src="../common/ask.js?v=20260929a"></script>
-  <script src="../common/overlay-link.js?v=20270102"></script>
-  <script src="chat-core.js?v=20270103a"></script>
+  <script src="../common/overlay-link.js?v=20270102b"></script>
+  <script src="chat-core.js?v=20270103b"></script>
   <script>
     (() => {
       'use strict';
@@ -3454,6 +3454,36 @@
           nameColor: '#b5413c', memberColor: '#3a7355', modColor: '#4d6a9c', ownerColor: '#a8650c',
           bubble: true, bubbleTail: false, bubbleColor: '#fff6e4', bubbleAlpha: 1, bubbleRadius: 20, bubblePadding: 10,
           bubbleBorder: true, bubbleBorderWidth: 2.5, bubbleBorderStyle: 'dashed', bubbleBorderColor: '#c9504a', animIn: 'pop',
+        }],
+        ['DESKTOP', {
+          font: 'M PLUS 1 Code', msgWeight: '600', nameWeight: '700', textEffect: 'none', msgColor: '#2b2840',
+          nameColor: '#5546c4', memberColor: '#1b7a70', modColor: '#2f62b8', ownerColor: '#c22f73',
+          bubble: true, bubbleTail: false, bubbleColor: '#f1eef8', bubbleAlpha: 1, bubbleRadius: 0,
+          bubbleBorder: true, bubbleBorderWidth: 3, bubbleBorderColor: '#2b2840', animIn: 'pop', animDur: 0.5,
+        }],
+        ['COSMO', {
+          font: 'RocknRoll One', msgWeight: '400', nameWeight: '400', textEffect: 'none', msgColor: '#2a2346',
+          nameColor: '#c4432a', memberColor: '#1f726f', modColor: '#4a4fa8', ownerColor: '#a8600c',
+          bubble: true, bubbleTail: false, bubbleColor: '#fdf3dc', bubbleAlpha: 1, bubbleRadius: 20,
+          bubbleBorder: true, bubbleBorderWidth: 4, bubbleBorderColor: '#2a2346', animIn: 'slide-up', animDur: 0.5,
+        }],
+        ['MATSURI', {
+          font: 'M PLUS Rounded 1c', msgWeight: '700', nameWeight: '800', textEffect: 'none', msgColor: '#3a2230',
+          nameColor: '#c42c34', memberColor: '#23734f', modColor: '#2560a4', ownerColor: '#b0560c',
+          bubble: true, bubbleTail: false, bubbleColor: '#fff7e6', bubbleAlpha: 1, bubbleRadius: 10,
+          bubbleBorder: true, bubbleBorderWidth: 3, bubbleBorderColor: '#c42c34', animIn: 'pop', animDur: 0.5,
+        }],
+        ['ROYAL', {
+          font: 'Noto Serif JP', msgWeight: '600', nameWeight: '700', textEffect: 'none', msgColor: '#25222a',
+          nameColor: '#b01c2a', memberColor: '#1d6b45', modColor: '#27489a', ownerColor: '#8a6210',
+          bubble: true, bubbleTail: false, bubbleColor: '#fffaf0', bubbleAlpha: 1, bubbleRadius: 12,
+          bubbleBorder: true, bubbleBorderWidth: 2, bubbleBorderColor: '#c79a3c', animIn: 'fade', animDur: 0.5,
+        }],
+        ['NEWS', {
+          font: 'Noto Sans JP', msgWeight: '700', nameWeight: '900', textEffect: 'none', msgColor: '#14213d',
+          nameColor: '#1550b0', memberColor: '#1b7a44', modColor: '#0d6c92', ownerColor: '#c81a28',
+          bubble: true, bubbleTail: false, bubbleColor: '#ffffff', bubbleAlpha: 1, bubbleRadius: 0,
+          bubbleBorder: true, bubbleBorderWidth: 3, bubbleBorderColor: '#1550b0', animIn: 'slide-up', animDur: 0.5,
         }],
       ];
 

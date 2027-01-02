@@ -25,6 +25,11 @@ OBS Studio のブラウザソースで使える配信オーバーレイのテー
 | CAMP | `camp/` |
 | ARCANA | `arcana/` |
 | KNIT | `knit/` |
+| DESKTOP | `desktop/` |
+| COSMO | `cosmo/` |
+| MATSURI | `matsuri/` |
+| ROYAL | `royal/` |
+| NEWS | `news/` |
 
 各フォルダにオーバーレイ本体（`.html`）、待機画面（`waiting.html`）、説明書（`index.html` または `説明書.html`）、説明書に載せる紹介画像（`images/`）、ローカルプレビュー用の `サーバー起動.bat` が入っています。
 
