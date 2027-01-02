@@ -796,6 +796,129 @@
       color: var(--a);
     }
 
+    /* SWEETS：アイシングのふち */
+    .t-sweets #stage,
+    .t-sweets .face {
+      font-family: 'Mochiy Pop One', 'Zen Maru Gothic', sans-serif;
+      font-weight: 400;
+      color: #5a3226;
+      background: #fffaf2;
+      border: calc(5px * var(--k)) solid #ff94b4;
+      border-radius: calc(28px * var(--k));
+      --sep: rgba(216, 74, 116, 0.4);
+    }
+
+    .t-sweets .time .d {
+      width: 0.72em;
+    }
+
+    .t-sweets .lab,
+    .t-sweets .date {
+      font-family: 'Zen Maru Gothic', sans-serif;
+      font-weight: 700;
+      color: var(--a);
+    }
+
+    /* CRANE：電球のついたゲーム機 */
+    .t-crane #stage,
+    .t-crane .face {
+      font-family: 'Bungee', 'M PLUS Rounded 1c', sans-serif;
+      font-weight: 400;
+      color: #33285a;
+      background: #fff;
+      border: calc(7px * var(--k)) solid #ff5f8f;
+      border-radius: calc(18px * var(--k));
+      box-shadow: inset 0 calc(4px * var(--k)) 0 rgba(51, 40, 90, 0.1);
+      --sep: rgba(224, 58, 120, 0.4);
+    }
+
+    .t-crane .time .d {
+      width: 0.72em;
+    }
+
+    .t-crane .lab,
+    .t-crane .date {
+      font-family: 'M PLUS Rounded 1c', sans-serif;
+      font-weight: 800;
+      color: var(--a);
+    }
+
+    /* DETECTIVE：赤い線の入ったメモ */
+    .t-detective #stage,
+    .t-detective .face {
+      font-family: 'Special Elite', 'Zen Old Mincho', serif;
+      font-weight: 400;
+      color: #33291f;
+      background: linear-gradient(#b81c28, #b81c28) 0 0 / 100% calc(6px * var(--k)) no-repeat, #fbf7ec;
+      border: calc(1px * var(--k)) solid #a8987c;
+      border-radius: 1px;
+      --sep: rgba(184, 28, 40, 0.35);
+    }
+
+    .t-detective .time .d {
+      width: 0.62em;
+    }
+
+    .t-detective .lab,
+    .t-detective .date {
+      font-family: 'Zen Old Mincho', serif;
+      font-weight: 700;
+      color: var(--a);
+    }
+
+    /* STEAM：真ちゅうのわくと、光る数字 */
+    .t-steam #stage,
+    .t-steam .face {
+      font-family: 'Rye', 'Zen Antique Soft', serif;
+      font-weight: 400;
+      color: #ffc06a;
+      background: #1c100a;
+      border: calc(6px * var(--k)) solid #b07a34;
+      border-radius: calc(10px * var(--k));
+      text-shadow: 0 0 calc(8px * var(--k)) rgba(255, 130, 40, 0.6);
+      --sep: rgba(255, 192, 106, 0.4);
+    }
+
+    .t-steam .time .d {
+      width: 0.84em;
+    }
+
+    .t-steam .lab,
+    .t-steam .date {
+      font-family: 'Zen Antique Soft', serif;
+      font-weight: 400;
+      color: #f0cc80;
+    }
+
+    /* GARDEN：葉の色のふち */
+    .t-garden #stage,
+    .t-garden .face {
+      font-family: 'Cormorant Garamond', 'Kaisei Opti', serif;
+      font-weight: 700;
+      color: #24463a;
+      background: #fcfef7;
+      border: calc(3px * var(--k)) solid #7cb890;
+      border-radius: calc(6px * var(--k)) calc(28px * var(--k)) calc(6px * var(--k)) calc(28px * var(--k));
+      --sep: rgba(47, 122, 82, 0.35);
+    }
+
+    .t-garden .time .d {
+      width: 0.56em;
+    }
+
+    .t-garden .lab,
+    .t-garden .date {
+      font-family: 'Kaisei Opti', serif;
+      font-weight: 700;
+      color: var(--a);
+    }
+
+    .t-garden .d,
+    .t-garden .date,
+    .t-garden .time {
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+
     /* 数字の高さをそろえる（Playfair Display ははじめ昔ふうの数字） */
     .t-royal .d,
     .t-royal .date,
@@ -1081,6 +1204,47 @@
       --hand: #14213d;
     }
 
+    .t-sweets.f-dial #stage {
+      --ink: #5a3226;
+      --hand: #5a3226;
+    }
+
+    .t-crane.f-dial #stage {
+      --ink: #33285a;
+      --hand: #33285a;
+    }
+
+    .t-detective.f-dial #stage {
+      --ink: #33291f;
+      --hand: #33291f;
+    }
+
+    .t-steam.f-dial #stage {
+      --ink: #ffc06a;
+      --hand: #ffc06a;
+    }
+
+    .t-garden.f-dial #stage {
+      --ink: #24463a;
+      --hand: #24463a;
+    }
+
+    .t-garden.f-dial .face {
+      border-radius: 50%;
+    }
+
+    .t-detective.f-dial .face {
+      border: calc(4px * var(--k)) solid var(--a);
+      border-radius: 50%;
+      background: #fbf7ec;
+    }
+
+    /* この2つは文字盤でも数字の高さをそろえる */
+    .t-royal .num,
+    .t-garden .num {
+      font-variant-numeric: lining-nums;
+    }
+
     .t-desktop.f-dial .face,
     .t-matsuri.f-dial .face,
     .t-news.f-dial .face {
@@ -1141,16 +1305,16 @@
         dial: get('f', '') === 'dial',  // 円（アナログ）
         nums: get('n', 'q'),            // 文字盤の数字：all（12個）/ q（4つ）/ none
       };
-      const THEMES = ['simple', 'gaming', 'cyber', 'neon', 'rose', 'wa', 'pop', 'city', 'minimal', 'mblack', 'aurora', 'pixel', 'comic', 'note', 'aqua', 'kissa', 'chalk', 'station', 'camp', 'arcana', 'knit', 'desktop', 'cosmo', 'matsuri', 'royal', 'news'];
+      const THEMES = ['simple', 'gaming', 'cyber', 'neon', 'rose', 'wa', 'pop', 'city', 'minimal', 'mblack', 'aurora', 'pixel', 'comic', 'note', 'aqua', 'kissa', 'chalk', 'station', 'camp', 'arcana', 'knit', 'desktop', 'cosmo', 'matsuri', 'royal', 'news', 'sweets', 'crane', 'detective', 'steam', 'garden'];
       // このテーマのときだけ読み込むフォント（日本語フォントは一覧が大きいので、全部は読まない）
-      const LAZY = { pixel: 'Press+Start+2P&family=DotGothic16', comic: 'Bangers&family=Dela+Gothic+One', note: 'Caveat:wght@700&family=Klee+One:wght@600', aqua: 'Comfortaa:wght@700', kissa: 'Limelight&family=Shippori+Mincho:wght@700', chalk: 'Cabin+Sketch:wght@700&family=Yusei+Magic', station: 'DotGothic16&family=BIZ+UDPGothic:wght@700', camp: 'Concert+One&family=Kiwi+Maru:wght@500', arcana: 'Cinzel:wght@600&family=Kaisei+Tokumin:wght@500', knit: 'Fredoka:wght@600&family=M+PLUS+Rounded+1c:wght@700', desktop: 'VT323&family=M+PLUS+1+Code:wght@600', cosmo: 'Righteous&family=RocknRoll+One', matsuri: 'Potta+One&family=M+PLUS+Rounded+1c:wght@700', royal: 'Playfair+Display:wght@700&family=Noto+Serif+JP:wght@700', news: 'Oswald:wght@600&family=Noto+Sans+JP:wght@700' }[C.theme];
+      const LAZY = { pixel: 'Press+Start+2P&family=DotGothic16', comic: 'Bangers&family=Dela+Gothic+One', note: 'Caveat:wght@700&family=Klee+One:wght@600', aqua: 'Comfortaa:wght@700', kissa: 'Limelight&family=Shippori+Mincho:wght@700', chalk: 'Cabin+Sketch:wght@700&family=Yusei+Magic', station: 'DotGothic16&family=BIZ+UDPGothic:wght@700', camp: 'Concert+One&family=Kiwi+Maru:wght@500', arcana: 'Cinzel:wght@600&family=Kaisei+Tokumin:wght@500', knit: 'Fredoka:wght@600&family=M+PLUS+Rounded+1c:wght@700', desktop: 'VT323&family=M+PLUS+1+Code:wght@600', cosmo: 'Righteous&family=RocknRoll+One', matsuri: 'Potta+One&family=M+PLUS+Rounded+1c:wght@700', royal: 'Playfair+Display:wght@700&family=Noto+Serif+JP:wght@700', news: 'Oswald:wght@600&family=Noto+Sans+JP:wght@700', sweets: 'Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@700', crane: 'Bungee&family=M+PLUS+Rounded+1c:wght@800', detective: 'Special+Elite&family=Zen+Old+Mincho:wght@700', steam: 'Rye&family=Zen+Antique+Soft', garden: 'Cormorant+Garamond:wght@700&family=Kaisei+Opti:wght@700' }[C.theme];
       if (LAZY) document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: `https://fonts.googleapis.com/css2?family=${LAZY}&display=swap` }));
       document.body.classList.add('t-' + (THEMES.includes(C.theme) ? C.theme : 'simple'), 'al-' + C.align);
       if (C.panel) document.body.classList.add('panel');
       if (C.layout === 'col') $('stage').classList.add('col');
       document.body.style.setProperty('--k', C.size / 100);
       if (/^[0-9a-f]{6}$/i.test(C.accent)) document.body.style.setProperty('--a', '#' + C.accent);
-      else document.body.style.setProperty('--a', { simple: '#ff85a1', gaming: '#00fff7', cyber: '#ff007f', neon: '#ff6ec7', rose: '#ea92c1', wa: '#b5627e', pop: '#7ec8e3', city: '#f59e0b', minimal: '#141414', mblack: '#f1efea', aurora: '#cfc6ff', pixel: '#ffd84a', comic: '#e3172f', note: '#b0584a', aqua: '#a8ecf7', kissa: '#8f2f24', chalk: '#ffe27a', station: '#3fd0c9', camp: '#ffcf7a', arcana: '#e3c070', knit: '#b5413c', desktop: '#5546c4', cosmo: '#c4432a', matsuri: '#c42c34', royal: '#b01c2a', news: '#1550b0' }[C.theme] || '#ff85a1');
+      else document.body.style.setProperty('--a', { simple: '#ff85a1', gaming: '#00fff7', cyber: '#ff007f', neon: '#ff6ec7', rose: '#ea92c1', wa: '#b5627e', pop: '#7ec8e3', city: '#f59e0b', minimal: '#141414', mblack: '#f1efea', aurora: '#cfc6ff', pixel: '#ffd84a', comic: '#e3172f', note: '#b0584a', aqua: '#a8ecf7', kissa: '#8f2f24', chalk: '#ffe27a', station: '#3fd0c9', camp: '#ffcf7a', arcana: '#e3c070', knit: '#b5413c', desktop: '#5546c4', cosmo: '#c4432a', matsuri: '#c42c34', royal: '#b01c2a', news: '#1550b0', sweets: '#d84a74', crane: '#e03a78', detective: '#b81c28', steam: '#9a4a1a', garden: '#2f7a52' }[C.theme] || '#ff85a1');
 
       $('b-clock').hidden = !C.clock;
       $('b-tz').hidden = !C.tz;

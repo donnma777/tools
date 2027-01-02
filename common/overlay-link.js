@@ -9,6 +9,7 @@
     'PIXEL': 'pixel', 'COMIC': 'comic', 'NOTE': 'note', 'AQUA': 'aqua', 'KISSA': 'kissa',
     'CHALK': 'chalk', 'STATION': 'station', 'CAMP': 'camp', 'ARCANA': 'arcana', 'KNIT': 'knit',
     'DESKTOP': 'desktop', 'COSMO': 'cosmo', 'MATSURI': 'matsuri', 'ROYAL': 'royal', 'NEWS': 'news',
+    'SWEETS': 'sweets', 'CRANE': 'crane', 'DETECTIVE': 'detective', 'STEAM': 'steam', 'GARDEN': 'garden',
   };
   window.overlayLink = name => {
     const a = document.querySelector('#overlay-link [data-overlay]'), d = DIR[name];
