@@ -8,6 +8,13 @@
   <atom:link href="https://donnma.com/tool/updates/feed.xml" rel="self" type="application/rss+xml"/>
   <lastBuildDate>Sat, 02 Jan 2027 18:00:00 +0900</lastBuildDate>
   <item>
+    <title>【追加】配信専用素材集：エアホーン・スクラッチなど、DJ風の効果音11個を追加</title>
+    <link>https://donnma.com/tool/materials/</link>
+    <guid isPermaLink="false">donnma-tools:2027-01-02:materials</guid>
+    <pubDate>Sat, 02 Jan 2027 18:00:00 +0900</pubDate>
+    <description>エアホーン・スクラッチなど、DJ風の効果音11個を追加</description>
+  </item>
+  <item>
     <title>【追加】配信オーバーレイテーマ：ドット絵・アメコミ・手帳・水族館・純喫茶の5テーマを追加</title>
     <link>https://donnma.com/tool/overlay/</link>
     <guid isPermaLink="false">donnma-tools:2027-01-02:overlay</guid>
@@ -139,13 +146,6 @@
     <guid isPermaLink="false">donnma-tools:2026-12-18:gif</guid>
     <pubDate>Fri, 18 Dec 2026 18:00:00 +0900</pubDate>
     <description>画像や動画から GIF を作成。Discord・Twitch の容量に自動で合わせる</description>
-  </item>
-  <item>
-    <title>【追加】かんたん画像編集：Twitch・Discord のエモートの大きさでまとめて書き出せるように</title>
-    <link>https://donnma.com/tool/image-edit/</link>
-    <guid isPermaLink="false">donnma-tools:2026-12-18:image-edit</guid>
-    <pubDate>Fri, 18 Dec 2026 18:00:00 +0900</pubDate>
-    <description>Twitch・Discord のエモートの大きさでまとめて書き出せるように</description>
   </item>
 </channel>
 </rss>

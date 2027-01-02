@@ -1,5 +1,6 @@
 {
   "updates": [
+    {"date": "2027-01-02", "tool": "materials", "kind": "add", "text": "エアホーン・スクラッチなど、DJ風の効果音11個を追加"},
     {"date": "2027-01-02", "tool": "overlay", "kind": "add", "text": "ドット絵・アメコミ・手帳・水族館・純喫茶の5テーマを追加"},
     {"date": "2027-01-02", "tool": "chat-css-generator", "kind": "add", "text": "おそろいのデザインに新しい5テーマを追加（登録者数・時計にも）"},
     {"date": "2027-01-02", "tool": "tsunagi", "kind": "new", "text": "動画を入れると下書きができる Windows の動画編集アプリ。立ち絵・素材パックも"},
