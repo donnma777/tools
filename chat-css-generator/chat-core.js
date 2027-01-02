@@ -27,6 +27,9 @@
     ['Kaisei Decol', '解星デコール', '400;500;700'],
     ['Noto Serif JP', 'Noto Serif JP（明朝）', '200..900'],
     ['Shippori Mincho', 'しっぽり明朝', '400;500;600;700;800'],
+    ['BIZ UDPGothic', 'BIZ UDPゴシック', '400;700'],
+    ['Kiwi Maru', 'キウイ丸', '300;400;500'],
+    ['Kaisei Tokumin', '解星特ミン', '400;500;700;800'],
     ['__custom', '手動で指定（PCのフォント）', ''],
   ];
 

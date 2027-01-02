@@ -2305,7 +2305,7 @@
   <!-- chat-core.js を変えたら v を上げる（サーバーとブラウザのキャッシュ対策） -->
   <!-- 確認はページの中に出す（OBSのドックでは confirm() が出ないことがあるので） -->
   <script src="../common/ask.js?v=20260929a"></script>
-  <script src="chat-core.js?v=20261012e"></script>
+  <script src="chat-core.js?v=20270103a"></script>
   <script>
     (() => {
       'use strict';
@@ -3377,6 +3377,36 @@
           nameColor: '#8f2f24', memberColor: '#3d6340', modColor: '#34507c', ownerColor: '#8f2f24',
           bubble: true, bubbleTail: false, bubbleColor: '#f8ecd0', bubbleAlpha: 0.97, bubbleRadius: 4, bubblePadding: 10,
           bubbleBorder: true, bubbleBorderWidth: 3, bubbleBorderStyle: 'double', bubbleBorderColor: '#a9783a', animIn: 'fade', animDur: 0.8,
+        }],
+        ['CHALK', {
+          font: 'Yusei Magic', msgWeight: '400', nameWeight: '400', textEffect: 'none', msgColor: '#ffffff',
+          nameColor: '#ffe27a', memberColor: '#a5f0bd', modColor: '#a9dcff', ownerColor: '#ffb3c4',
+          bubble: true, bubbleTail: false, bubbleColor: '#234b3b', bubbleAlpha: 0.92, bubbleRadius: 10,
+          bubbleBorder: true, bubbleBorderWidth: 2.5, bubbleBorderColor: '#ffffff', animIn: 'fade', animDur: 0.6,
+        }],
+        ['STATION', {
+          font: 'BIZ UDPGothic', msgWeight: '700', nameWeight: '700', textEffect: 'none', msgColor: '#1f2a30',
+          nameColor: '#0a7773', memberColor: '#2f7d32', modColor: '#2c6fc4', ownerColor: '#c4501b',
+          bubble: true, bubbleTail: false, bubbleColor: '#ffffff', bubbleAlpha: 1, bubbleRadius: 8,
+          bubbleBorder: true, bubbleBorderWidth: 3, bubbleBorderColor: '#0c8f8a', animIn: 'slide-up', animDur: 0.5,
+        }],
+        ['CAMP', {
+          font: 'Kiwi Maru', msgWeight: '500', nameWeight: '500', textEffect: 'none', msgColor: '#fff1d6',
+          nameColor: '#ffcf7a', memberColor: '#b9e59a', modColor: '#a9d8f5', ownerColor: '#ffb08a',
+          bubble: true, bubbleTail: false, bubbleColor: '#6d4226', bubbleAlpha: 0.96, bubbleRadius: 12,
+          bubbleBorder: true, bubbleBorderWidth: 3, bubbleBorderColor: '#3a2212', animIn: 'fade', animDur: 0.6,
+        }],
+        ['ARCANA', {
+          font: 'Kaisei Tokumin', msgWeight: '500', nameWeight: '700', textEffect: 'none', msgColor: '#f7edd6',
+          nameColor: '#e9cb85', memberColor: '#a9e5c0', modColor: '#b3c6ff', ownerColor: '#ffb0a6',
+          bubble: true, bubbleTail: false, bubbleColor: '#0d0d16', bubbleAlpha: 0.88, bubbleRadius: 2, bubblePadding: 10,
+          bubbleBorder: true, bubbleBorderWidth: 2, bubbleBorderColor: '#c9a24e', animIn: 'fade', animDur: 0.9,
+        }],
+        ['KNIT', {
+          font: 'M PLUS Rounded 1c', msgWeight: '700', nameWeight: '800', textEffect: 'none', msgColor: '#5a3430',
+          nameColor: '#b5413c', memberColor: '#3a7355', modColor: '#4d6a9c', ownerColor: '#a8650c',
+          bubble: true, bubbleTail: false, bubbleColor: '#fff6e4', bubbleAlpha: 1, bubbleRadius: 20, bubblePadding: 10,
+          bubbleBorder: true, bubbleBorderWidth: 2.5, bubbleBorderStyle: 'dashed', bubbleBorderColor: '#c9504a', animIn: 'pop',
         }],
       ];
 
