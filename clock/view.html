@@ -411,6 +411,156 @@
       color: var(--a);
     }
 
+    /* PIXEL：RPG の窓。角が1ドット欠けた白い枠 */
+    .t-pixel #stage,
+    .t-pixel .face {
+      font-family: 'Press Start 2P', 'DotGothic16', monospace;
+      font-weight: 400;
+      color: #fff;
+      background: rgba(13, 15, 52, 0.94);
+      margin: calc(4px * var(--k));
+      box-shadow: 0 calc(-4px * var(--k)) 0 #fff, 0 calc(4px * var(--k)) 0 #fff, calc(-4px * var(--k)) 0 0 #fff, calc(4px * var(--k)) 0 0 #fff;
+      --sep: rgba(255, 255, 255, 0.4);
+    }
+
+    .t-pixel .lab,
+    .t-pixel .date {
+      font-family: 'DotGothic16', monospace;
+      font-weight: 400;
+      color: var(--a);
+    }
+
+    /* Press Start 2P は1文字が正方形なので、小さめにして幅を広げる */
+    .t-pixel .time {
+      font-size: calc(42px * var(--k));
+    }
+
+    .t-pixel .box.sub .time {
+      font-size: calc(31px * var(--k));
+    }
+
+    .t-pixel .time .d {
+      width: 1em;
+    }
+
+    .t-pixel .time .c {
+      width: 0.7em;
+    }
+
+    /* COMIC：太い黒の線と影 */
+    .t-comic #stage,
+    .t-comic .face {
+      font-family: 'Bangers', 'Dela Gothic One', sans-serif;
+      font-weight: 400;
+      color: var(--a);
+      background: #fff;
+      border: calc(5px * var(--k)) solid #161616;
+      border-radius: calc(6px * var(--k));
+      box-shadow: calc(7px * var(--k)) calc(7px * var(--k)) 0 #161616;
+      --sep: #161616;
+    }
+
+    .t-comic .lab,
+    .t-comic .date {
+      font-family: 'Dela Gothic One', sans-serif;
+      font-weight: 400;
+      color: #161616;
+    }
+
+    /* NOTE：紙と、上のマスキングテープ */
+    .t-note #stage,
+    .t-note .face {
+      position: relative;
+      font-family: 'Caveat', 'Klee One', cursive;
+      font-weight: 700;
+      color: #4d4033;
+      background: #fffdf8;
+      border-radius: calc(3px * var(--k));
+      box-shadow: 0 calc(1px * var(--k)) calc(2px * var(--k)) rgba(80, 60, 30, 0.35), 0 calc(5px * var(--k)) calc(10px * var(--k)) rgba(80, 60, 30, 0.2);
+      --sep: rgba(122, 104, 78, 0.3);
+    }
+
+    .t-note:not(.f-dial) #stage {
+      margin-top: calc(8px * var(--k));
+    }
+
+    .t-note:not(.f-dial) #stage::before {
+      content: '';
+      position: absolute;
+      right: calc(16px * var(--k));
+      top: calc(-10px * var(--k));
+      width: calc(84px * var(--k));
+      height: calc(21px * var(--k));
+      background: repeating-linear-gradient(115deg, #eba9a0 0 calc(7px * var(--k)), #f3c3bc 0 calc(14px * var(--k)));
+      opacity: 0.9;
+      transform: rotate(-2.5deg);
+    }
+
+    .t-note .time {
+      font-size: calc(70px * var(--k));
+    }
+
+    .t-note .box.sub .time {
+      font-size: calc(52px * var(--k));
+    }
+
+    .t-note .time .d {
+      width: 0.5em;
+    }
+
+    .t-note .lab,
+    .t-note .date {
+      font-family: 'Klee One', sans-serif;
+      font-weight: 600;
+      color: var(--a);
+    }
+
+    /* AQUA：水の色のガラス */
+    .t-aqua #stage,
+    .t-aqua .face {
+      font-family: 'Comfortaa', 'Zen Maru Gothic', sans-serif;
+      font-weight: 700;
+      color: #fff;
+      background: linear-gradient(160deg, rgba(64, 170, 208, 0.82), rgba(6, 62, 104, 0.86) 62%);
+      border: calc(2px * var(--k)) solid rgba(255, 255, 255, 0.6);
+      border-radius: calc(26px * var(--k));
+      --sep: rgba(255, 255, 255, 0.35);
+    }
+
+    .t-aqua .time .d {
+      width: 0.68em;
+    }
+
+    .t-aqua .lab,
+    .t-aqua .date {
+      font-family: 'Zen Maru Gothic', sans-serif;
+      font-weight: 700;
+      color: color-mix(in srgb, var(--a) 60%, #fff);
+    }
+
+    /* KISSA：お品書きの紙に、真ちゅう色の二重線 */
+    .t-kissa #stage,
+    .t-kissa .face {
+      font-family: 'Limelight', 'Shippori Mincho', serif;
+      font-weight: 400;
+      color: #45291a;
+      background: #f8ecd0;
+      border: calc(6px * var(--k)) double #a9783a;
+      border-radius: calc(4px * var(--k));
+      --sep: rgba(169, 120, 58, 0.55);
+    }
+
+    .t-kissa .time .d {
+      width: 0.66em;
+    }
+
+    .t-kissa .lab,
+    .t-kissa .date {
+      font-family: 'Shippori Mincho', serif;
+      font-weight: 700;
+      color: var(--a);
+    }
+
     /* ── 円（アナログ）：1つずつ丸い文字盤にする。台の見た目は .face に移す ── */
     .f-dial #stage {
       align-items: center;
@@ -615,6 +765,35 @@
       --sec: #ec4899;
     }
 
+    /* ドット絵は、丸い文字盤では枠をぐるりと1本の線にする */
+    .t-pixel.f-dial .face {
+      margin: 0;
+      box-shadow: inset 0 0 0 calc(4px * var(--k)) #fff;
+    }
+
+    .t-pixel.f-dial .num {
+      font-size: 12px;
+    }
+
+    .t-pixel.f-dial #b-el>.time {
+      font-size: calc(24px * var(--k));
+    }
+
+    .t-comic.f-dial #stage {
+      --ink: #161616;
+      --hand: #161616;
+    }
+
+    .t-note.f-dial #stage {
+      --ink: #4d4033;
+      --hand: #4d4033;
+    }
+
+    .t-kissa.f-dial #stage {
+      --ink: #45291a;
+      --hand: #45291a;
+    }
+
     .t-minimal.f-dial #stage {
       --ink: #141414;
       --hand: #141414;
@@ -667,13 +846,16 @@
         dial: get('f', '') === 'dial',  // 円（アナログ）
         nums: get('n', 'q'),            // 文字盤の数字：all（12個）/ q（4つ）/ none
       };
-      const THEMES = ['simple', 'gaming', 'cyber', 'neon', 'rose', 'wa', 'pop', 'city', 'minimal', 'mblack', 'aurora'];
+      const THEMES = ['simple', 'gaming', 'cyber', 'neon', 'rose', 'wa', 'pop', 'city', 'minimal', 'mblack', 'aurora', 'pixel', 'comic', 'note', 'aqua', 'kissa'];
+      // このテーマのときだけ読み込むフォント（日本語フォントは一覧が大きいので、全部は読まない）
+      const LAZY = { pixel: 'Press+Start+2P&family=DotGothic16', comic: 'Bangers&family=Dela+Gothic+One', note: 'Caveat:wght@700&family=Klee+One:wght@600', aqua: 'Comfortaa:wght@700', kissa: 'Limelight&family=Shippori+Mincho:wght@700' }[C.theme];
+      if (LAZY) document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: `https://fonts.googleapis.com/css2?family=${LAZY}&display=swap` }));
       document.body.classList.add('t-' + (THEMES.includes(C.theme) ? C.theme : 'simple'), 'al-' + C.align);
       if (C.panel) document.body.classList.add('panel');
       if (C.layout === 'col') $('stage').classList.add('col');
       document.body.style.setProperty('--k', C.size / 100);
       if (/^[0-9a-f]{6}$/i.test(C.accent)) document.body.style.setProperty('--a', '#' + C.accent);
-      else document.body.style.setProperty('--a', { simple: '#ff85a1', gaming: '#00fff7', cyber: '#ff007f', neon: '#ff6ec7', rose: '#ea92c1', wa: '#b5627e', pop: '#7ec8e3', city: '#f59e0b', minimal: '#141414', mblack: '#f1efea', aurora: '#cfc6ff' }[C.theme] || '#ff85a1');
+      else document.body.style.setProperty('--a', { simple: '#ff85a1', gaming: '#00fff7', cyber: '#ff007f', neon: '#ff6ec7', rose: '#ea92c1', wa: '#b5627e', pop: '#7ec8e3', city: '#f59e0b', minimal: '#141414', mblack: '#f1efea', aurora: '#cfc6ff', pixel: '#ffd84a', comic: '#e3172f', note: '#b0584a', aqua: '#a8ecf7', kissa: '#8f2f24' }[C.theme] || '#ff85a1');
 
       $('b-clock').hidden = !C.clock;
       $('b-tz').hidden = !C.tz;

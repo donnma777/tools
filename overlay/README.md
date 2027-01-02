@@ -15,6 +15,11 @@ OBS Studio のブラウザソースで使える配信オーバーレイのテー
 | MINIMAL | `minimal/` |
 | MINIMAL BLACK | `minimal-black/` |
 | AURORA | `aurora/` |
+| PIXEL | `pixel/` |
+| COMIC | `comic/` |
+| NOTE | `note/` |
+| AQUA | `aqua/` |
+| KISSA | `kissa/` |
 
 各フォルダにオーバーレイ本体（`.html`）、待機画面（`waiting.html`）、説明書（`index.html` または `説明書.html`）、説明書に載せる紹介画像（`images/`）、ローカルプレビュー用の `サーバー起動.bat` が入っています。
 
