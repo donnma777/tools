@@ -1113,6 +1113,49 @@
       padding: 14px 16px 16px;
     }
 
+    /* 同じ見た目のオーバーレイへ（common/overlay-link.js） */
+    .overlay-all {
+      margin-left: auto;
+      flex: none;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    details.sec>summary:has(.overlay-all)::after {
+      margin-left: 4px;
+    }
+
+    summary:has(.overlay-all) .preset-count {
+      white-space: nowrap;
+    }
+
+    @media (max-width: 480px) {
+      summary:has(.overlay-all) .preset-count {
+        display: none;
+      }
+    }
+
+    .overlay-all:hover {
+      text-decoration: underline;
+    }
+
+    .overlay-link:not(:has([data-overlay]:not([hidden]))) {
+      display: none;
+    }
+
+    .overlay-link {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 0 16px 16px;
+    }
+
+    .overlay-link a {
+      text-decoration: none;
+    }
+
     .preset-count {
       font-size: 12px;
       font-weight: 500;
@@ -2094,8 +2137,11 @@
         <div class="preset-row preset-body" id="presets"></div>
       </details>
       <details class="sec preset-sec" data-key="presets-theme">
-        <summary><span class="sec-icon">🎬</span>オーバーレイとおそろい<span class="preset-count"></span></summary>
+        <summary><span class="sec-icon">🎬</span>オーバーレイとおそろい<span class="preset-count"></span><a class="overlay-all" href="../overlay/" target="_blank" rel="noopener" aria-label="無料オーバーレイの一覧を見る">一覧を見る</a></summary>
         <div class="preset-row preset-body" id="presets-theme"></div>
+        <div class="overlay-link" id="overlay-link">
+          <a class="btn btn-sm" data-overlay href="../overlay/" target="_blank" rel="noopener" style="display:none" hidden></a>
+        </div>
       </details>
       <!-- sections are generated from SECTIONS below -->
     </div>
@@ -2305,6 +2351,7 @@
   <!-- chat-core.js を変えたら v を上げる（サーバーとブラウザのキャッシュ対策） -->
   <!-- 確認はページの中に出す（OBSのドックでは confirm() が出ないことがあるので） -->
   <script src="../common/ask.js?v=20260929a"></script>
+  <script src="../common/overlay-link.js?v=20270102"></script>
   <script src="chat-core.js?v=20270103a"></script>
   <script>
     (() => {
@@ -3419,7 +3466,7 @@
           b.addEventListener('click', () => {
             const pinnedTheme = p.bubble ? { pinnedBg: p.bubbleColor, pinnedBgAlpha: p.bubbleAlpha } : {};
             applyAll({ ...DEFAULTS, ...pinnedTheme, ...p, ...keepLocal() });
-            toast(`テンプレート「${name}」を適用しました`);
+            overlayLink(list === THEME_PRESETS ? name : ''); toast(`テンプレート「${name}」を適用しました`);
           });
           el.appendChild(b);
         }

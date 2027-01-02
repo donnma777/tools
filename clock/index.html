@@ -1158,6 +1158,18 @@
       gap: 6px;
     }
 
+    /* 同じ見た目のオーバーレイへ（common/overlay-link.js） */
+    .overlay-link {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0 14px;
+    }
+
+    .overlay-link a {
+      text-decoration: none;
+    }
+
     .themes button {
       font: inherit;
       font-size: 12px;
@@ -1898,6 +1910,10 @@
             <div class="seg" id="nums"><button type="button" data-v="all">12個</button><button type="button" data-v="q">12・3・6・9</button><button type="button" data-v="none">なし</button></div>
           </div>
           <div class="themes" id="themes"></div>
+          <div class="overlay-link" id="overlay-link">
+            <a class="btn btn-sm" data-overlay href="../overlay/" target="_blank" rel="noopener" style="display:none" hidden></a>
+            <a class="btn btn-sm" href="../overlay/" target="_blank" rel="noopener">🎬 無料オーバーレイの一覧を見る</a>
+          </div>
           <div class="field">
             <span class="field-label"><span>色</span></span>
             <div class="inline"><input type="color" id="accent" aria-label="色"><button class="btn btn-sm" type="button" id="accent-reset">テーマの色に戻す</button></div>
@@ -2120,6 +2136,7 @@
   </footer>
   <!-- /shared:footer -->
 
+  <script src="../common/overlay-link.js?v=20270102"></script>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
@@ -2220,6 +2237,7 @@
       function syncUI() {
         for (const b of $('show').children) b.setAttribute('aria-pressed', String(b.dataset.v === showing()));
         for (const b of $('themes').children) b.setAttribute('aria-pressed', String(b.dataset.v === S.t));
+        overlayLink(THEMES.find(x => x[0] === S.t)[1]);
         for (const [id, key] of [['form', 'f'], ['nums', 'n'], ['layout', 'ly'], ['align', 'al'], ['h', 'h'], ['lang', 'wd']]) for (const b of $(id).children) b.setAttribute('aria-pressed', String(b.dataset.v === S[key]));
         const dial = S.f === 'dial';
         $('nums-row').hidden = !dial;
