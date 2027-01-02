@@ -313,6 +313,12 @@
             font-size: 13px;
             letter-spacing: 1px;
         }
+        /* 本体・待機画面を開くボタン */
+        .open-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; justify-content: flex-start; position: relative; z-index: 1; }
+        .open-links a { display: inline-block; padding: 9px 22px; border-radius: 999px; border: 2px solid var(--accent); background: var(--accent); color: var(--bg); font-size: 14px; font-weight: 700; line-height: 1.5; letter-spacing: 0; text-decoration: none; text-shadow: none; }
+        .open-links a + a { background: transparent; color: inherit; }
+        .open-links a:hover { opacity: 0.8; }
+
         /* 画面の紹介（商品画像） */
         .shots { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
         .shots a { grid-column: span 2; display: block; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; cursor: zoom-in; transition: opacity 0.15s; }
@@ -332,6 +338,10 @@
         <div class="badge">STREAMING OVERLAY</div>
         <h1>GAMING — 説明書 / MANUAL</h1>
         <p>gaming.html &nbsp;|&nbsp; waiting.html（<a href="#waiting" style="color: inherit; text-decoration: underline;">待機画面</a>） &nbsp;|&nbsp; v1.0</p>
+        <div class="open-links">
+            <a href="gaming.html" target="_blank" rel="noopener">オーバーレイを開く</a>
+            <a href="waiting.html" target="_blank" rel="noopener">待機画面を開く</a>
+        </div>
     </header>
 
     <nav>
@@ -528,7 +538,7 @@
 
             <h3>手元での確認方法（ローカルサーバー） / LOCAL PREVIEW</h3>
             <ol class="steps">
-                <li><div>同梱の <code>サーバー起動.bat</code> をダブルクリックする（要 Python）。<br><span class="en-sub">Double-click the
+                <li><div>同梱の <code>サーバー起動.bat</code> をダブルクリックする（要 Python）。ファイル一式は <a href="https://github.com/donnma777/tools/tree/main/overlay/gaming/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">GitHub</a> にあります。<br><span class="en-sub">Double-click the
                         included <code>サーバー起動.bat</code> (requires Python).</span></div></li>
                 <li><div>自動でブラウザタブが2つ開く（編集用・確認用、どちらも同じURL）。<br><span class="en-sub">Two browser tabs open
                         automatically — both point to the same local URL.</span></div></li>
@@ -910,6 +920,7 @@ obs: {
         &nbsp;|&nbsp; <a href="https://donnma.com/" target="_blank"
             style="color:rgba(0,255,247,0.8);text-decoration:underline">donnma.com</a>
         <p style="margin-top:8px;color:var(--text-sub);font-size:13px;">注意：二次配布、および編集したものの配布・公開を禁じます（<a href="https://donnma.com/tool/terms/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">利用規約</a>）。</p>
+        <p style="margin-top:8px;color:var(--text-sub);font-size:13px;">ファイル一式：<a href="https://github.com/donnma777/tools/tree/main/overlay/gaming/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">GitHub</a></p>
     </footer>
 
     <!-- 画面の紹介：押すと大きく表示（← → で切り替え、押すか Esc で閉じる） -->

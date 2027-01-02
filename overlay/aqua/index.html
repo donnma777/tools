@@ -435,6 +435,12 @@
         .doc-title { font-family: 'Comfortaa', 'Zen Maru Gothic', sans-serif !important; }
         .bg-swatch-preview { background-size: cover; background-position: center; height: auto; aspect-ratio: 16 / 9; }
         .bg-swatch-preview { box-shadow: inset 0 0 0 1px rgba(20, 80, 110, 0.15); }
+        /* 本体・待機画面を開くボタン */
+        .open-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; justify-content: flex-start; position: relative; z-index: 1; }
+        .open-links a { display: inline-block; padding: 9px 22px; border-radius: 999px; border: 2px solid var(--accent); background: var(--accent); color: var(--bg); font-size: 14px; font-weight: 700; line-height: 1.5; letter-spacing: 0; text-decoration: none; text-shadow: none; }
+        .open-links a + a { background: transparent; color: inherit; }
+        .open-links a:hover { opacity: 0.8; }
+
         /* 画面の紹介（商品画像） */
         .shots { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
         .shots a { grid-column: span 2; display: block; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; cursor: zoom-in; transition: opacity 0.15s; }
@@ -454,6 +460,10 @@
         <div class="doc-header">
             <div class="doc-title">AQUA</div>
             <div class="doc-sub">Aquarium Stream Overlay — User Guide</div>
+            <div class="open-links">
+                <a href="aqua.html" target="_blank" rel="noopener">オーバーレイを開く</a>
+                <a href="waiting.html" target="_blank" rel="noopener">待機画面を開く</a>
+            </div>
         </div>
 
         <!-- 画面の紹介 -->
@@ -685,7 +695,7 @@
             <ul class="steps">
                 <li>
                     <div class="step-num">1</div>
-                    <div class="step-body">同梱の <code>サーバー起動.bat</code> をダブルクリックする（要 Python）。</div>
+                    <div class="step-body">同梱の <code>サーバー起動.bat</code> をダブルクリックする（要 Python）。ファイル一式は <a href="https://github.com/donnma777/tools/tree/main/overlay/aqua/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">GitHub</a> にあります。</div>
                 </li>
                 <li>
                     <div class="step-num">2</div>
@@ -1044,6 +1054,7 @@
                     href="https://twitter.com/donnma777" target="_blank">@donnma777</a></p>
             <p style="margin-top:8px;font-size:12px;opacity:0.65;">AQUA Stream Overlay — あわがのぼり、魚が泳ぐ水族館の配信オーバーレイ</p>
             <p style="margin-top:6px;font-size:12px;opacity:0.55;">注意：二次配布、および編集したものの配布・公開を禁じます（<a href="https://donnma.com/tool/terms/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">利用規約</a>）。</p>
+            <p style="margin-top:6px;font-size:12px;opacity:0.55;">ファイル一式：<a href="https://github.com/donnma777/tools/tree/main/overlay/aqua/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">GitHub</a></p>
         </div>
 
     </div>
